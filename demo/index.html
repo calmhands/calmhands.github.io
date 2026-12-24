@@ -3749,7 +3749,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.230';
+const TW_VERSION = '0.99.231';
 
 /* ---------- live map ---------- */
 
@@ -6606,7 +6606,7 @@ document.addEventListener('keydown', e=>{ if(typeof helpSheet==='function') retu
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="cut-size"]'); if(!b||!S.st) return; uiP().cutSize=b.dataset.v; save(); S.keepScroll=true; render(); });
 
 /* 14. "What's new" on the title screen */
-const WHATS_NEW = [['0.42','Illustrated portraits and scenes, person cards on the Story page, flight progress in flight mode, ← to go back in cutscenes, shortcuts list (?), and more.'],['0.41','Fixed Butter Cup, Academy and Profile pages; 21 smaller fixes.'],['0.40','20 small fixes: the right airline on your ticket, dirty cash in the header, cutscene auto-play.'],['0.39','Title screen, cold open, music, character voices, volume and units settings.'],['0.38','Backups before every chapter, safehouses, the feds, New Game+.']];
+const WHATS_NEW = [];
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-ts-new]')) return; e.stopPropagation(); const d=document.createElement('div'); d.className='pc-wrap'; d.style.zIndex=13000; d.innerHTML=`<div class="pc keys"><div class="pc-in"><p class="label">Updates</p><h2>What's new</h2><dl>${WHATS_NEW.slice(0,5).map(([v,t])=>`<dt><b>${v}</b></dt><dd>${esc(t)}</dd>`).join('')}</dl><button class="btn sm" data-act="pc-close">Close</button></div></div>`; document.body.appendChild(d); d.addEventListener('click', ev=>{ if(ev.target===d||ev.target.closest('[data-act="pc-close"]')) d.remove(); }); }, true);
 
 
@@ -6705,7 +6705,7 @@ window.addEventListener('click', e=>{ if(!e.target.closest('[data-act="cancel-ye
 
 
 /* 49. "What's new" lists this sweep */
-WHATS_NEW.unshift(['0.43','50 fixes: the new-career screen fits the story, Heat in the header, one-click "I own this aircraft", clearer checkride and job lists, phone-width fixes, and more.']);
+
 
 
 (function(){ const s=document.createElement('style'); s.textContent=`
@@ -6742,285 +6742,286 @@ button.on small{color:inherit!important}
 @media (max-width:900px){.setup2 .s2-grid{display:flex;flex-direction:column;align-items:stretch}.setup2 .setup-copy{display:contents}.setup2 .s2-side{order:2}.setup2 .s2-feats{order:3}}
 .ac-hero{background:radial-gradient(120% 120% at 100% 0%,rgba(124,191,111,.18),transparent 55%),linear-gradient(135deg,#101413,#0b0b0d)!important;border:1px solid #23302b}
 .cup-hero{background:radial-gradient(120% 120% at 0% 0%,rgba(224,178,74,.22),transparent 55%),linear-gradient(135deg,#17130c,#0b0b0d)!important;border:1px solid #3a2f18}`; document.head.appendChild(s); })();
-WHATS_NEW.unshift(['0.50','Every story choice now comes back later, a fuller epilogue, Caribe Cargo becomes your own airline (Pilot → Airline), smuggling pays more and draws more Heat, and many fixes.']);
-WHATS_NEW.unshift(['0.51','Clearer story: "Previously" remembers your choices, no spoilers before takeoff, consistent chapter numbers. Castillo pays for your jet rating, and the MSFS clock is set correctly.']);
-WHATS_NEW.unshift(['0.52','A faster start: a new start screen, one setup screen, then chapter 1. The next story step is always the main button, checkrides can be booked from your story path, and many fixes.']);
-WHATS_NEW.unshift(['0.53','Money fixes: "Earned" matches everywhere, story pay and laundered cash count as income on the Money page, plainer Airline stats, and a "Launder it" shortcut on your story page.']);
-WHATS_NEW.unshift(['0.54','Your airline grows: buy airliners (ES-30, A320neo, 737 MAX, A321), build six facilities, open bases at other hubs, refit cabins, and track company value. Plus phone fixes for the job board and Pilot tabs.']);
-WHATS_NEW.unshift(['0.55','Behind the scenes: most of the game\'s code is now one clean definition per screen, which makes future fixes safer. The title screen shows your flight in progress properly, and new automatic checks cover the MSFS clock and the airline.']);
-WHATS_NEW.unshift(['0.56','Airline balance: every route has a limited number of travelers, passengers cost handling and taxes, and airliner crews cost what they should, so a big jet is a strong investment but not a money printer.']);
-WHATS_NEW.unshift(['0.57','Airline: "Find the best route" picks the most profitable destination and fare for a hired aircraft (or tells you the charter pool pays more). Fixed a crash when bringing on crew while you own an airline.']);
-WHATS_NEW.unshift(['0.58','Flight mode: the "course to" arrow now points where you need to turn (it was stuck pointing up), the checklist follows your flight phase on its own, duplicate numbers are gone from the phase panel, and the live weather line no longer shows "undefined".']);
-WHATS_NEW.unshift(['0.59','The flight timer no longer flickers between real time and sim time (it uses MSFS block time when the sim is recording), and the checklist tabs wrap on phones.']);
-WHATS_NEW.unshift(['0.60','Hangar → MSFS connection explains how the Calm Hands app connects (no Claude setup steps), and touchdown grading ignores the sign of the reading.']);
-WHATS_NEW.unshift(['0.61','Airline: each route shows how many travelers it has and how many of your aircraft share them, and the DC-3 costs more to keep flying. Older MSFS Bridges now say "update to 1.5" instead of "Unknown tool". Audio code cleaned up.']);
-WHATS_NEW.unshift(['0.62','Release prep: a damaged save repairs itself (or the newest backup loads), a full disk no longer loses your progress silently, better contrast and keyboard access, and consistent US spelling (Licenses tab).']);
-WHATS_NEW.unshift(['0.63','Fly the story: some story moments now give you an order to fly (climb away, stay low, slow down, a steep turn for Castillo, a low pass), judged live from MSFS. Any aircraft in your hangar that fits the role can fly a chapter, Twitch chat can vote on your choices, you can share your ending, and the in-sim panel lets you answer story moments without alt-tabbing.']);
-WHATS_NEW.unshift(['0.64','Smoother story flow: a cutscene never plays twice or stacks on another, "Previously on" follows one rule, painted scenes behind cutscenes and chapter banners, a redesigned start screen, a cleaner flight page with Start flight up top, book a checkride straight from the Story page, and the coach no longer nags during Castillo\'s steep turn.']);
-WHATS_NEW.unshift(['0.65','A new look: a glass-cockpit design across the whole app. Sharp edges, one amber color for the thing to do next, avionics-style readouts, a slim top bar instead of the sidebar, a full-scene chapter screen, a cleaner job board, flight strip and in-flight view, and equal-looking story choices.']);
-WHATS_NEW.unshift(['0.66','Less noise: plain labels instead of tiny capitals everywhere, about half the helper text gone, a shorter start screen, and a little film grain.']);
-WHATS_NEW.unshift(['0.67','Every character sounds more like themselves: Dez loose and warm, Castillo smooth and cold, Tico talking too fast, Reyes clipped, Hartwell rambling. Two repeated lines fixed. The job board now reads like a departures board, and your license sits next to your story path.']);
-WHATS_NEW.unshift(['0.68','A phone full of texts that want answers. Islands that remember you. Weekly events, a fixer on every island, bribes, Castillo\'s loans, properties that clean dirty money, named airplanes. In the air: ATC instructions, failures, Coast Guard intercepts, short fuel loads, contraband weight, graded approaches and customs scenes.']);
-WHATS_NEW.unshift(['0.69','Dispatch paperwork before every flight (weights, fuel, NOTAMs, the fuel slip). A live route strip and weather radar in the air. Your home and the case Reyes is building, on the Story page. Phone buzz and result stamp sounds, optional ramp ambience, number keys for every choice, a big-screen mode for a second monitor, and texts in the MSFS panel.']);
-WHATS_NEW.unshift(['0.70','The story remembers: later chapters mention what you did. Timed choices in the air. Two new endings (Walk Away, Coming Home). Halcón, Medina\'s pilot, races you. Reyes sits you down for an interview. A secret chapter for players who earned it. In New Game+, the leak is someone else. Save a picture card of every chapter.']);
-WHATS_NEW.unshift(['0.71','Butter Cup codes to race your friends, ten secret achievements, photo moments on famous approaches, Twitch tips, a guided first ten minutes, Heat that follows your difficulty, Spanish menus (beta), crash reports with the last 50 events, and a save folder you can point at OneDrive or Dropbox (desktop app).']);
-WHATS_NEW.unshift(['0.72','Hull insurance (it pays 80% of a crash), accident investigators who ask about your cargo, and the story notices when you fly through real weather.']);
-WHATS_NEW.unshift(['0.73','Polish: the dispatch weights now add up (you count, and so does your cargo), the result screen\'s Heat change includes everything, achievements from the new systems pop, tables fit on phones, small print is readable, weekly events vary properly, Halcón no longer interrupts another instruction, and a few words fixed.']);
-WHATS_NEW.unshift(['0.74','The top bar fits every screen size (it ran off the edge on laptops once Heat and dirty cash appeared). Property income comes as a weekly bank text instead of a pile of pop-ups.']);
-WHATS_NEW.unshift(['0.75','Focus: the Story page shows what matters now (next chapter, your people, the last three chapters); the operation panels moved to Money. New systems appear one at a time, each introduced by a text. Dispatch folds away unless something needs you. The outdated welcome tour is gone. The result shows how your pay splits into base pay and bonuses. Daytime chapters end on the ramp, not a night cockpit. Customs is less predictable above 60 Heat, and above 75 only an A landing talks you out of a search.']);
-WHATS_NEW.unshift(['0.76','Polish: the Airline page says how much more you need for a facility instead of showing empty buttons, phone layouts fixed on the result screen, the story path, flight tickets and money rows, and no more failed voice-file request at startup.']);
-WHATS_NEW.unshift(['0.77','Polish: readable Buy and Start the story buttons, plain logbook columns, tidy Hours by aircraft rows, used aircraft say how much more the down payment needs, a steadier income chart, and centred achievement pop-ups.']);
-WHATS_NEW.unshift(['0.78','Polish: no more empty portrait boxes while the painted portraits load, the flight ticket plane is no longer clipped, and tidier collapsed sections.']);
-WHATS_NEW.unshift(['0.79','Phones and tablets: the job board shows each job\'s destination, aircraft and flight time again. Tidier flight ticket and story card on phones.']);
-WHATS_NEW.unshift(['0.80','Polish: Flight Academy lessons are numbered instead of using emoji, and the Saves page lines up. The whole 20-chapter story was played through by clicks at desktop and phone width with no errors.']);
-WHATS_NEW.unshift(['0.81','A still title screen and fifty fixes and upgrades: sort the job board, mute with M, sell property, name your planes on the pass, timed choices that pause while you\'re in MSFS, phone tidy-ups, new stats, credits and more. Full list in docs/launch/patch-0.81.md.']);
-WHATS_NEW.unshift(['0.82','A radio call or cabin line no longer knocks an unanswered question (like the Coast Guard) off the screen; it waits its turn.']);
-WHATS_NEW.unshift(['0.83','A tidier game: one Property list on the Money page (your home, safehouses and businesses together), one phone for texts and notifications, the Coast Guard radio warning now leads into the intercept instead of being a separate scare, and a lot of old code cleaned out underneath.']);
-WHATS_NEW.unshift(['0.84','Daytime scenes now show a sunlit ramp with the plane you actually flew, instead of the rainy night jet. The result screen splits story money from tips, property income counts as income on the Money page, the transaction list starts short, and confetti is saved for butter landings. Fixed a rare crash when clicking a choice as a scene ended.']);
-WHATS_NEW.unshift(['0.85','Free public beta. Report a problem now opens a GitHub issue with your report filled in. Map labels no longer pile on top of each other, the boarding pass tags stay readable over the sky, and the in-sim panel says plainly that it is coming in a later beta.']);
-WHATS_NEW.unshift(['0.86','Landings now matter: pay follows your grade (115% for an A, 35% for an F), and a customs search at high Heat seizes the load. The opening scene has a real 747, choices read like the story instead of stat changes, the Flight tab always shows what to fly next, and the Hangar and Pilot pages are cleaner. Fewer pop-ups over buttons, and nothing you need to read is smaller than 12px.']);
-WHATS_NEW.unshift(['0.87','Big update. Seven chapters get a third choice, and what you choose comes back later. Endings now depend on how you played. A guided first flight for MSFS beginners, live scoring while you fly, bush runs to short strips, investigations at high Heat, deadlines from Castillo, a savings goal for your own aircraft, a theme for each act, larger-text and colour-blind settings, and a mini window that stays on top of MSFS (new installer).']);
-WHATS_NEW.unshift(['0.87.1','Castillo\'s deadline now starts only once you can actually fly the chapter.']);
-WHATS_NEW.unshift(['0.88','Story page tabs (Chapter, Case, People) and an endings tracker. Up to four careers under Careers on the title screen. Buy your own plane: it costs upkeep but pays 20% more. Customs odds shown before you fly, and landing tips after. Contacts open up with their own stories. Difficulty now matters: shorter deadlines, harder customs and IFR limits on Expert, guided flying on Casual. Share chapter cards and Butter Cup times to Discord. Cutscenes get an Auto button and screen reader support.']);
-WHATS_NEW.unshift(['0.89','Pick a backstory when you start. Story side jobs while you build hours for a rating. Halcón now steals runs from Act 1. A daily forecast, with storm pay. Long-leg warnings with a fuel stop on the way. Night network runs face lighter customs. Investments to spend your money on, including buying out Castillo. Logbook filters and totals. More story choices come back chapters later. Everyday texts from the cast, and a phone split into People and Business. A short scene when a load is seized. Favourite airports, sorted nearest first. Next achievements on the Pilot page, keyboard access everywhere, ambience that changes by page, and an epilogue line for everyone.']);
-WHATS_NEW.unshift(['0.90','Story polish: tighter briefings that don\'t spoil the reveal, fixed continuity (Tico, Mari and Dez only show up when they still can), a stronger finale at Miami, and Halcón gets his own entrance. Your backstory comes back in Acts 2 and 4. New: Coral Wing group chat, Mari\'s night and low-cloud lessons, milestone cards, examiner debriefs after a failed checkride, network runs of different kinds, island perks, a flight school you can buy, a cash chart, storm landing bonuses, clients who change plans, a compact jobs view, achievement rewards, plane names, a network guide, an airline career after the ending, and photo mode in the desktop app.']);
-WHATS_NEW.unshift(['0.91','Press ? for a glossary and keys. Weekly reports from the office. You vs Halcón and career stats on the Pilot page. A trophy shelf in the hangar. Notes on logbook flights. A different ringtone for each person. A teaser for the next chapter. An easy-read font option. A first-week checklist. Airport details on the map. Best deal of the day, and Carnival week on St. Martin. Castillo\'s mood on the People tab. An endings gallery across all your careers. More texts that react to your big choices, including Reyes when you\'re her informant. And a button to get back to your flight from any page.']);
-WHATS_NEW.unshift(['0.92','Planes you own wear out: repair them in the Money page. Cheapest fuel nearby on the map. Reyes warns you before customs sets up, if she trusts you. Your history with each person on the People tab. Sitting on lots of dirty cash now draws Heat. Rolling credits after an ending. A birthday, with cake. Traffic on the map. Weather for each island on the forecast. More of the jobs you pick most. A quick start that skips the prologue. Expert players get a gold licence and two new achievements. Call Mari or Dez from the phone. Pop-ups now wait their turn. Coral Wing liveries in Settings. And "your story so far" before the last flight.']);
-WHATS_NEW.unshift(['0.93','A calmer game: the Money page is split into four tabs, duplicate boxes are gone, the forecast lives in the This week card, and the endings list shows which way you\'re leaning. New: regular clients who remember you, a cover story for network runs, your approach drawn from MSFS on the result page, crosswind bonuses using MSFS weather, passengers who react to hard landings, Tico\'s postcards, three Legend achievements, a three-day streak bonus, phone search, a scene for your first night run, musical stings, new office, beach bar and Miami scenes, a night look for night results, share buttons on achievements, an album of chapter cards in the hangar, and recurrent checks on Expert.']);
-WHATS_NEW.unshift(['0.94','New look: Coral Wing colours, real fonts built in (no more Windows defaults), a paper chart with actual islands on the map, memos on paper, and a departures board for jobs. New Learn tab: a guide for every plane the story puts you in, from the 172 to the 747, plus live lessons for the Bonanza, DA62, Caravan, Vision Jet, CJ4, 737, A320 and 747 that check your flaps, gear and speeds in MSFS. Flying a type for the first time? The flight page offers its guide. Tidier: jobs show two tags at most, achievements fold away, and Business and Notifications share one inbox. Fixed: the testing "Skip flight" button no longer turns itself on after your first flight.']);
-WHATS_NEW.unshift(['0.95','The Market is coming: play against other pilots for market share and turf, with two-week seasons, weekly contracts and AI rivals (Jobs, Market). The full story is getting a one-time unlock at launch; during the beta everything stays free. Cutscenes got the new lettering too.']);
-WHATS_NEW.unshift(['0.96','Every heading, tab and button now uses the new lettering, and the title screen got a note from Mari. The Butter Cup scenes each have their own time of day. Lessons and Butter Cup only highlight the next one to try. Storm-day forecasts stop repeating themselves. The testing shortcut is hidden from Settings.']);
-WHATS_NEW.unshift(['0.97','Money has its own tab now, and clicking your cash or location in the top bar takes you there. The jobs board keeps the deadline, checkride and weather on one memo. The Story page shows just the chapter; endings, evidence and home moved to the Case file. Profile shows four numbers instead of ten. Story: smoother links between chapters, a few continuity fixes, and if you made a deal with Reyes, chapter 11 knows it.']);
-WHATS_NEW.unshift(['0.98','The flight page reads top to bottom while you fly, with no repeated numbers. Settings fold into groups. The phone-size layout fits all the tabs and the money tiles. A few story lines now agree with each other.']);
-WHATS_NEW.unshift(['0.99','Skipping a scene now skips the one that follows straight after, too. The story takes the stage: each chapter opens with its title up front and a line from the person who needs you, the jobs board leads with them too, and in-flight story lines show as subtitles with faces.']);
-WHATS_NEW.unshift(['0.99.1','After a side job, the result screen shows who is waiting for you in the story. Round portraits in story quotes.']);
-WHATS_NEW.unshift(['0.99.2','New first lesson: how Calm Hands follows your flight. Controller support (D-pad, A, B, LB/RB). If MSFS crashes mid-air, your flight goes on hold instead of failing; a crash in a story chapter costs no fine and has a one-click retry. Six new jobs for jets and airliners: air ambulance, team charters, cruise crew changes, racehorses, relief cargo and offshore crew changes. Cloud saves are ready for launch.']);
-WHATS_NEW.unshift(['0.99.3','Tidier: your Profile shows a passport stamp for every island you have landed on, empty charts stay hidden until there is something to show, and the raw save text is tucked under Advanced.']);
-WHATS_NEW.unshift(['0.99.4','A cleaner look: one header row, no boxes around every panel, quieter labels and tags, simpler tables and a comfortable reading width. Pop-ups now keep keyboard focus inside them.']);
-WHATS_NEW.unshift(['0.99.5','More story in the air: radio calls, texts and passengers on ordinary flights, and new moments in nine chapters. "Your path" in the Case file shows every decision and the roads you didn\'t take. Getting raid-level Heat now brings a raid scene with three ways out; crashing or going broke gets a scene and a way back. Steel pan and guitar in the music, a real phone buzz, radio squelch. Optional anonymous play stats. Español (beta) for menus and buttons. Cleaner first flight page.']);
-WHATS_NEW.unshift(['0.99.6','The free story is now five chapters, and chapter 5 ends on a cliffhanger: somebody was watching in San Juan. Chapter 1 now ends with your first choice. Quieter lesson cards in the flight school.']);
-WHATS_NEW.unshift(['0.99.7','Story: Mari confronts you after the ramp check, and she remembers what you said much later. Chapter 1\'s money now comes after the flight. A clue in the San Juan hangar, and a woman who smells like floor cleaner. Chapters you haven\'t unlocked no longer have Castillo\'s deadline on them. Launch price shown in the store.']);
-WHATS_NEW.unshift(['0.99.8','Story: Reyes keeps closing in after chapter 9, with texts, a ramp inspection and a warning you should have listened to. Mari is there through the middle of the story. New decisions in chapters 7, 8, 10 and 18, and endings now depend on what you did along the way. Tico gets to be your friend before he becomes "the rat".']);
-WHATS_NEW.unshift(['0.99.9','Story: a warm morning with Mari, a reason to fear Castillo, and the free story now ends two years later on the Miami ramp. The offer shows your own choices and what they\'ll cost you. The Market grows up: after the story your ending picks a side, routes go up for auction every two days, and up to five companies can form an alliance.']);
-WHATS_NEW.unshift(['0.99.10','Trade Winds is now called Calm Hands. Your career, licence and settings carry over. Jobs spread across far more of the Caribbean, with new airports paying 15% more on your first visit. And once a day you can pick your own destination from the Jobs board.']);
-WHATS_NEW.unshift(['0.99.11','Castillo now pays a cash cut for his jobs, so the money matches the story (launder it on the Money page). Your profile is a pilot licence and your grade is a stamp. The header no longer runs off the screen with large text. Story texts no longer get lost if you close the game right after a chapter.']);
-WHATS_NEW.unshift(['0.99.12','Fixes: a touchdown no airframe survives now counts as a crash; story chapters only count if you land where the story happens (otherwise you can fly them again, free); a crashed chapter no longer bills you for repairs; "softest landing" records only for real landings; the game tells you when MSFS has you at the wrong airport. Credits and notices updated.']);
-WHATS_NEW.unshift(['0.99.13','Fixes: big logbooks load 200 flights at a time. "click again to confirm" buttons (New Game+, deleting a career, restoring a backup) no longer reset themselves before your second click. Background updates no longer jump the page back to the top. The Money page now shows when network pay goes into your dirty cash.']);
-WHATS_NEW.unshift(['0.99.15','Fixes: you can type spaces in every text box again; number keys 1 to 7 open all seven pages; a typo in a manual flight log can\'t add a thousand hours anymore; The Market no longer hammers the server and flickers when it\'s offline, and tells you why joining failed; cloud saves say when the cloud is unreachable.']);
-WHATS_NEW.unshift(['0.99.16','Fixes: New Game+ replays the story\'s texts and the chapter 5 cliffhanger instead of skipping them. Story chapter results talk about Castillo\'s fee, not "the client".']);
-WHATS_NEW.unshift(['0.99.17','Watch mode: no simulator connected? The flight page offers to fly the booked flight for you in about a minute, with the takeoff, the radio, the story in the air and the landing, so anyone can follow the story. Watched flights are marked in your logbook and stay out of The Market, the landing league and your records. Turn it off in Settings.']);
-WHATS_NEW.unshift(['0.99.18','Fixes: anything you type (the debrief, bank amounts, your own aircraft, a friend code) survives a phone message or sim update arriving mid-sentence; a flight that has landed is never put "on hold" when MSFS closes; story texts that were due when you closed the game arrive next time; the raid cannot be dismissed by accident; fresh destinations favour airports you have not flown to lately (it was looking at your oldest flights); Watch mode lands on the aiming point with the right speeds and fuel, finishes checkrides through the debrief, survives a reload, and never counts as an MSFS flight; perfect centerlines read properly; the first-week card retires itself; career files are now named CalmHands-save.json; job tags stay visible on phones.']);
-WHATS_NEW.unshift(['0.99.19','You decide what goes on board. Before every ordinary flight there is a load sheet: fish on ice that has to arrive cold, a crate of glass that has to land soft, a full hold of machine parts or the island mail; champagne service for passengers; and on night runs, the extra package nobody wrote down, or only what you saw packed. A printed waybill, moments in the air, a text from whoever gets it, and the logbook remembers. Every mission has its own look: each story act, night runs, medical flights, VIP charters, storm days, with a mission banner and fitting music before the flight. Story continuity: Tico and Hartwell remember you, the Citation stays yours through Act 3, Mari flies with you in the old Cessna, Medina explains Cancún, and Castillo explains the 747 run. Creator codes unlock the full game for streamers.']);
-WHATS_NEW.unshift(['0.99.20','The Island Gazette: a headline on the Jobs page every day, following the story and your choices. Come back after a few hours and a card reminds you where you left off. Deliver the same kind of load well three times and that shipper makes you their regular, for a little extra. Passengers can ask for the scenic way round. Mari or Dez gives you a line before each flight, and every kind of charter has its own moment at the ramp. Old choices come back: the boy from Tortola, Medina\'s money, the bundle from Nevis. Story continuity: San Juan, not Juliana, in chapter 7; Tico from the Tortola night; Castillo\'s villa is in Montego Bay; Mari only sits in the right seat if she\'s your partner; the ledgers are only yours if you kept them. Story missions show their chapter in the banner, and the result screen keeps the mission\'s look. Fix: island reputation from the mail sack.']);
-WHATS_NEW.unshift(['0.99.21','31 fixes. A chapter decision is never skipped if the game closes on it, and you can\'t book past it. Chapter-end texts now follow the choice you just made. Dez in prison and Mari once she has left no longer text or coach you; island news comes from the ops desk instead. The chapter 5 ending plays first and is never dropped. Story continuity: Castillo gives his name in chapter 4, a consistent two-year timeline, chapter 6 leaves on time, no repeated lines in chapters 14 and 15, place names read naturally. Castillo\'s loan is no longer counted as income. The scenic route is in the flight plan, "Fill the hold" stays selected, load outcomes show near the top of the result, regulars are paid what they\'re promised. The unused light theme setting is gone. Safer loading of damaged saves.']);
-WHATS_NEW.unshift(['0.99.22','A proper start: the game now opens by introducing you, Coral Wing, Mari and Dez, then explains how chapters and money work. Quiet by default: no background music, no static, no computer voices (each can be turned on in Settings). Scenes only move on when you click, and the game no longer flashes between scenes. After landing, the result waits for you: press Continue to see what happens next. The page no longer jumps while you scroll. The flight page is less cluttered, the route map is a proper chart, and the phone is pointed out the first time. Story fixes: no peeking in the bag before takeoff, Castillo introduces himself, quotes are never cut in half, place names read naturally, choices explain what Power and Heat mean.']);
-WHATS_NEW.unshift(['0.99.23','Fixed the page jumping to the top while you scroll and screens changing by themselves: yokes, throttles and rudder pedals no longer count as a game controller. A quick tour of the flight page before your first flight. The phone no longer shows a dot when nothing is new. Watch the flight is back on every flight page. Checklists now use each aircraft own takeoff flaps, run-up and speeds (the Cessna 172 takes off with flaps 0 to 10 degrees, as the handbook says). The extra briefing button and the separate dispatch panel are folded into one optional details drawer.']);
-WHATS_NEW.unshift(['0.99.24','First-hour clean-up. Story flights no longer list random strangers as passengers. The chapter you are booked on says Go to this flight instead of Finish your current flight first, and the Story tab stops showing a 1 while you are booked. The phone tip only appears when a message is really new, and never on top of the tour. Fuel and load numbers now match between the setup boxes and the checklist. Lesson fixes: the Caravan lesson no longer asks you to raise fixed gear (it could never finish), correct mixture key and flap speeds for the 172, DA62 speeds corrected. The Money tour no longer talks about dirty money before the story gets there. The chapter card no longer leaks onto the Jobs page, the instructor badge no longer covers job pay, and the floating Back to your flight button no longer covers the last cards.']);
-WHATS_NEW.unshift(['0.99.25','The Reload now button on the update bar works again (it sat on the window drag area). Watch the flight now shows on every flight page, even with MSFS connected.']);
-WHATS_NEW.unshift(['0.99.26','New look: one clean font (Inter) across the whole game, no more ALL-CAPS labels or typewriter numbers, no glow, fewer boxes inside boxes, and the first-week list is a plain panel instead of a taped note. The opening scenes at Coral Wing now show a Cessna at dawn instead of a jet at night.']);
-WHATS_NEW.unshift(['0.99.27','Story pass. After a story flight you land on the Story page, with Continue the story at the top. Every choice now says why your Power and Heat changed, in plain words. Nothing in a scene moves on by itself, and a fast double click can no longer skip a line. New texts pop up in the corner until you open or dismiss them, and replies that no longer fit the story expire. No more sound settings, since the game has no audio. The phone button is no longer hidden under the window buttons in the desktop app. Story fixes: the Nevis broker card leads to Castillo, no Act card for an act you have already started, no jump to the 747 in the middle of Act 2, Arnaud dies after the laptop choice, St. Croix timeline, no repeated villa line, Castillo stops texting compliments after he sells you out, and a few lines that contradicted your choices.']);
-WHATS_NEW.unshift(['0.99.28','Checklists: no APU step on the Vision Jet or CJ4, and turboprops no longer get a mixture step. More story and screen fixes: Castillo\'s deadlines only on his own jobs (not Mari\'s flight, and never after he sells you out), the Story page no longer names characters you haven\'t met yet, the People tab files each choice under the right person, Mari\'s goodbye text matches what she did, Castillo\'s 747 call reads as a call, the intro no longer calls a 62-hour pilot "commercial", side jobs read "For Mari: ..." and repeat clients get the right grammar, mission banners fit the job (a turtle release is not freight), a clearer note on how to cool Heat, the Starling side story shows from the start with the right description, and Settings lost the volume, voice, music, ambience, auto-play and Watch mode switches that no longer do anything. With Skip all cutscenes on, Continue takes you to the choice.']);
-WHATS_NEW.unshift(['0.99.30','Story sense pass. Network runs now have their own briefing instead of the honeymoon couple or mail sacks from the job they were made from. The endings match how you ended it: Mari and Dez no longer run your empire in the Witness, Ghost or Walk Away endings. Texts arrive when they make sense: Mari\'s customs worry comes before the stairs, not after; "They took Dez" before his bail, not after; no Mari watching the 747 leave when she is in the right seat; Tico doesn\'t mention Medina before you meet him; nobody you have lost keeps texting. If you are the one talking to Reyes, Tico no longer confesses to it. Castillo\'s loan, his people loading your plane and the debt line stop naming him after he sells you out, and before chapter 4 Mari covers what you can\'t pay. Newspaper fixes for the Cancún trap and the last chapter.']);
-WHATS_NEW.unshift(['0.99.31','Mari only asks about hull insurance once you own an airplane, Halcón no longer texts like you have never met, and Reyes no longer summons you for an interview when you already work for her.']);
-WHATS_NEW.unshift(['0.99.32','50 story fixes: characters who are gone stay gone (phone, home, case board, daily messages, dispatch), Reyes and Castillo lines match your choices, achievements fixed, endings match what you did, and clearer messages when a chapter flies tomorrow.']);
-WHATS_NEW.unshift(['0.99.33','Bug fixes: the Starling jet now needs your jet rating like every other jet, the story says exactly what you still need for a checkride, texts no longer arrive before you make the choice they depend on, Dez stays quiet while he is in custody, and many lines that contradicted your choices now match them.']);
-WHATS_NEW.unshift(['0.99.34','Bug fixes from a new-player playthrough: phone popups shrink out of the way after a few seconds, the phone opens on the tab with your new message, the badge no longer covers the phone icon, hours are labelled as hours flown here (not your whole logbook), daily costs include your rent, and the story card names who is speaking.']);
-WHATS_NEW.unshift(['0.99.35','Bug fixes: the People tab matches what happened (Dez arrested, Mari on the books, Tico in hiding), Castillo no longer knows your secrets, Reyes stops interviewing you late in the story, legit jobs are Coral Wing again, scenes set in the morning are drawn in daylight, broken emoji in texts, the airline licence waits for chapter 10, and more.']);
-WHATS_NEW.unshift(['0.99.36','Bug fixes: no more empty Market tab or "opens at launch" cloud panel, the MSFS page no longer talks about the Claude app, no voice settings in a game without audio, the debrief fills in your fuel estimate, accepting a job while a decision is waiting takes you to it, shorter black pause after scenes, aircraft list tags no longer overlap names, and smaller text fixes.']);
-WHATS_NEW.unshift(['0.99.37','Bug fixes: airliners, the 747 and the Vision Jet can carry their real loads (story flights were showing as overweight), checklists fit the aircraft (no mixture or GUMPS on jets and diesels, no mixture on Rotax engines, climb speeds filled in), scene art follows the scene clock, the after-story ladder fits every ending, the Coral Wing chat and calls respect who is gone or in custody, and the Starling story no longer contradicts a late start.']);
-WHATS_NEW.unshift(['0.99.38','Bug fixes: regular clients get their own job instead of a name pasted on someone else\'s story, no more random "Dr. Reyes" or "Desmond" clients, the pop star is now Nova Rae, places like Miami and Cancún are "in" not "on", evening jobs no longer talk about the morning mail or sunset, a single visitor isn\'t "visitors", and Dez can\'t be phoned while he\'s in custody.']);
-WHATS_NEW.unshift(['0.99.39','Bug fixes: mid-flight choices no longer pick for you when a timer runs out, the Gazette waits for your decision before reporting it, Dez counts as away while he is in custody (no texts, dispatch, coaching or snoring), calls from Mari and Dez fit the story, the academy says it pays you (it always did), the phone popup lists the other senders correctly, rivals no longer share names with the cast, and achievement texts make sense.']);
-WHATS_NEW.unshift(['0.99.40','Bug fixes: trainees are no longer offered night work they are not allowed to fly, a failed Starling flight no longer costs Power and Heat or gets a call from Castillo, Dez\'s box after the story only says you made it out if you did, Buy out Castillo only appears when there is a Castillo to buy out, the company page stops saying Caribe Cargo comes later once it exists, and smaller text fixes.']);
-WHATS_NEW.unshift(['0.99.41','Bug fixes: search no longer spoils the endings and story achievements, the test-session action only shows when testing is on, the shortcuts list names all seven pages, Medina texts from his own number, the witness and ghost endings explain how you still fly afterwards, the "chapter flies tomorrow" message says what actually happened, and American spelling throughout.']);
-WHATS_NEW.unshift(['0.99.42','Story fixes: Halcón, Medina, Castillo and Tico texts now match what you actually chose; the Rat and clinic scenes read right; the ending list no longer says nobody is waiting before Act 4; French islands count as their own customs zone.']);
-WHATS_NEW.unshift(['0.99.43','Job board: no more reef tours or proposal flights over JFK and Gatwick, place names read naturally ("over Montego Bay"), and random clients no longer share names with the cast. Reyes now quotes your real CJ4 tail number.']);
-WHATS_NEW.unshift(['0.99.44','Warning Castillo about Reyes no longer counts as being tipped off at Cancún: the Cancún outcome, news and texts now depend on whether you actually parked at the passenger terminal. Castillo\'s mood on the People tab now reflects Cancún.']);
-WHATS_NEW.unshift(['0.99.45','Special charters now follow their own story order and never feature someone who is gone (Dez in custody or prison, Mari after she leaves). Celeste, Rosa and Calloway only text you after you have met them. The Hartwell trust stops laundering once he wants out, and Dez does not launder while in custody. Client names no longer clash with the cast. Airport names in job text read naturally everywhere.']);
-WHATS_NEW.unshift(['0.99.46','Full story audit. Special charters rewritten to fit the main story (no more Mari or Dez appearing in them after they are gone, no references to flights that never happened). Phone texts: nobody texts under their real name before you have met them, Castillo stops complaining about Tico after the Rat, and birthday and crash messages match who is still around. Endings: Castillo\'s People card, the Mari bank letter, the boy from Tortola and the Last Run briefing now match your choices. Story text hooks no longer overwrite each other.']);
-WHATS_NEW.unshift(['0.99.47','Licenses now follow real-world rules. You start as a newly licensed commercial pilot (250 hours), since paid charter work needs a commercial license. The instrument rating comes before the jet (jets cruise in IFR-only airspace), and the airline transport license needs commercial, instrument and multi-engine. Castillo pays for both the instrument and jet ratings, and the Story page offers the next checkride you can book. Existing careers keep every rating they earned. Also: two achievements that could never be earned are gone, and duplicate achievement names are fixed.']);
-WHATS_NEW.unshift(['0.99.48','After you walk away, go home, testify or vanish, the network stops sending runs. After the Witness or Ghost ending, the old cast can no longer text or call you. Endings: Hartwell, Castillo and Reyes epilogue and People lines now match the ending you chose. Small labels are easier to read.']);
-WHATS_NEW.unshift(['0.99.49','A new commercial pilot is now a Junior Pilot, not a Trainee. The Witness ending seizes your dirty cash as part of the deal, and Vivienne\'s epilogue no longer contradicts your license coming back.']);
-WHATS_NEW.unshift(['0.99.50','Bank, credit, training-bond and investment buttons now tell you why nothing happened instead of doing nothing. MSFS "Check again" reports the result. The raid offers a San Juan lawyer once Castillo has turned on you. Dez and Mari only show up in random events, empty screens, crash texts, damage reports and the Coral Wing chat while they are actually around. Abe only signs your academy lessons once you have met him, and the radio voice falls back to the examiner instead. Hour milestones count hours in the islands, the Loyal to the End achievement counts both ways of saving Tico, and the Jobs page lists the instrument and multi-engine checkrides as story checkrides.']);
-WHATS_NEW.unshift(['0.99.51','The 747 is the MSFS 747-8 Intercontinental, so the story now strips its passenger seats instead of calling it a freighter, and the last run carries 85 tons, which is about all a stripped 747-8 can lift. Butter Cup runways now match the airport data (Bequia 12, Anguilla 11) and the Start buttons line up. The job list shows short aircraft names, so you can tell a Beaver from a Twin Otter. The pilot license card spells "license" like the rest of the game.']);
-WHATS_NEW.unshift(['0.99.52','Cancelling a network run now costs Power instead of public reputation, and the confirm says so. Story buttons say "free" instead of "$0". The job board never lists the same job twice. People only join your People list once you\'ve actually met them. Reyes no longer says Dez "isn\'t talking" after you bailed him out. Castillo\'s first text fits the story, Dez\'s money-washing tip waits until you work for Castillo, the No Questions Asked achievement needs you to keep quiet, and the closing card stops sending you to a Starling story you\'ve already finished.']);
-WHATS_NEW.unshift(['0.99.53','Sightseeing, proposal, survey, film-scouting, kitesurf and school flights only depart in daylight. Jobs say "a restaurant in Kingston", not "on Kingston", and Ken Jones is listed as Port Antonio. "Fresh red to Kingston" is now "Fresh snapper". Event weekends no longer turn air ambulances into "Fly-In" jobs. Your first journal entry matches the backstory you picked, and older careers get paid back for both the instrument and jet ratings.']);
-WHATS_NEW.unshift(['0.99.54','Regular clients travel as themselves: Mrs. Baptiste, Mr. Lin, Dr. Mendes and Captain Silva fly alone with a bag, not with three strangers and 300 lb of cargo. Jobs say "in San Juan", "in Nassau" and "in Montego Bay" instead of "on".']);
-WHATS_NEW.unshift(['0.99.55','After the story: leaving the network now really ends it. No more fleet upkeep and crew wages, no customs bribes, no Network tab or "network runs" hints, no debt collector for an arrested Castillo, and the Kingpin\'s clean-reputation ladder reads like a kingpin\'s. The Ghost ending no longer has people mailing you postcards and rum. Halcón and the epilogue agree with what happened to Medina. Virgin Islands market events now actually pay, tropical storms only happen in hurricane season, and passenger requests fit the flight. Plus name clashes, aircraft-guide fixes and a few story details.']);
-WHATS_NEW.unshift(['0.99.56','Network runs: a night drop\'s brief now names the airport you\'re actually flying to, loads are never 1 lb, and big loads read "36,307 lb". Smuggling runs no longer carry passenger requests or secret celebrities. Story flights: Tico loaded the bags in the storm (he wasn\'t aboard), and Mari in your right seat stops radioing from the ramp. The flight page only lists jobs leaving from where you are. The Butter Cup board lists pilots only, and the airport challenges count landings, not passenger trips.']);
-WHATS_NEW.unshift(['0.99.57','New Game+ replays the story\'s texts and resets Halcón\'s score. Gatwick, JFK and O\'Hare get northern weather instead of Saharan dust and trade winds, and an evening flight is no longer briefed as a "glassy morning". The used-aircraft market only sells aircraft from years they were actually built (no 2003 DA62s or 2015 Cessna 152s) and no second-hand experimental ES-30s. The urgent fish run works at any hour.']);
-WHATS_NEW.unshift(['0.99.58','Jobs leave at times that fit their story: the morning mail in the morning, the eye surgeon before his 7 a.m. clinic, tonight\'s fish and tonight\'s gig before tonight, Rosa\'s breakfast pastries before breakfast. Vivienne\'s lunch meetings happen at lunchtime, and after Starling II she no longer books trips in the Vision Jet she sold. Airport pickers use town names ("Long Island", "San Juan") instead of database labels. Mari stops warning you about who you fly for once the story is over.']);
-WHATS_NEW.unshift(['0.99.59','Job details: no scorpionfish antivenom, no X-ray parts "in the cooler", vet calls are one-way like the job, ballot runs carry both officials, air ambulances don\'t all fly "tonight", relief flights only in hurricane season, and job briefs stop quoting Dez while he\'s locked up. Discreet VIP charters use their own famous names, not the celebrities you meet later. Arrival scenes no longer assume the doctor, chef or proposer\'s partner is a man or a woman. Personal texts from unknown numbers sit with People, not Business. Metric units now cover the cargo waybill and every pop-up. Plus "1 flights"-style plurals and a few name clashes.']);
-WHATS_NEW.unshift(['0.99.60','In-flight: the single-engine oil/alternator failure only happens in single pistons, cabin-pressure emergencies only in pressurized aircraft, "a passenger is a nurse" needs two passengers, and the U.S. Coast Guard only intercepts you near U.S. waters. Load sheet: no extra fish on fish runs, no champagne on air ambulances, and the shipper and passengers text what actually happened. Mari\'s night-circuits lesson is back (a filter from the last update hid it). The Money page and Profile agree on the season. Credit can\'t be farmed by borrowing and repaying in a loop. The map names every rating that opens more destinations. Plus spelling, the license number prefix and duplicate challenge names.']);
-WHATS_NEW.unshift(['0.99.61','The People tab matches the epilogue once the story is over. The aircraft guide now has real pages for the A330, DC-3, Goose, King Air and Twin Otter instead of borrowing ones that didn\'t fit. PC-12 and TBM reference speeds match the planning numbers. The last "Trade Winds" leftovers are gone from the license number, the profile card file name and Butter Cup codes (old codes still work). Plus profile-card plurals.']);
-WHATS_NEW.unshift(['0.99.62','The Pilot page shows the Instrument Rating as your next step again, instead of the Jet rating. Rank rewards and island perks describe what they really do. The glossary matches the game (hard landings, dirty money, the Butter Cup). Passenger manifests list the people the brief names: Mrs. Baptiste in 1A, the honeymooners, the vet. No "first flight (kid)" passengers on air ambulances, and the retired captain no longer calls you "son". The chapter card says who features in a chapter rather than claiming they\'re all aboard.']);
-WHATS_NEW.unshift(['0.99.63','No more jobs departing from runways too short for the aircraft (an A330 out of St. Barth, a 737 out of Statia). Heat explanations use your difficulty\'s real customs threshold (70 on Casual, 50 on Expert), the "customs is searching" warning matches it, and the flight page counts a paid-off customs officer. Used aircraft come with believable histories. Hard-landing reactions fit the cabin (no "child in the back" with one passenger or with Castillo in the jump seat). After Castillo turns on you, the Heat block stops calling the next chapter "Castillo\'s next job".']);
-WHATS_NEW.unshift(['0.99.64','Story choices that cost money now need the money: dirty cash can cover it, otherwise the choice is marked out of reach (no more overdraft rescues after paying for Dez\'s lawyer). The manual landing log uses the same fpm bands as the grading. The keyboard help lists every shortcut. Racehorse flights carry their grooms and vet, heavy relief cargo and the "After Odalys" charter only happen in hurricane season.']);
-WHATS_NEW.unshift(['0.99.65','Bonus lines name who pays (Castillo, your buyers, the owner, the shipper); backcountry and Phenom guides; flight levels above 18,000 ft; customs hint matches your Heat; dawn and sunset flights show their departure; the island tour no longer books jets; the overdraft no longer leaves you at -$35.']);
-WHATS_NEW.unshift(['0.99.66','No bush runs after dark; evening and night weather is named for the time; no tropical waves in winter; no scenic detour on night or urgent jobs; the waybill lists what is aboard; Dez\'s pre-flight line fits night, new-type and urgent flights; fuel shows $/L in metric; weekly challenges you can finish in the browser; savings count toward Six Figures; the VIP & specials tab; correct emergency advice for diesel, turbine and twin engines.']);
-WHATS_NEW.unshift(['0.99.67','No island errands out of London, Paris, New York or Atlanta; place names read right ("in Paris", "in New York"); no honeymoons, vet calls or turtle releases after dark; event charters always have a story; cricket only where it\'s played; medical runs and air ambulances go to the right places; the wind line gives takeoff and landing; cleaner journal lines; radio deliveries name the local station; clients don\'t cancel checkouts or emergencies, and nobody adds a third passenger to a honeymoon.']);
-WHATS_NEW.unshift(['0.99.68','Crashes no longer charge you twice; no tip after an unplanned diversion, and island standing goes to where you actually landed; no customs on domestic hops, and clean story chapters can\'t end in a bust; St. Barth and Saba are daylight-only; AOG parts only go where airliners land; "Pick your destination" jobs get the same checks as the board; used aircraft years match the models, and the factory only sells planes still in production; small fixes to twists, place names and the airline page.']);
-WHATS_NEW.unshift(['0.99.69','The Logbook story can be finished again (Codrington now uses planes that fit Barbuda\'s runway); island errands stay within sensible distances; no passenger charters after 11 PM; the Ashby family is always five; free deadheads say who paid; chapter briefs don\'t name a plane you didn\'t pick; flights the game flies for you no longer count as MSFS-recorded.']);
-WHATS_NEW.unshift(['0.99.70','Landlord needs the flight school too; Fleet Builder counts planes you own yourself; contact jobs use full names ("For Sister Abigail"); after the story ends without you as kingpin, the Property page stops talking about safehouses and washing dirty cash.']);
-WHATS_NEW.unshift(['0.99.71','No forgotten-passport twist after domestic hops; passenger twists skip air ambulances, rig crews and checkouts; island standing uses real place names; rough checkouts are docked by Mari, airline legs by the airline, and airliners are inspected by line maintenance; arrival moments only play when you land where you were going; the vet\'s farmer no longer always brings a dog.']);
-WHATS_NEW.unshift(['0.99.72','Cargo texts and the mail fee only come when the load actually arrives; fragile-crate results and the shipper agree; Mari\'s tower text and the short-field bonus follow where you really landed; browser players no longer get Halcón races that can\'t start; round credit limits; after-midnight departures show +1; Vivienne\'s trips carry the right number of people and keep lunch at lunchtime and sunset before dark.']);
-WHATS_NEW.unshift(['0.99.73','Night story chapters get night weather names; Tortola is called Tortola (not "Beef Island"); no more raw labels like "Bahamas (Abaco)" or "New York (JFK)" in job titles; long-haul airports always have real work on the board.']);
-WHATS_NEW.unshift(['0.99.74','After you leave the network, leftover dirty cash stops raising Heat (no surprise raid), and the weekly report and Story page stop showing Power and Heat; New Game+ really pays +50% on network runs and builds Heat faster, and says it keeps a quarter of your cash; same-city airports are told apart in the travel list; custom aircraft can have zero seats; Mari only warns about rain when storms are forecast.']);
-WHATS_NEW.unshift(['0.99.75','Airline registrations follow each country\'s format; bonus objectives fit the landing spot (no centerline on water, no aiming point on tiny strips); academy pay, flight-school income and cancellation fees land in the right money categories; net worth counts your own planes and businesses; passenger manifests list real people, without duplicates, and with traits that fit the trip.']);
-WHATS_NEW.unshift(['0.99.76','No spoilers before the story gets there: story and secret achievements stay hidden until earned, and the Help glossary, Logbook filter and difficulty picker no longer mention Castillo or the network early. Also: practice circuits leave your planes alone, Rosa\'s pastries go to the Virgin Islands in the morning, fresh fish lands before dinner, the Philipsburg office covers all of St. Martin, night photographers talk about the lights, and the bush-pilot start has no phantom flights.']);
-WHATS_NEW.unshift(['0.99.77','Copilot speed and flap calls use each aircraft\'s real limits (no "Speed!" in a TBM at legal cruise or a Goose at normal cruise); Mari\'s lessons and checkouts no longer pay client tips or comfort bonuses; place names read cleanly everywhere (no "Mustique, Mustique", no bare airport codes in results, pop-ups, the journal or the airline page); no photo cues in the dark; Mari\'s 747 text makes sense; late-evening "this afternoon" meetings and 6 AM "since this morning" breakdowns are gone; used-plane listings and Mari\'s nudge are accurate.']);
-WHATS_NEW.unshift(['0.99.78','Flying with Mari is just you and Mari: her lessons no longer carry the passengers of the job they were built from, and checkouts and lessons have no random passenger manifest, comfort score or "keep the cabin happy" bonus. Type checkouts and the low-cloud lesson are flown in daylight.']);
-WHATS_NEW.unshift(['0.99.79','Mari\'s lessons: no passenger twists, she\'s "riding along" on the cabin panel, and a rough lesson docks your pay, not a "fare". Journal entries for local flights say "around Anegada", not "from Anegada to Anegada"; the Coral Wing surprise party only happens at home; phone texts name the place instead of an airport code.']);
-WHATS_NEW.unshift(['0.99.80','Selling an airline aircraft whose loan is bigger than the sale (and your cash) no longer pushes you into negative cash: it tells you how much more you need. The "Busted" screen names the airport\'s island instead of its code.']);
-WHATS_NEW.unshift(['0.99.81','The story follows the airplane you fly: the airliner chapters say A320 or A321 (not "737") when that\'s what you\'re in, Keys to the Jet gives CJ4 advice in the CJ4, and engine counts match (one engine in the Vision Jet, two in the CJ4).']);
-WHATS_NEW.unshift(['0.99.82','Story details that didn\'t add up: the 737 MAX in Hartwell\'s Secret is no longer "twenty-two years old", Lady Penelope is old enough to have flown Spitfires in the war, and Lucille\'s profile puts her on Nevis, where the Logbook story finds her.']);
-WHATS_NEW.unshift(['0.99.83','The Story page tells you when the Starling side story opens instead of showing it with no button.']);
-WHATS_NEW.unshift(['0.99.84','The Starling card on the Story page says exactly what opens the next side chapter (a chapter, a rating or hours), and after the first Starling flight it describes the charters you fly for Vivienne instead of the instructor ride.']);
-WHATS_NEW.unshift(['0.99.85','Realism and sense: no legit flights into unlit strips or seaplane water after dark, no night record runs, nothing on the board over max weight (and the load sheet only offers what the airplane can lift). Regular clients stay off proposals, honeymoons and follow-ups. Checklists fixed for the DC-3 and the electric ES-30; the pattern lesson no longer asks for carb heat in a fuel-injected Skyhawk. Place names: Ceiba, New York, Chicago and London instead of airport nicknames, and no airport codes on the Money page. Cruise ships sail when it makes sense, fish lateness is judged one way, and lessons get no load sheet.']);
-WHATS_NEW.unshift(['0.99.86','The story keeps track of the jet you flew: Halcón, the group chat and the next-chapter note name your actual airplane, and your Hartwell\'s Secret backstory follows the A320/A321. Storm bonuses name who pays. Carnival week on St. Martin is once a year (mid-April to early May), not every month. The bush pilot\'s 250-hour milestone makes sense, and career stats show place names.']);
-WHATS_NEW.unshift(['0.99.87','Your birthday is once a year, and its journal entry matches who sent the cake. Both plane-naming boxes share one name and both count for "She Has a Name". The island forecast no longer splits St. Martin into two islands with different weather or prints raw labels, and Reyes\'s customs tip and the map\'s fuel tip name places cleanly.']);
-WHATS_NEW.unshift(['0.99.88','Hull insurance is priced on the planes you own, not every aircraft installed in MSFS. Discord chapter shares name the chapter. Your plane\'s name shows everywhere, whichever box you named it in. The Barbados photo moment isn\'t "golden hour" at noon, and a skipped scene no longer promises a replay that doesn\'t exist.']);
-WHATS_NEW.unshift(['0.99.89','Place names read like people say them in twists, passenger requests, practice landings, share cards, texts, contacts and pop-ups (no more "on Puerto Rico (San Juan)"). Hartwell\'s text names the jet you flew for him.']);
-WHATS_NEW.unshift(['0.99.90','After the walk-away, witness, ghost and home endings you no longer pay daily upkeep for Castillo\'s jets and airliners or wages for his crew, and the Money page drops the empty "Owed to Castillo" box. The forecast lists St. Martin once.']);
-WHATS_NEW.unshift(['0.99.91','La Isabela, Santiago Cibao and Marie-Galante have real airport descriptions instead of a developer note. Widebodies in your airline pay widebody parking, and route revenue from a second base shows that base.']);
-WHATS_NEW.unshift(['0.99.92','In-flight moments make sense: no wing-dip photo stops in an airliner, no "kid in row two" without a family aboard, Mari only watches departures from Juliana, the seaplane traffic call only plays arriving at Juliana, and Castillo stops calling after the finale. No "keep the cabin happy" objective without a cabin. The Night Run\'s kidney gets a realistic deadline.']);
-WHATS_NEW.unshift(['0.99.93','The raid scene and going-broke scene follow the story: before chapter 9 the raid is led by an unnamed agent (you haven\'t met Reyes yet), and if Mari has left, the office covers your debts instead of her.']);
-WHATS_NEW.unshift(['0.99.94','The story\'s sense of time follows your calendar ("a few weeks ago", not "two years ago", if that\'s how fast you got there), and chapters no longer claim fixed months between flights. Type checkouts with Mari are always short training legs.']);
-WHATS_NEW.unshift(['0.99.95','The map\'s airport card says "free" for deadheads Coral Wing pays for and prints runway lengths properly (or "water landing area"). The desktop MSFS settings no longer show a "Coming soon" badge.']);
-WHATS_NEW.unshift(['0.99.96','Big numbers get thousands separators everywhere: cargo weights on the job board, fuel on the setup card and checklist, long distances, aircraft ranges and fuel on the flight page.']);
-WHATS_NEW.unshift(['0.99.97','Bug fixes: place names read naturally everywhere (boarding pass, alternates, Starling trips, bush runs, island notes, the epilogue), home descriptions show for the apartment and condo, Vision Jet and CJ4 cruise speeds agree, network rows no longer repeat their tag, the new-plane guide link sits under the right chapter, the bank is Island Credit Union, the Cessna 152 is priced like one, and big numbers are formatted.']);
-WHATS_NEW.unshift(['0.99.98','Bug fixes: towns read as towns in job titles and the logbook (no more "Aguadilla, Puerto Rico" or "Roosevelt Roads"), no flights between two airports in the same town, "Sunday" keeps its capital, new guide pages for the Cessna 152, DA40, PC-6, PC-12, TBM and Beaver with their own speeds, the Gazette names the airliner you actually flew Hartwell in, and the Case file and People tab agree with the ending you got.']);
-WHATS_NEW.unshift(['0.99.99','Bug fixes: the load sheet adds up, checkouts and daytime network runs get the right flight banner, a regular client\'s first booking says "New client", the Pilot page and profile count airports the same way, weekly reports stop coming from Caribe Cargo after you leave, a negative flight total shows as −$ instead of +-$, and the island list uses normal place names.']);
-WHATS_NEW.unshift(['0.99.100','Story fixes: chapter 1 is a one-way trip to Anguilla (chapter 2 starts there), the Nevis broker no longer counts the money before you do, Halcón and the "somebody is watching" scene play after the Keys to the Jet landing instead of before it, every choice explains itself, and time-words follow how long you have actually played. Also: no jobs at the very edge of a plane\'s range, the mail run sticks to small islands, fuel-stop names read cleanly, and a few labels and plurals are fixed.']);
-WHATS_NEW.unshift(['0.99.101','Bug fixes: Ceiba is never called "Roosevelt Roads" in job titles, "Miami Intl in Miami" is gone, Keys to the Jet flown in the CJ4 names the Citation everywhere, The Rat in the Vision Jet has one engine, Vivienne\'s story adapts if Mari or Dez are gone, Dez stops texting once he\'s arrested, aircraft guides and a runway list are tidied, and a few lines that named the wrong plane or the wrong gender are fixed.']);
-WHATS_NEW.unshift(['0.99.102','Licensing: the Citation CJ4 has two engines, so it now needs the Multi-Engine rating like every other twin, and chapter 10 asks for that checkride first (the Pilot page explains the order). Also: no "rear seat" in the two-seat Cessna, and the vet\'s kit no longer takes a seat that isn\'t there.']);
-WHATS_NEW.unshift(['0.99.103','Bug fixes: in-flight events wait for an open scene or text again, the single-engine failure never hits the twin Goose, handling a failure in your own plane no longer pays you a bonus "from the owner", customs and seizure scenes name the place instead of a code, Castillo stops phoning about loads that are yours, and late-story results credit the buyers instead of Castillo.']);
-WHATS_NEW.unshift(['0.99.104','Bug fixes: Starling II needs the multi-engine rating and flies only in the CJ4, The Offer\'s grade card no longer counts Castillo\'s training money as pay, epilogue lines about Mari fit every ending, butter landings use one threshold everywhere, the Coral Wing weekly report no longer mentions Heat, and smaller wording fixes.']);
-WHATS_NEW.unshift(['0.99.105','Bug fixes: checkrides never start from a runway too short for the aircraft, a seized load no longer says your pay was docked, island standing only changes clean work, the result page\'s pay split adds up, and chapter 10 knows how long it\'s been since St. Croix.']);
-WHATS_NEW.unshift(['0.99.106','Bug fixes: Castillo\'s deadline waits while a chapter is on hold, Calloway gets a proper introduction, the end credits list Hartwell, missing story achievements after an ending point to New Game+, older saves get their first journal entry and follow-up titles corrected, and "Coral Wing Air" is no longer renamed all over the screen after an ending.']);
-WHATS_NEW.unshift(['0.99.107','Bug fixes: chapter 10\'s opening knows how long it\'s been (now for every save), the crew bunk notices Dez is in custody, Butter Cup\'s Anguilla challenge uses runway 10, and the Twitch voting help matches how votes work.']);
-WHATS_NEW.unshift(['0.99.108','Bug fixes: long job titles wrap on phones instead of hiding their Bonus tag, the waybill weight matches the load sheet, network runs get border-crossing advice that fits (and Dez on the radio instead of Mari), Dez no longer warns you off the airport your next chapter needs, light winds show in the METAR, net worth says it leaves out dirty cash, and smaller wording fixes.']);
-WHATS_NEW.unshift(['0.99.109','Bug fixes: the "New message" pop-up no longer covers notifications, achievements show at the top on phones, type-training speeds match each aircraft\'s card, aircraft guides list the right ratings (the CJ4 needs multi-engine), and Mari\'s texts remember what you told her and whether her debt is paid.']);
-WHATS_NEW.unshift(['0.99.110','Bug fixes: starting a chapter from the search bar now books the flight after the opening scene, search-bar shortcuts open the right tab, ? opens one Help sheet instead of two, number keys pick answers in story choices (all five in the finale), and the shortcut list matches what works.']);
-WHATS_NEW.unshift(['0.99.111','Bug fixes: the landed panel after The Offer shows only the flight\'s pay, and two epilogue lines fit their endings (the Coming Home mail run is mentioned once, and Medina can\'t send rum to someone in witness protection).']);
-WHATS_NEW.unshift(['0.99.112','Bug fixes: a crashed story chapter no longer says you landed and to "continue the story", a crash doesn\'t earn a "first landing" note or a landing-league place, and the glossary describes cleaning money correctly.']);
-WHATS_NEW.unshift(['0.99.113','Bug fixes: a story chapter flown to the wrong airport no longer pays a partial fare (it pays when you fly it properly) and says "Try it again"; customs searches and seizures name the airport you actually landed at; network diversions talk about the buyers, not a client.']);
-WHATS_NEW.unshift(['0.99.114','The route planner names the aircraft you picked; on phones the cutscene Skip button no longer covers the text or the answers; the same after-landing surprise doesn\'t repeat days later; Dez sends his news in his own voice.']);
-WHATS_NEW.unshift(['0.99.115','Hidden celebrities only turn up on anonymous charters, not on the honeymoon couple\'s flight; lesson 7 has a clearer name; the beach bar listing and the bank-loan choice match what happens later; chapter 15 no longer says "two years ago" two weeks in.']);
-WHATS_NEW.unshift(['0.99.116','Starling owner trips stay inside the regions your licenses cover; chapter 16 opens where your 737 actually is; Butter Cup approaches only count in the aircraft they list.']);
-WHATS_NEW.unshift(['0.99.117','Achievement rewards in the ledger name the achievement, so two on the same day no longer look like a double payment.']);
-WHATS_NEW.unshift(['0.99.118','In-flight failures match the aircraft: turboprops lose a generator, not an alternator, and the Porter\'s rough-engine checklist has turbine items instead of carb heat and magnetos.']);
-WHATS_NEW.unshift(['0.99.119','Endings: in Coming Home, Reyes remembers you as her source if you took her deal; in Ghost, Mari\'s postcards are read by Dez when he\'s still at the hangar.']);
-WHATS_NEW.unshift(['0.99.120','Ending polish: Hartwell\'s epilogue fits endings where you no longer own planes, Tico gets one line instead of two, and Coming Home makes sense when Mari has left you the hangar.']);
-WHATS_NEW.unshift(['0.99.121','The Ghost ending no longer mentions a jet you couldn\'t have parked or money you don\'t get; Butter Cup lists only aircraft that can use the Saba and St. Barth runways.']);
-WHATS_NEW.unshift(['0.99.122','After the Ghost ending Vivienne no longer books you, and Mari\'s type checkouts stop once she has left; the Act 5 teaser matches the real landing time.']);
-WHATS_NEW.unshift(['0.99.123','Vivienne\'s Starling flies her trips as booked (no side freight on her jet), an empty repositioning run is no longer billed as a champagne VIP charter, and a chapter 12 line has the storm at the right time of day.']);
-WHATS_NEW.unshift(['0.99.124','The load sheet fits the job: no side freight on ferry flights, no fish beside rescued turtles, no champagne for offshore rig crews, no mail sack on the air ambulance.']);
-WHATS_NEW.unshift(['0.99.125','Copy buttons only say "copied" when the clipboard really took it; otherwise they show you the text.']);
-WHATS_NEW.unshift(['0.99.126','Expert recurrent checks work as the Pilot page says (jobs needing an overdue rating pay 10% less), and your airline certificate no longer asks for a pilot recurrent.']);
-WHATS_NEW.unshift(['0.99.127','A hard landing in your own plane reports one number, not two different ones; wear and tear only comes up when it\'s time for a repair.']);
-WHATS_NEW.unshift(['0.99.128','Island perks pay up to 10% as promised, and a sign-off after a failed checkride names the examiner who actually signed it.']);
-WHATS_NEW.unshift(['0.99.129','If you ride as a passenger into a region your licenses don\'t cover yet, the board there only offers flights back into your own regions.']);
-WHATS_NEW.unshift(['0.99.130','Place names read naturally in the journal, alerts and orders (no more "Puerto Rico (San Juan)"), and a customs bust after a diversion names the airport you actually landed at.']);
-WHATS_NEW.unshift(['0.99.131','New Game+ Heat builds 50% faster as promised (it was being counted twice), and "You\'re at…" messages use place names.']);
-WHATS_NEW.unshift(['0.99.132','When the feds are watching (Heat 80+), the result page no longer offers to fly the next chapter right under the warning that chapters are on hold.']);
-WHATS_NEW.unshift(['0.99.133','Castillo\'s deadlines restart properly once a blocked chapter opens up again, instead of giving you a single day.']);
-WHATS_NEW.unshift(['0.99.134','Owning both the hangar office and the charter desk gives the reputation each one promises, and the St. Martin carnival is called a season (it runs about three weeks).']);
-WHATS_NEW.unshift(['0.99.135','Share cards: long pilot names fit on the profile card, and the landing card uses the same touchdown bands as the Pilot page.']);
-WHATS_NEW.unshift(['0.99.136','Share cards: a long pilot name no longer pushes the date off the landing card, local flights say so, and side-story chapter cards name the story instead of a blank chapter number.']);
-WHATS_NEW.unshift(['0.99.137','Sharing a Starling chapter names it; the seized-load scene names the airport you actually landed at; the first night run\'s scene names the island, not an airport code.']);
-WHATS_NEW.unshift(['0.99.138','The customs-search scene happens where you actually landed, if you diverted.']);
-WHATS_NEW.unshift(['0.99.139','After the story ends, planes you bought yourself still cost their hangar and upkeep (only Castillo\'s fleet goes away), and the daily-costs notice says what it\'s counting.']);
-WHATS_NEW.unshift(['0.99.140','Hull insurance is charged once a day, not twice (it was also being billed inside "Fleet upkeep and crew wages").']);
-WHATS_NEW.unshift(['0.99.141','After an ending, the Story page leads with your ending instead of burying it under New Game+ and the after-story panels.']);
-WHATS_NEW.unshift(['0.99.142','On phones, the Money page\'s transactions fit the screen, so you can see every amount without scrolling sideways.']);
-WHATS_NEW.unshift(['0.99.143','Practice landings really are "no pay": they no longer count toward the three-day streak bonus.']);
-WHATS_NEW.unshift(['0.99.144','The weekly office report now counts all seven days of the week, and a crash gets one phone call instead of two.']);
-WHATS_NEW.unshift(['0.99.145','Texts and twists that make sense: Mari\'s "first time into…" text works again, Père Léon and the crash call only mention things that happened, turtles only cross at beach airports, and Caribe Cargo gets its own name in the twists.']);
-WHATS_NEW.unshift(['0.99.146','The Fleet card lists the jet and airliner you actually flew, the story remembers them however long your logbook gets, and a crashed job no longer counts toward a regular\'s thank-you.']);
-WHATS_NEW.unshift(['0.99.147','The Gazette and your backstory lines name the aircraft you really flew, the "second chance" bonus stays off airline rotations, and Reyes names the right airport in her accident text.']);
-WHATS_NEW.unshift(['0.99.148','Only real passengers leave reviews now, and warnings and tips that Dez or Mari can\'t send any more come from someone who can, instead of never arriving.']);
-WHATS_NEW.unshift(['0.99.149','The forgotten-passport twist makes sense now (you fly the passenger back to get it), and after the story ends nobody signs as Caribe Cargo or sends network tips unless Caribe Cargo is still yours.']);
-WHATS_NEW.unshift(['0.99.150','Passenger requests fit the flight, one passenger is "your passenger" (not "your passengers"), and Sunday service runs only show up at the weekend.']);
-WHATS_NEW.unshift(['0.99.151','School trips run on school days only, and a client you\'ve already flown is a returning client, not a "new client" every time.']);
-WHATS_NEW.unshift(['0.99.152','Team charters "for the weekend" fly Thursday to Saturday.']);
-WHATS_NEW.unshift(['0.99.153','One switch for urgent dispatch calls in Settings, instead of two that fought each other.']);
-WHATS_NEW.unshift(['0.99.154','Grammar: your company takes delivery of "an Airbus", not "a Airbus".']);
-WHATS_NEW.unshift(['0.99.155','After the story, only real clean jobs count toward your clean reputation, not practice landings or checkrides.']);
-WHATS_NEW.unshift(['0.99.156','Cruise-ship crew changes land before the ship sails at six, no regatta in inland Santiago, and Kingston is one place instead of two.']);
-WHATS_NEW.unshift(['0.99.157','Runway data: Santo Domingo has one runway (17/35), Arthur\'s Town and Inagua each list their one runway once, and La Isabela and Las Américas count as the same city.']);
-WHATS_NEW.unshift(['0.99.158','If Mari only keeps the books, checkouts and the Academy use an outside instructor instead of her.']);
-WHATS_NEW.unshift(['0.99.159','Aircraft data: the A330 can finally fly its Europe–Caribbean routes, and the A321LR and TBM 930 carry their real useful loads.']);
-WHATS_NEW.unshift(['0.99.160','Abe rides along on his proficiency check (no stranger manifest), and small strips no longer get NOTAMs about taxiways, PAPIs, lights or towers they don\'t have.']);
-WHATS_NEW.unshift(['0.99.161','Night drops get their own landing tip: no runway lights, just the trucks\' headlights.']);
-WHATS_NEW.unshift(['0.99.162','Dez only invites you to the old hangar when that chapter can actually unlock, and Halcón\'s goodbye texts match where the epilogue says he ends up.']);
-WHATS_NEW.unshift(['0.99.163','Career stats and the end credits count your whole career, not just the last 300 flights in the logbook.']);
-WHATS_NEW.unshift(['0.99.164','"Type Rated" counts every type you\'ve flown, and Mari\'s "first time into…" text follows ordinary flights only, naming the place.']);
-WHATS_NEW.unshift(['0.99.165','Company: the maintenance hangar discount covers breakdown repairs too, and used-aircraft listings no longer call an overpriced plane a bargain.']);
-WHATS_NEW.unshift(['0.99.166','Job briefs that fit: team charters bring their fans, the carnival band has no game, no 30 °C hoodie in London, and the eye surgeon\'s brief doesn\'t name a time you\'ve already missed.']);
-WHATS_NEW.unshift(['0.99.167','Rosa\'s pastries explain how they left Culebra (no bare airport codes in the story), and the island priest flies in daylight.']);
-WHATS_NEW.unshift(['0.99.168','Story text names places instead of bare airport codes ("Starts at Panama City (MPTO)", "depart and return to Guadeloupe (TFFR)").']);
-WHATS_NEW.unshift(['0.99.169','Pop-ups name places instead of airport codes ("You\'re now at Sint Maarten").']);
-WHATS_NEW.unshift(['0.99.170','No Sunday mail runs, and weekend events like Carnival in Trinidad or Reggae Sumfest only happen in their real season.']);
-WHATS_NEW.unshift(['0.99.171','Vet calls get the right ride home, ballots stay in their own country, and missed-ship passengers only chase cruise ships to real port towns.']);
-WHATS_NEW.unshift(['0.99.172','Coastal errands (film scouts, proposals over the bay, yacht crews, coastline surveys) no longer send you to inland airports.']);
-WHATS_NEW.unshift(['0.99.173','Clinic emergencies, "only radio station" repairs and the small-island mail run only go to places that actually fit them.']);
-WHATS_NEW.unshift(['0.99.174','The visiting eye surgeon only flies to smaller islands, and relief briefs no longer mention a ferry dock where there isn\'t one.']);
-WHATS_NEW.unshift(['0.99.175','Urgent dispatch calls follow the same place rules as the job board (no airliner stuck at Saba).']);
-WHATS_NEW.unshift(['0.99.176','The Anguilla Butter Cup uses runway 11, like the rest of the game, and the urgent blood-units call is paid by the hospital.']);
-WHATS_NEW.unshift(['0.99.177','Epilogue fixes for Tico, Halcón and Mari in the Ghost ending, and Oona no longer says you flew on Tuesday.']);
-WHATS_NEW.unshift(['0.99.178','Night-flight reviews, the transition-altitude tips, and "Legend: Type Rated" counts your whole career.']);
-WHATS_NEW.unshift(['0.99.179','Northern weather follows the season (hot Madrid summers, snow at O\'Hare), and big hubs no longer get "tower closes at 19:00" NOTAMs.']);
-WHATS_NEW.unshift(['0.99.180','New company aircraft get the base country\'s registration (HP- in Panama, XA- in Mexico), and a celebrity charter fix.']);
-WHATS_NEW.unshift(['0.99.181','Halcón and Castillo\'s King Air leave the map once the story says they\'re gone.']);
-WHATS_NEW.unshift(['0.99.182','"Last Entry" names Codrington\'s real runway length and the aircraft that can use it.']);
-WHATS_NEW.unshift(['0.99.183','The partial-runway emergency at Barbuda fits the 1,640 ft strip.']);
-WHATS_NEW.unshift(['0.99.184','"In the Exumas", "on Chub Cay" and other place wording fixes.']);
-WHATS_NEW.unshift(['0.99.185','Water landing spots go by their own names (Lac Bay, Big Major Cay, the Tobago Cays).']);
-WHATS_NEW.unshift(['0.99.186','The King Air 350 and DC-3 now need a type rating, as they do in real life (both are over 12,500 lb). Careers that already fly them keep flying them.']);
-WHATS_NEW.unshift(['0.99.187','Butter Cup rivals fly for invented airlines instead of real ones.']);
-WHATS_NEW.unshift(['0.99.188','A cleaner first screen and landing card, and the title screen no longer says "Free beta".']);
-WHATS_NEW.unshift(['0.99.189','Trimmed for 1.0: the Spanish menus, the multiplayer Market, premium AI voices and businesses & investments are switched off. Housing and safehouses stay.']);
-WHATS_NEW.unshift(['0.99.190','Checkrides only offer aircraft that can use the runway you\'re at, and buying or selling an aircraft now takes a confirming second click.']);
-WHATS_NEW.unshift(['0.99.191','Story touch-ups in chapters 4, 6 and 9, and decisions with lots of options no longer run off small screens.']);
-WHATS_NEW.unshift(['0.99.192','Lines that assumed things about your career now match what you actually did: your first logbook entry, your first trip to the States, the title screen, your passport stamps and more.']);
-WHATS_NEW.unshift(['0.99.193','Job and review text now matches the flight (no afternoon board meetings at 10 p.m., reviews only praise the landing you made), and a story checkride at a short runway now offers a ride to a bigger airport.']);
-WHATS_NEW.unshift(['0.99.194','The forecast no longer lists "Bahamas" three times with different weather, photo and filming charters only fly in daylight, kitesurfers only chase real wind, and two story lines now match the time of day.']);
-WHATS_NEW.unshift(['0.99.195','"Roll the credits" works again, the Eastern islands map button works when a far airport is selected, phone calls no longer show doubled quote marks, and the free demo no longer says "Story complete" after Chapter 4.']);
-WHATS_NEW.unshift(['0.99.196','Ferry North knows San Juan and St. Thomas count as the United States; lines about your early airplane name the one you actually flew (Cessna, Diamond or Bonanza); and Mari only quotes your first logbook entry when the game really knows which one it was.']);
-WHATS_NEW.unshift(['0.99.197',"Confirm buttons need a real second click (a double-click no longer buys property or starts New Game+), safehouses ask before you buy, Mari only texts about tricky new airports, and Dez's sunglasses joke waits until you've been around a while."]);
-WHATS_NEW.unshift(['0.99.198',"Story outcomes describe the landing you actually made (no more 'A smooth landing' after a firm one), and the Play chapter button stays on screen at 1280x720."]);
-WHATS_NEW.unshift(['0.99.199',"The Start the story button fits on 1280x720 and 1366x768 screens, the flight header says 'Take off runway 10 · Land runway 11', and phone alerts show game time instead of your PC clock."]);
-WHATS_NEW.unshift(['0.99.200',"The pay line on a flight result now matches the Money page: grade and difficulty boosts count as pay, and only real bonuses and tips are listed as bonuses."]);
-WHATS_NEW.unshift(['0.99.201',"Desktop app: a clear title strip across the top to drag the window by (double-click it to maximize), with the window buttons at its right end and a thin border around the window. The island mail fee now shows in the flight result's pay."]);
-WHATS_NEW.unshift(['0.99.202',"Licenses follow one more real-world rule: until you hold an Instrument Rating, a commercial pilot can't fly paying passengers more than 50 nm or at night. The Instrument Rating checkride now comes before Chapter 4's charter to Antigua, and until then passenger jobs stay short and in daylight. Cargo runs and checkouts with Mari are unaffected."]);
-WHATS_NEW.unshift(['0.99.203',"Design pass: the Jobs page shows jobs without scrolling (story card is one line; forecast, newspaper and first-week checklist sit below the list), jobs sort by soonest departure by default, the season and charter demand note moved to the Jobs page, the new-message pop-up is smaller and shrinks after 5 seconds, flight pay is stamped at landing time on the Money page, Mari's lessons are labeled as lessons, and the setup screen's dots are all the same color."]);
-WHATS_NEW.unshift(['0.99.204',"Bug fixes: the story card now features whoever speaks its quote; the Hurricane relief and St. Barth champagne chapters no longer offer the Caravan for runways too short for it; the Butter Cup's St. Barth, Saba and jet approaches need the matching qualification or rating, like real life; the Commercial license explains the 50 nm daylight limit; the weekly 'This week' panel sits below the jobs; Hangar's 'Bring your own aircraft' shows a Show/Hide control; old follow-up jobs read 'want you again' for two clients; profile headings are in order for screen readers."]);
-WHATS_NEW.unshift(['0.99.205',"Checkrides are planned like real ones (about 45 to 75 minutes instead of 20), so a full instrument checkride with a hold and two approaches no longer runs past the debrief's time limit. Checkride flight steps now point you to the examiner's list instead of 'fly the circuit or tour'. The anonymous-stats question no longer pops up while a flight is waiting."]);
-WHATS_NEW.unshift(['0.99.206',"Story fixes: the ending no longer claims Mari never mentioned the bank letter after she texted you thanks; Castillo being friendly is 'in a long time', not 'in months', when the story has only taken weeks; the Kingpin and Witness endings remember what really happened to Tico if you delivered him; Dez's epilogue box is a box like the first one, not the one the man in the pickup drove off with; Celeste's champagne is three cases (it weighs 120 lb); the London flight no longer says 'a year of sunshine'; Hartwell doesn't greet you twice in San Juan."]);
-WHATS_NEW.unshift(['0.99.207',"Story fixes: The Rat's 'Previously' recap no longer says you flew Tico to the car at Grand Cayman when you hid him on Cayman Brac or let him run; Medina asks about Castillo's Citation, not a King Air he never had; the story no longer assumes you're a man (Dez's \"Good man\" and the Tortola clinic news story)."]);
-WHATS_NEW.unshift(['0.99.208',"Caribbean colors: deep ocean blues and teals instead of near-black, a turquoise-lit background, warmer cards, a brighter chapter scene and a sunset glow on the title screen."]);
-WHATS_NEW.unshift(['0.99.209',"Story fixes: once Castillo sells you out at Cancún, he stops texting 'just checking you're on time' during your own network runs; in a raid after that, you call your own lawyer instead of Castillo's (he isn't sending you help anymore); the 10-hour and 250-hour milestones fit the island-kid and airline-cadet backstories instead of assuming you came from flight school with 250 hours."]);
-WHATS_NEW.unshift(['0.99.210',"25 story fixes. The storm chapter: Mari's call no longer hears rain on the roof before the storm reaches San Juan, and the briefing no longer says you called Castillo when he called you. Dez talks to you by phone at Nevis (he's at Juliana swapping coolers). Castillo knows you've moved his box and his bag when you ask for a cut. The ambulance night: Castillo calls 'an hour later', not 'that night' at 11 PM. The nurse writes down the name on your flight bag. Reyes no longer texts about 'the night after we talked' minutes after the interview, or says 'Smart' twice in a row. Tico runs from the fuel pumps, away from the black car. Dez leaves court the morning after his bail hearing. With Dez in jail, Mari finds your money in the fuel drums, not his toolboxes. Hartwell's Secret: your airline license is 'brand new' (not always 'three days old'), it's your first airliner run (the checkride was your first airliner), Hartwell boards on the cargo ramp, not a jet bridge, and his 'you'll be flying airliners soon' text stops once you are. Reyes inspects the flowers in the evening, before the night flight. Going to war: Castillo's pilots say yes on the first call (they didn't already work for you). The 747-8 Intercontinental has no nose door, so the cargo goes in through every door it has, and Mari, who sent you off from Panama, texts 'Show-off' instead of sitting in the right seat. Epilogues: Arnaud's files are in the drum Mari never opened, and Coral Wing still has its two old Cessnas. Smaller: Dez calls while you're at breakfast, 'Castillo has been friendly again', the storm recap says you asked for a bigger cut for good, and a local pilot's first-airliner card doesn't mention 'back home'."]);
-WHATS_NEW.unshift(['0.99.211',"34 more story fixes. After the Witness or Ghost ending, Mari, Dez, Tico, Castillo and Medina stop texting, dispatching and sending birthday money (you have a new name, or nobody knows where you are). Dez no longer texts about your crash while he's under arrest. Echoes: Hartwell's ledgers, if you gave them to Reyes, are in a DEA evidence room (not 'a safe deposit box with your name on it'); Medina's men on your ramp and Castillo's cold shoulder now show up after the choices that cause them, not before. The clinic that names a room after you is on Tortola, where you took the boy. The Ramp Check: customs changes shift at half past two, not four, so slowing down three minutes makes sense. Tocumen approach (not ground) calls you on descent. Civil jets have no radar warning receiver, and ATC doesn't ask an unknown aircraft to squawk 1200. Emergency descent speed is Vmo (the barber pole), not 'the top of the white arc'. MEDEVAC, not Lifeguard. Network runs only say 'this one is yours now, not Castillo's' if you went to war with him. Castillo stops offering loans after he sells you out. Reyes's interview asks who owned the jet you flew from San Juan. Tico is 'not much older than twenty', matching his age of 22. 'Your first weeks', not months. Tico's 'new number' text comes before his Belize one, and Halcón's 'saw you at Kingston' arrives soon after Kingston. Tico only mentions the moon at night. Mari's group-chat messages stop once she's left, and she sees a Citation if that's what you flew. Smaller: Lou's daughter and Medina's niece no longer both 'ask you', Reyes doesn't say 'keep your head down this week' twice, Vic's 'guy in a linen suit' became 'two guys in nice suits', the 747 climb doesn't repeat the box-in-a-Cessna line from the prologue, a waved-through customs check doesn't hint at a bribe, Dez's 'bring the cessna' names your first airplane, Vivienne's card says she owns the Starling II once she does, the Gazette writes 'an A320', and the offer screen doesn't say you took Castillo's money if you asked for a cut instead."]);
-WHATS_NEW.unshift(['0.99.212',"15 story fixes, including the ones from the outside audit. Arnaud's daughter's voicemail was tied to a choice you make much later; now it comes after The Lawyer, if you kept a copy of his files, and she's asking what her father was carrying (it was a 'thank you' that made no sense). If Tico gets away at Grand Cayman, the Dez chapter now explains the arrest: Castillo needed someone to pay, and an anonymous call told customs which cooler to open. Hartwell's 'seat out' pays off: if you promised, you put him on a charter before the Panama run and he says goodbye at the stairs; if you didn't, nobody can reach him afterwards. Hiding the case: Reyes never finds the case behind the avionics panel (not 'never finds the panel'), and Castillo hears about it. Tico no longer swears he never talked to the DEA on descent and then admits 'I talked to them once' on the ground. Castillo's friendliness after you tell him no reads as what it is: too friendly, with lots of questions about your schedule. A spare oxygen bottle, not two. Ramp Check: a rough landing no longer says you lied to Mari before you've answered her. The Setup: a hard landing gets its own line. 'For weeks', not 'for a year', of cash in the fuel drums. Castillo's steep turn says 45° (40° counts). The Vision Jet's parachute handle is red."]);
-WHATS_NEW.unshift(['0.99.213',"9 fixes. After the Witness, Ghost, Walk Away or Coming Home ending, days you can't afford no longer put you in debt to 'the network' and raise Heat (it's Mari or the bank now). Live MSFS weather with no temperature reading no longer shows NaN in the briefing. A leftover night-drop strip that doesn't exist in the game was removed. Heat colors now follow your difficulty: the Heat chip, the story card and the result page turn orange when customs actually starts searching (70 on Casual, 60 on Standard, 50 on Expert), not always at 60. Network runs after The Table say they're yours, even if you waited quietly instead of going to war with Castillo. Into the Storm: Tico's weight is in the load (he rides in the back with the bags). Ramp Check: two coolers of fish weigh more than 60 lb. If you skimmed ten tons off the 747 load, Castillo brings it up from the jump seat on the last run. St. Barth's runway is shut at night anyway, so the Gazette's resurfacing story now takes two days, not one evening."]);
-WHATS_NEW.unshift(['0.99.214',"Watching a flight no longer crashes the flight page when the sim drops out mid-flight. A bought customs officer now covers you at the Heat where searches actually start on your difficulty (Expert and New Game+ searches below 60 went unbribed; on Casual he took money when nobody would have searched). The Money tour explains dirty cash correctly: you can't spend it, and holding over $25,000 raises Heat daily. \"An 8% chance\", \"an ICON A5\", and brighter logbook column headings."]);
-WHATS_NEW.unshift(['0.99.215',"Lighter download: removed three embedded fonts the game no longer shows (about 210 KB) and the leftover Spanish menu code that was switched off."]);
-WHATS_NEW.unshift(['0.99.216',"Removed features that were switched off: The Market, cloud saves, the anonymous-stats prompt (it had nowhere to send anything), and the businesses and investments (dive shop, beach bar, FBO lounge, hangar, maintenance contract, booking office, flight school, buying out Castillo). Housing and safehouses stay. The Money tour now explains laundering correctly: it's instant, with a cut."]);
-WHATS_NEW.unshift(['0.99.217',"52 fixes. Booking a checkride from the Story page without enough cash now signs the training bond instead of hitting a dead end. Less canned: every Bahamas and Turks airport has its own description instead of one shared blurb, more passenger reviews and names, Butter Cup boards rotate the islands' pilots, and overnight texts arrive at believable times. Jobs make more sense: no ferry between two towns on the same island, no vet calls on the mainland, missed-ship jobs only go to real cruise ports, suitcase counts match the weight, CEO meetings and ship departures fit the arrival time, and urgent calls no longer contradict their own briefing. Careers are safer: switching, importing or pasting a save never quietly deletes another career, and erasing one keeps a backup. Also: metric covers pounds and gallons in briefings, the opening scene no longer plays on top of chapter 1, screen readers read cutscenes cleanly, and island names on the map stop overlapping."]);
-WHATS_NEW.unshift(['0.99.218',"A new look. New type: Barlow, drawn from road and airport signs, with condensed headlines like a departures board. Every scene is redrawn by hand: the daytime ramp (clouds, palms with real fronds, a lit airplane, tower, windsock, hangar), the night cargo ramp in the rain, the hangar, the FBO lounge, Hartwell's villa, the interview room, the phone on the table and the cockpit. The scenes now work offline. Also fixed: the Easy-read font setting now actually changes the letters."]);
-WHATS_NEW.unshift(['0.99.219',"Flights log themselves: no more debrief form, and you land straight back on the Jobs page or the chapter's ending. Chapter endings no longer skip the last scene. The Learn section and the cockpit checklists are gone. The Jobs page is much quieter, and a new hire only gets a couple of jobs at first. More of your character slowly working out what Dez is up to. In-flight choices are readable again."]);
-WHATS_NEW.unshift(['0.99.220',"Day and night: ordinary flying, Jobs, Money, Pilot and Hangar are now warm and daylit, while Castillo's world (the Story page, network runs, story flights) stays at night. Every page opens with a drawn scene and a big title. The Story page now says who each person is to you, and explains what Power and Heat actually do."]);
-WHATS_NEW.unshift(['0.99.221',"The chapter no longer sits in a box in the middle of the Story page: the scene runs to the edges of the window and fades into the night."]);
-WHATS_NEW.unshift(['0.99.222',"Playtesting: Hangar → Settings has a switch for a \"Skip flight\" button. A skipped flight counts as a perfect A and takes you where a real landing would: the story carries on, ordinary jobs go back to Jobs."]);
-WHATS_NEW.unshift(['0.99.223',"Bug hunt: with no simulator, \"Log the landing\" now hands the flight to Watch mode instead of the old form; clicking a speaker's name in a scene moves it on; booking a checkride when short of cash uses the training bond instead of refusing; speaker names are readable on night scenes; no more \"Learn page\" tips; the opening no longer tells the box story twice; chapter 1 isn't \"nervous\" any more; chapter 2's timing matches the clock; Hartwell's ledgers are explained at the choice; the Heat guide matches what Heat really does."]);
-WHATS_NEW.unshift(['0.99.224',"Morning scenes look like morning: Mari's office, phone calls and the cockpit no longer show night skies at 9 AM. The Power and Heat guide only shows on the chapter page. The old hand-typed landing form can't appear any more, even with MSFS connected but not sending a position. Long waits read in hours (\"23.7 h to go\", not \"1418 min\"). The MSFS page no longer tells browser players to type in their landings."]);
-WHATS_NEW.unshift(['0.99.225',"50 fixes. The title screen is readable again, and morning scenes look like morning. Hours agree everywhere. 'Pick your destination' and urgent calls follow the Instrument Rating passenger rule. Expert no longer asks for the removed checklists. Celebrity manifests say 'Name withheld'. Repeat clients aren't on their first flight. No VIPs in the Cessna 152. Cleaner Settings, Hangar, Money and map cards, and several phone layout fixes."]);
-WHATS_NEW.unshift(['0.99.226',"New game works again when you already have several careers saved: the shelf holds seven now, and when it's full a second click replaces the oldest one. The desktop app also opens a new version straight away if it arrives while you're on the title screen."]);
-WHATS_NEW.unshift(['0.99.227',"One way into the story: the backstory choice on the new-career screen is gone, and everyone starts fresh out of flight school. Also fixed: the Pilot page could crash and bounce you to Jobs when a rating was ready to book early."]);
-WHATS_NEW.unshift(['0.99.228',"After a flight the summary stays on screen until you click Continue. Photo mode and the album are gone. No passenger comfort when there are no passengers (Dez on chapter 1 is crew). The money card explains that Coral Wing keeps a cut of each fare."]);
-WHATS_NEW.unshift(['0.99.229',"Calm Hands has its own home now: calmhands.github.io. Updates, character art and the bug-report links all come from there."]);
-WHATS_NEW.unshift(['0.99.230',"The free demo (chapters 1 to 4) now updates itself like the full game, and its last screen says the full story is coming soon."]);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
@@ -14962,16 +14963,17 @@ boot();
 
 /* ===================== THE FREE DEMO (dist/demo only; never part of the full game) =====================
    tools/make-demo.js has already taken chapters 5-20, Starling 2-8 and the epilogue out of the code.
-   This file ends the demo cleanly: after Chapter 4 ("The Offer"), or after 25 flights, whichever comes first. */
+   This file ends the demo cleanly after Chapter 4 ("The Offer"). Side jobs stop after 25 flights, but the four chapters always stay playable. */
 const DEMO = { buyUrl:'', price:'$14.99', flights:25,
   cut:['CR5','CR6','CR7','CR8','CR9','CR10','CRM','CR11','CR12','CR13','CR14','CR15','CRB','CR16','CRT','CR17','VJ2','VJ3','VJ4','VJ5','VJ6','VJ7','VJ8','SX1'] };
-function demoOver(st){ return !!(st && st.story && (st.story.done.CR4 || (st.flights||0) >= DEMO.flights)); }
+function demoOver(st){ return !!(st && st.story && st.story.done.CR4); }
+function demoSideCap(st){ return !!(st && !demoOver(st) && (st.flights||0) >= DEMO.flights); }
 /* no paywall, no license checks and no store config from the web: the demo is free and complete in itself */
 try{ storeCfg=function(){ return Object.assign({}, STORE_DEFAULT, {paywall:false}); }; storeRefresh=async function(){}; }catch(_){}
 /* a side story that follows a cut chapter stays out (an unknown chapter would otherwise count as done) */
 try{ const base=specialOk; specialOk=function(st, m){ const r=(m&&m.req)||{}; const ids=[].concat(r.after||[], r.also||[]); if(ids.some(id=>DEMO.cut.includes(id))) return false; return base.apply(this, arguments); }; }catch(_){}
 /* once the demo is over, the board has no more work */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function demoEnd(st, L){ return demoOver(st) ? [] : L; });
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function demoEnd(st, L){ return (demoOver(st)||demoSideCap(st)) ? [] : L; });
 /* the multiplayer Market is part of the full game */
 try{ for(const g of NAV5){ if(g.tabs) g.tabs=g.tabs.filter(t=>t[0]!=='market'); } }catch(_){}
 function demoPanel(){ const link = DEMO.buyUrl ? `<a class="btn action" href="${DEMO.buyUrl}" target="_blank" rel="noopener">Get the full game</a>` : `<span class="chip">The full story is coming soon</span>`;
@@ -14984,7 +14986,7 @@ AFTER_RENDER.push(function demoCard(){ const st=S.st; if(!st || !demoOver(st) ||
 /* the demo holds four chapters, but the story has twenty: "Chapter 2 of 20", never "of 4" */
 (function(){ const fix=root=>{ try{ const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(/Chapter \d+ of 4\b/.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/(Chapter \d+) of 4\b/g,'$1 of 20'); } }catch(_){} };
   new MutationObserver(ms=>{ for(const m of ms) for(const a of m.addedNodes){ if(a.nodeType===1) fix(a); else if(a.nodeType===3 && /Chapter \d+ of 4\b/.test(a.nodeValue)) a.nodeValue=a.nodeValue.replace(/(Chapter \d+) of 4\b/g,'$1 of 20'); } }).observe(document.documentElement,{childList:true,subtree:true}); })();
-try{ const base=genJobs; genJobs=function(st){ const L=base.apply(this, arguments); return demoOver(st) ? [] : L; }; }catch(_){}
+try{ const base=genJobs; genJobs=function(st){ const L=base.apply(this, arguments); return (demoOver(st)||demoSideCap(st)) ? [] : L; }; }catch(_){}
 try{ const base=starlingTrip; starlingTrip=function(st){ return demoOver(st) ? null : base.apply(this, arguments); }; }catch(_){}
 /* jobs already on the board when the demo ends are cleared too */
 AFTER_RENDER.push(function demoClear(){ const st=S.st; if(!st || !demoOver(st) || !(st.jobs||[]).length || st.active) return; st.jobs=[]; try{ save(); render(); }catch(_){} });
@@ -14998,6 +15000,24 @@ try{ storyDone=function(){ return false; }; }catch(_){}
   try{ new MutationObserver(()=>{ const t=document.querySelector('.title-screen'); if(t && S.st && demoOver(S.st)) fix(t); }).observe(document.body,{childList:true,subtree:true}); }catch(_){} })();
 /* after the demo, a new day doesn't promise fresh jobs */
 try{ const tb=toast; toast=function(m){ if(S.st && demoOver(S.st) && /Fresh jobs are posted|fresh work/i.test(String(m))) m=String(m).replace(/\s*Fresh jobs are posted\.?/,'').trim()||'New day.'; return tb.apply(this,[m].concat([].slice.call(arguments,1))); }; }catch(_){}
+
+/* the demo's own changelog: the full one talks about later chapters */
+try{ WHATS_NEW.length=0; WHATS_NEW.push([TW_VERSION, 'The free demo of Calm Hands: the first four chapters. The full story is coming soon.']); }catch(_){}
+/* testers fly every leg: the playtest "Skip flight" switch is full-game only */
+if(!window.__allowSkip){
+AFTER_RENDER.unshift(function demoNoSkip(){ try{ if(S.st && S.st.ui && S.st.ui.testSkip){ S.st.ui.testSkip=false; save(); } document.querySelectorAll('[data-act="test-skip"],[data-k="testSkip"]').forEach(e=>{ const l=e.closest('label'); (l||e).remove(); }); }catch(_){} });
+try{ testSkip=function(){}; }catch(_){}
+try{ testSkipBar=function(){ return ''; }; }catch(_){}
+try{ for(let i=AFTER_RENDER.length-1;i>=0;i--) if(AFTER_RENDER[i] && AFTER_RENDER[i].name==='skipSwitch') AFTER_RENDER.splice(i,1); }catch(_){}
+}
+/* once the demo is over there is no more flying, checkrides included */
+try{ const base=checkrideReady; checkrideReady=function(st, k){ const r=base.apply(this, arguments); if(st && demoOver(st) && r && typeof r==='object'){ r.ok=false; r.miss=(r.miss||[]).concat(['the full game']); } return r; }; }catch(_){}
+AFTER_RENDER.push(function demoNoCheckrides(){ const st=S.st; if(!st || !demoOver(st)) return; const m=document.querySelector('main'); if(!m) return; m.querySelectorAll('.b2-note').forEach(n=>{ if(/Checkride ready:/.test(n.textContent)) n.remove(); }); m.querySelectorAll('[data-act="book-check"]').forEach(b=>{ b.disabled=true; b.title='In the full game'; }); });
+
+/* 25 side jobs is the demo's sandbox; after that the board points back at the story, which is never locked */
+AFTER_RENDER.push(function demoSideCapNote(){ const st=S.st; if(!st || !demoSideCap(st) || S.showResult || S.view!=='board') return; const m=document.querySelector('main'); if(!m || m.querySelector('.demo-cap')) return;
+  if((st.jobs||[]).some(j=>!j.story) && !st.active){ st.jobs=st.jobs.filter(j=>j.story); try{ save(); }catch(_){} }
+  m.insertAdjacentHTML('afterbegin', `<section class="panel demo-cap"><p class="label">Free demo</p><h2>That's the demo's 25 side jobs</h2><p>The story isn't finished: the next chapter is waiting on the Story page.</p><div class="row" style="margin-top:10px"><button class="btn action" data-act="nav" data-v="story">Go to the story</button></div></section>`); });
 
 </script><script>/* Standalone tweaks applied after the game script loads */
 (function(){
