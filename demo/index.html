@@ -3749,7 +3749,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.231';
+const TW_VERSION = '0.99.232';
 
 /* ---------- live map ---------- */
 
@@ -6742,6 +6742,7 @@ button.on small{color:inherit!important}
 @media (max-width:900px){.setup2 .s2-grid{display:flex;flex-direction:column;align-items:stretch}.setup2 .setup-copy{display:contents}.setup2 .s2-side{order:2}.setup2 .s2-feats{order:3}}
 .ac-hero{background:radial-gradient(120% 120% at 100% 0%,rgba(124,191,111,.18),transparent 55%),linear-gradient(135deg,#101413,#0b0b0d)!important;border:1px solid #23302b}
 .cup-hero{background:radial-gradient(120% 120% at 0% 0%,rgba(224,178,74,.22),transparent 55%),linear-gradient(135deg,#17130c,#0b0b0d)!important;border:1px solid #3a2f18}`; document.head.appendChild(s); })();
+
 
 
 
@@ -13835,7 +13836,7 @@ try{ if(typeof ART!=='undefined'){ ART.scenes=ART.scenes||{}; Object.keys(S2).co
 try{ if(typeof artLoad==='function'){ artLoad=function(i){ artLoadBase(i); setTimeout(()=>{ Object.values(ART.portraits).forEach(u=>{ const im=new Image(); im.src=u; }); }, 4000); }; } }catch(_){}
 try{ dayRampArt=dayRamp; nightRampArt=nightRamp; }catch(_){}
 try{ if(typeof SCENES!=='undefined'){ for(const k in S2) SCENES[k]=S2[k]; const st0=()=>{ const st=S.st, j=st&&((st.active&&st.active.job)||(st.last&&st.last.job)); return j; };
-  SCENES.ramp=function(){ const j=st0(); let dep=j&&j.dep; const ct=window.__cutT; if(ct!=null && (dep==null || document.querySelector('.cut'))) dep=ct; else if(dep==null && S.st && typeof S.st.clock==='number') dep=S.st.clock%1440;   /* 0.99.225: a scene follows its own clock; before the first job the 7:15 AM opening was painted at night */ return (dep!=null && dep>=420 && dep<=1110) ? dayRamp((j&&j.ac)||'C172', dep) : nightRamp((j&&j.ac)||'C172'); }; } }catch(_){}
+  SCENES.ramp=function(){ const j=st0(); let dep=j&&j.dep; const ct=window.__cutT; const inCut=!!document.querySelector('.cut'); if(ct!=null && inCut) dep=ct; else if((dep==null || !inCut&&!(j&&j.dep!=null)) && S.st && typeof S.st.clock==='number') dep=S.st.clock%1440;   /* 0.99.232: outside a scene, the page art follows the game clock, not the last scene's */   /* 0.99.225: a scene follows its own clock; before the first job the 7:15 AM opening was painted at night */ return (dep!=null && dep>=420 && dep<=1110) ? dayRamp((j&&j.ac)||'C172', dep) : nightRamp((j&&j.ac)||'C172'); }; } }catch(_){}
 })();
 
 /* Why each story choice changes Power or Heat, in plain words. Power = how much of the network listens to you (not how
@@ -14902,13 +14903,13 @@ document.head.insertAdjacentHTML('beforeend', `<style>.cut .cut-who b:not(#q#q){
 
 /* 0.99.224: Mari's office was always drawn at night, even at 7:40 in the morning. In daytime the window shows a daytime sky. */
 (function(){ if(typeof SCENES==='undefined' || !SCENES.office) return; const base=SCENES.office; SCENES.office=function(){ let svg=base.apply(this, arguments);
-  try{ const t=(window.__cutT!=null)?window.__cutT:((S.st&&S.st.clock)||600)%1440; if(t<400 || t>1110) return svg;
+  try{ const t=(window.__cutT!=null && document.querySelector('.cut'))?window.__cutT:((S.st&&S.st.clock)||600)%1440; if(t<400 || t>1110) return svg;
     svg=svg.replace(/stop-color="#070b14"/,'stop-color="#86b9d4"').replace(/stop-color="#1b2a3d"/,'stop-color="#e3eee6"')
       .replace(/<circle cx="[\d.]+" cy="[\d.]+" r="[\d.]+" fill="#fff" opacity="[\d.]+"\/>/g,'')
       .replace(/fill="#f5c26b"/g,'fill="#f5c26b" opacity="0"').replace(/fill="#0b121c"/g,'fill="#5f8a78"').replace(/fill="#05070a"/,'fill="#eef2f2"').replace('<rect width="1600" height="900" fill="#14110d"/>','<rect width="1600" height="900" fill="#3d3329"/>').replace(/fill="#1a1510"/,'fill="#4b3e31"')
       .replace(/<rect width="1600" height="900" fill="url\(#(hd\d+)l\)"\/>/,'<rect width="1600" height="900" fill="#fff6dc" opacity=".08"/>'); }catch(_){} return svg; }; })();
 /* the phone-call and cockpit scenes were always night (rain and bokeh, stars and a moon), even for 9 AM calls and morning flights */
-(function(){ const isDay=()=>{ const t=(window.__cutT!=null)?window.__cutT:((S.st&&S.st.clock)||600)%1440; return t>=400 && t<=1110; };
+(function(){ const isDay=()=>{ const t=(window.__cutT!=null && document.querySelector('.cut'))?window.__cutT:((S.st&&S.st.clock)||600)%1440; return t>=400 && t<=1110; };
   if(typeof SCENES!=='undefined' && SCENES.phone){ const b=SCENES.phone; SCENES.phone=function(){ let s=b.apply(this, arguments); if(!isDay()) return s; try{
     s=s.replace(/stop-color="#0a1018"/,'stop-color="#8fc0d6"').replace(/stop-color="#18222c"/,'stop-color="#dcebe6"')
       .replace(/<ellipse cx="[\d.]+" cy="[\d.]+" rx="[\d.]+" ry="[\d.]+" fill="#cfe3f0" opacity="[\d.]+"\/>/g,'').replace(/<path d="M[\d. ]+q[^"]*" stroke="#cfe3f0"[^>]*\/>/g,'')
@@ -14956,6 +14957,8 @@ GEN_JOB_STEPS.push(function noVipTrainer(st, L){ if(!Array.isArray(L)) return L;
 /* 0.99.227: one way into the story. The backstory picker on the new-career screen is gone; everyone starts fresh out of flight school.
    (Careers already started with another backstory keep it.) */
 backstoryField=function(){ return ''; };
+/* 0.99.232: once the flight's result is on screen, Watch mode is over: no "Parked at the gate · Stop" bar over the result */
+AFTER_RENDER.push(function watchEndsAtResult(){ try{ if(S.showResult && typeof WATCH!=='undefined' && WATCH.run) watchStop(true); }catch(_){} });
 
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
