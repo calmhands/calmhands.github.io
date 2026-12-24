@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calm Hands: a Caribbean crime story for Microsoft Flight Simulator</title>
+<meta name="description" content="Twenty chapters across 110 real Caribbean airports, flown in Microsoft Flight Simulator 2024 or 2020. Free public beta for Windows.">
+<meta property="og:title" content="Calm Hands: a crime story you fly yourself">
+<meta property="og:description" content="Start with a borrowed Cessna hauling bread to Statia. Finish in a 747 over Miami with the DEA on the radio. Free beta for MSFS 2024 and 2020.">
+
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face{font-family:Sign;font-weight:600;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Sign;font-weight:700;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Text;font-weight:400;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Text;font-weight:500;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Type;font-weight:400;src:url(fonts/courier-prime-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Hand;font-weight:600;src:url(fonts/caveat-latin-600-normal.woff2) format('woff2');font-display:swap}
+:root{--paper:#f1e8d4;--paper-2:#e8dcc2;--ink:#24211c;--muted:#6d6457;--coral:#d9644a;--coral-d:#b34a33;--lagoon:#1f6f6b;--sun:#f0b44a;--night:#14171c;--night-2:#1c2026;--night-ink:#ece5d6;--night-muted:#a49d90}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Text,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .2 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+a{color:var(--coral-d)}
+img{display:block;max-width:100%;height:auto}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.sign{font-family:Sign,'Arial Narrow',sans-serif;font-weight:700;letter-spacing:.02em;line-height:.95;text-transform:uppercase}
+.hand{font-family:Hand,'Segoe Print',cursive;font-weight:600}
+.type{font-family:Type,'Courier New',monospace}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 20px/1 Sign,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.brand img{width:30px;height:30px}
+nav .links{display:flex;gap:22px;font:600 16px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+nav .links a{color:var(--muted);text-decoration:none}nav .links a:hover{color:var(--ink)}
+
+/* the poster */
+.poster{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;padding:28px 0 56px}
+.poster svg{width:100%;height:auto;box-shadow:0 2px 0 rgba(0,0,0,.08),0 22px 40px rgba(60,40,20,.25);transform:rotate(-1.2deg);border:10px solid #fbf6ea}
+.poster h1{font-size:clamp(64px,9vw,120px);margin:0;color:var(--ink)}
+.poster h1 span{display:block;color:var(--coral)}
+.poster .note{font-size:28px;color:var(--lagoon);margin:6px 0 18px;transform:rotate(-1deg);display:inline-block}
+.poster p.lede{font-size:19px;color:#3d372f;max-width:38ch;margin:0 0 26px}
+.ticket{display:inline-flex;align-items:stretch;text-decoration:none;color:var(--ink);background:#fff7e6;border:2px solid var(--ink);filter:drop-shadow(3px 4px 0 rgba(36,33,28,.9));transition:transform .15s}
+.ticket:hover{transform:translate(-1px,-2px)}
+.ticket .main{padding:12px 20px;border-right:2px dashed var(--ink)}
+.ticket .main b{display:block;font:700 26px/1 Sign,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.ticket .main small{font:13px/1.3 Type,monospace;color:var(--muted)}
+.ticket .stub{padding:12px 16px;background:var(--coral);color:#fff;font:700 18px/1.1 Sign,sans-serif;letter-spacing:.08em;text-transform:uppercase;display:grid;place-items:center;text-align:center}
+.poster .alt{display:inline-block;margin-left:18px;font:600 16px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.facts{margin-top:22px;font:14px/1.6 Type,monospace;color:var(--muted)}
+
+/* night: the other job */
+.night{background:var(--night);color:var(--night-ink);position:relative;z-index:1;padding:80px 0 40px}
+.night a{color:#f0a089}
+.night .kick{font-size:30px;color:#f0a089;transform:rotate(-1.5deg);display:inline-block}
+.night h2{font-size:clamp(42px,6vw,72px);margin:4px 0 18px;max-width:16ch}
+.night p.sub{font-size:19px;color:var(--night-muted);max-width:58ch;margin:0 0 56px}
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:56px 48px}
+.snap{background:#fbf6ea;padding:12px 12px 16px;box-shadow:0 16px 30px rgba(0,0,0,.45);color:var(--ink);position:relative}
+.snap:nth-child(1){transform:rotate(-1.4deg)}.snap:nth-child(2){transform:rotate(1.1deg);margin-top:30px}.snap:nth-child(3){transform:rotate(.6deg)}.snap:nth-child(4){transform:rotate(-.9deg);margin-top:24px}
+.snap::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:24px;margin-left:-48px;background:rgba(240,228,190,.8);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.snap figcaption{font:600 23px/1.2 Hand,cursive;margin:12px 4px 0;color:#2a2620}
+.endings{margin:80px 0 0;padding:28px 0;border-top:1px solid #2f343b;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
+.endings b{font:700 22px/1 Sign,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#f0a089}
+.endings span{font:15px Type,monospace;color:var(--night-muted)}
+
+/* learn to fly */
+.learn{padding:80px 0;position:relative;z-index:1}
+.learn h2{font-size:clamp(40px,5.4vw,64px);margin:0 0 14px;max-width:18ch}
+.learn p.sub{max-width:60ch;color:#3d372f;margin:0 0 30px}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types span{border:1.5px solid var(--ink);padding:6px 12px;font:600 17px/1 Sign,sans-serif;letter-spacing:.05em;text-transform:uppercase;background:#fbf6ea}
+.types span:nth-child(3n){transform:rotate(-1deg)}.types span:nth-child(4n){transform:rotate(1deg)}
+
+/* clipboard */
+.clip{background:#fbf6ea;max-width:760px;margin:0 auto;padding:44px 44px 36px;position:relative;box-shadow:0 18px 40px rgba(60,40,20,.22);transform:rotate(.4deg)}
+.clip::before{content:"";position:absolute;top:-18px;left:50%;width:150px;height:36px;margin-left:-75px;background:#8a8f96;border-radius:6px 6px 2px 2px;box-shadow:inset 0 -6px 0 #6c7178}
+.clip h2{font-size:42px;margin:0 0 6px}
+.clip ol{font:16px/1.8 Type,monospace;padding-left:22px;margin:16px 0}
+.clip .warn{font:600 22px/1.3 Hand,cursive;color:var(--coral-d);margin:18px 0 0}
+section.install{padding:40px 0 90px;position:relative;z-index:1}
+
+.price{padding:20px 0 90px;position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.tier{background:#fbf6ea;border:2px solid var(--ink);padding:28px 28px 24px;box-shadow:5px 6px 0 rgba(36,33,28,.9)}
+.tier.full{background:var(--ink);color:#f1e8d4;box-shadow:5px 6px 0 var(--coral)}
+.tier h3{font:700 30px/1 Sign,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:0 0 4px}
+.tier .cost{font:700 54px/1 Sign,sans-serif;margin:10px 0 4px}.tier .cost small{font:15px Type,monospace;color:inherit;opacity:.7;margin-left:6px}
+.tier ul{padding-left:18px;margin:14px 0 18px}.tier li{margin:4px 0}
+.tier.full a.go{display:inline-block;background:var(--coral);color:#fff;padding:12px 18px;font:700 18px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.market{background:#1f6f6b;color:#eaf3ef;position:relative;z-index:1;padding:70px 0}
+.market h2{font-size:clamp(38px,5vw,60px);margin:4px 0 14px;max-width:18ch}.market p.sub{max-width:62ch;font-size:18px;color:#cfe6e0}
+.market .kick{font-size:28px;color:#f6c77d}
+.market .rows{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px}.market .rows div{border-top:2px solid #f6c77d;padding-top:12px}.market .rows b{font:700 22px/1.1 Sign,sans-serif;letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:6px}
+@media (max-width:860px){.price{grid-template-columns:1fr}.market .rows{grid-template-columns:1fr}}
+/* bottom */
+.small-print{padding:40px 0 60px;border-top:1.5px solid var(--ink);display:grid;grid-template-columns:repeat(3,1fr);gap:36px;position:relative;z-index:1}
+.small-print h3{font:700 20px/1 Sign,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
+.small-print p,.small-print li{font-size:15px;color:#4a4339}
+.small-print ul{padding-left:18px;margin:0}
+footer{padding:0 0 50px;font:13px/1.6 Type,monospace;color:var(--muted);position:relative;z-index:1}
+@media (max-width:860px){.poster{grid-template-columns:1fr}.poster svg{order:2}.board{grid-template-columns:1fr}.snap{margin-top:0!important}.small-print{grid-template-columns:1fr}nav .links{display:none}.clip{padding:36px 22px 28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a class="brand" href="#"><img src="img/icon.png" alt="">Calm Hands</a><div class="links"><a href="#story">The story</a><a href="#install">Install</a></div></nav>
+
+  <header class="poster">
+    <div>
+      <p class="hand note">Sint Maarten, about 1 a.m.</p>
+      <h1 class="sign">Calm<span>Hands</span></h1>
+      <p class="lede">You start with a borrowed Cessna and a job hauling bread to Statia. Twenty chapters later you're bringing a 747 into Miami with the DEA on the radio. You fly every leg yourself, in Microsoft Flight Simulator.</p>
+      <a class="ticket" href="https://github.com/calmhands/calmhands.github.io/releases/download/desktop-v0.99.28/CalmHands-Demo-Setup-0.99.28.exe"><span class="main"><b>Play the free demo</b><small>Windows 10/11 · MSFS 2024 or 2020</small></span><span class="stub">Ch.<br>1–4</span></a>
+      <a class="alt" href="#install">How to install ↓</a>
+      <p class="facts">Free demo: the first 4 chapters · full story coming soon</p>
+    </div>
+    <svg viewBox="0 0 600 760" role="img" aria-label="A travel poster: a small plane over a Caribbean island at sunset">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c77d"/><stop offset=".55" stop-color="#ee9a6a"/><stop offset="1" stop-color="#d9644a"/></linearGradient></defs>
+      <rect width="600" height="760" fill="url(#sky)"/>
+      <circle cx="400" cy="330" r="120" fill="#fbe2a6"/>
+      <g fill="#fbe2a6" opacity=".55"><rect x="0" y="300" width="600" height="6"/><rect x="0" y="322" width="600" height="5"/><rect x="0" y="342" width="600" height="4"/></g>
+      <path d="M0 470 C 90 430, 160 380, 250 400 C 320 415, 360 360, 430 380 C 500 400, 560 440, 600 430 L600 760 L0 760Z" fill="#7a4a5c"/>
+      <path d="M0 520 C 120 500, 220 470, 330 495 C 430 518, 520 500, 600 510 L600 760 L0 760Z" fill="#1f6f6b"/>
+      <g fill="#155652"><rect x="0" y="560" width="600" height="3"/><rect x="40" y="590" width="520" height="3"/><rect x="120" y="625" width="360" height="3"/></g>
+      <g fill="#2b2028"><path d="M88 520 C 92 470, 96 430, 108 392" stroke="#2b2028" stroke-width="7" fill="none"/><path d="M108 392 C 80 380 58 392 44 410 C 70 398 90 398 108 396Z"/><path d="M108 392 C 130 372 158 376 176 392 C 150 386 128 390 108 396Z"/><path d="M108 392 C 104 364 116 344 136 332 C 124 354 118 374 112 396Z"/><path d="M108 392 C 88 364 64 360 48 366 C 70 370 90 382 106 398Z"/></g>
+      <g transform="translate(345 150) rotate(7) scale(-1.15 1.15)" fill="#24211c">
+        <path d="M4 40 C 20 33, 60 30, 104 31 L 150 34 C 158 34, 162 37, 160 40 L 150 44 C 120 47, 60 49, 26 48 C 12 47, 4 45, 4 40Z"/>
+        <path d="M128 33 L 146 6 L 158 6 L 156 36Z"/>
+        <path d="M140 38 L 172 36 L 174 41 L 142 43Z"/>
+        <rect x="34" y="22" width="92" height="7" rx="3"/>
+        <path d="M60 29 L 66 22 M 86 29 L 80 22" stroke="#24211c" stroke-width="3"/>
+        <path d="M40 31 L 60 31 L 58 39 L 42 39Z" fill="#fbe2a6" opacity=".85"/>
+        <path d="M58 47 L 52 62 M 70 47 L 72 62" stroke="#24211c" stroke-width="3"/><circle cx="51" cy="64" r="5"/><circle cx="73" cy="64" r="5"/><circle cx="14" cy="58" r="4"/><path d="M16 47 L 14 56" stroke="#24211c" stroke-width="3"/>
+        <ellipse cx="2" cy="40" rx="2.5" ry="11"/>
+      </g>
+      <path d="M30 236 C 70 226 104 214 136 204" stroke="#fbe2a6" stroke-width="2" stroke-dasharray="4 7" fill="none"/>
+      <text x="300" y="690" text-anchor="middle" font-family="Sign,'Arial Narrow',sans-serif" font-weight="700" font-size="62" letter-spacing="6" fill="#fbf1d8">FLY CORAL WING</text>
+      <text x="300" y="728" text-anchor="middle" font-family="Type,monospace" font-size="17" letter-spacing="3" fill="#d8efe9">ST. MAARTEN · ANGUILLA · SABA · STATIA</text>
+    </svg>
+  </header>
+</div>
+
+<section class="night" id="story">
+  <div class="wrap">
+    <p class="hand kick">The other job</p>
+    <h2 class="sign">Castillo pays well. That's the problem.</h2>
+    <p class="sub">Mateo Castillo owns a charter company, two hotels and most of what moves between the islands after dark. He needs a pilot who doesn't open boxes. Agent Elena Reyes needs one who will. Who you fly for, and who you lie to, decides how it ends.</p>
+    
+    <div class="board">
+      <figure class="snap"><img src="img/story.jpg" width="1440" height="900" alt="The Story page, chapter 1: The Extra Box"><figcaption>Chapter 1. A box that isn't on the manifest.</figcaption></figure>
+      <figure class="snap"><img src="img/flight.jpg" width="1440" height="900" alt="The Flight page during a live flight"><figcaption>It follows your flight live and grades the landing.</figcaption></figure>
+      <figure class="snap"><img src="img/map.jpg" width="1440" height="900" alt="The map of the eastern Caribbean"><figcaption>110 airports. Some are a strip of grass.</figcaption></figure>
+      <figure class="snap"><img src="img/scene.jpg" width="1440" height="900" alt="Mari Vega at the Coral Wing hangar, from the opening scene"><figcaption>Mari owns the hangar. The bank owns Mari.</figcaption></figure>
+    </div>
+    <div class="endings"><b>Kingpin</b><b>Witness</b><b>Ghost</b><b>Walk Away</b><b>Coming Home</b><span>five endings in the full story, coming soon</span></div>
+  </div>
+</section>
+
+
+<div class="wrap">
+  <section class="install" id="install">
+    <div class="clip">
+      <h2 class="sign">Before your first flight</h2>
+      <ol>
+        <li><a href="https://github.com/calmhands/calmhands.github.io/releases/download/desktop-v0.99.28/CalmHands-Demo-Setup-0.99.28.exe">Download the free demo</a> and run it.</li>
+        <li>Open Calm Hands Demo. It updates itself whenever a new version is out.</li>
+        <li>Start Microsoft Flight Simulator 2024 or 2020 and load into any airport. Calm Hands finds the sim on its own.</li>
+        <li>New game, then Start the story. Mari has a box for you.</li>
+      </ol>
+      <p class="warn">Windows says "protected your PC"? The demo isn't code-signed yet. Click More info, then Run anyway. Every update after that arrives on its own.</p>
+    </div>
+  </section>
+
+  <div class="small-print">
+    <div><h3>Found a bug?</h3><p>In the game: Hangar, Saves &amp; help, Report a problem. It fills in a GitHub issue for you. Or <a href="https://github.com/calmhands/calmhands.github.io/issues/new/choose">open one here</a>. Confusing story bits, flights that didn't start or finish, and money that feels wrong are the most useful.</p></div>
+    <div><h3>Your data</h3><p>Saves stay on your PC. The app talks to GitHub for updates and to the US National Hurricane Center for real storms. OpenAI only if you add your own key for premium voices. Fonts are built in.</p></div>
+    <div><h3>Already installed?</h3><p>Nothing to download. Open Calm Hands Demo and it updates itself.</p></div>
+  </div>
+</div>
+<footer><div class="wrap">Calm Hands is an independent add-on, not made, endorsed or supported by Microsoft or Asobo Studio. Microsoft Flight Simulator is a trademark of the Microsoft group of companies. Fonts: Barlow, Courier Prime and Caveat, under the SIL Open Font License.</div></footer>
+</body>
+</html>

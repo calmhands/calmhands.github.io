@@ -1,0 +1,68 @@
+{
+  "name": "trade-winds",
+  "productName": "Calm Hands",
+  "version": "0.99.28",
+  "description": "A story-driven Caribbean career for Microsoft Flight Simulator",
+  "main": "main.js",
+  "author": "Calm Hands",
+  "license": "UNLICENSED",
+  "tradeWinds": {
+    "feed": "https://raw.githubusercontent.com/calmhands/calmhands.github.io/main/demo/"
+  },
+  "private": true,
+  "scripts": {
+    "game:demo": "node -e \"require('fs').mkdirSync('game',{recursive:true});require('fs').copyFileSync('../demo/index.html','game/index.html')\"",
+    "dist:demo": "npm run game:demo && electron-builder --win nsis --publish never -c.productName=\"Calm Hands Demo\" -c.appId=com.calmhands.demo -c.artifactName=CalmHands-Demo-Setup-${version}.${ext} -c.nsis.shortcutName=\"Calm Hands Demo\" -c.extraMetadata.tradeWinds.feed=https://raw.githubusercontent.com/calmhands/calmhands.github.io/main/demo/",
+    "start": "npm run game:demo && electron ."
+  },
+  "dependencies": {
+    "node-simconnect": "^4.2.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.tradewinds.app",
+    "productName": "Calm Hands",
+    "artifactName": "CalmHands-Setup-${version}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "sim-core.js",
+      "companion.html",
+      "panel.html",
+      "game/index.html",
+      "build/icon.png",
+      "package.json",
+      "THIRD-PARTY-NOTICES.md"
+    ],
+    "extraResources": [
+      {
+        "from": "msfs-panel",
+        "to": "msfs-panel",
+        "filter": [
+          "**/*",
+          "!**/Build/Packages/**",
+          "!**/Build/_PackageInt/**"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Calm Hands",
+      "include": "build/installer.nsh"
+    }
+  }
+}

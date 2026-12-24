@@ -1,0 +1,34 @@
+name: Demo installer
+# Builds the free demo installer from demo/index.html (chapters 1-4 only) and publishes it on the Releases page.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Installer version, e.g. 0.99.29
+        required: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm version ${{ inputs.version }} --no-git-tag-version --allow-same-version
+      - run: npm run dist:demo
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: demo-v${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Calm Hands free demo ${{ inputs.version }}
+          make_latest: true
+          body_path: RELEASE_NOTES.md
+          files: desktop/dist/CalmHands-Demo-Setup-*.exe
