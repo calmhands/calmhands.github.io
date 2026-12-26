@@ -1685,7 +1685,6 @@ function simHangarHTML(){
   ${S.mcp?`<button class="btn sm" data-act="sim-retry">Check connection</button>`:''}`;
   return `<div class="row between"><h3>Live MSFS connection</h3>${simStatusLine()}</div>
   <p class="small">Automatic flight recording (block out, takeoff, touchdown rate, landing spot, block in) needs the Calm Hands desktop app on the PC running MSFS 2020 or 2024. Install it, start MSFS, and this page goes live by itself.</p>
-  <p class="small muted">Without the desktop app, the game can still fly each flight for you in Watch mode, so the whole story is playable.</p>
   ${S.mcp?`<button class="btn sm" data-act="sim-retry">Check connection</button>`:''}`;
 }
 function simDebriefHTML(job){
@@ -2418,6 +2417,10 @@ const CAT_GROUP = {
   'Fuel':'op','Maintenance':'op','Repairs':'op','Crew wages':'op','Landing & handling fees':'op','Insurance':'op','Hangar & parking':'op','Rent':'op','Travel':'op','Licenses & training':'op','Accidents & fines':'op','Loan interest':'op','Credit interest':'op','Crew':'op','Safehouse':'op','Payoffs':'op','Operation':'op','Overdraft fees':'op',
   'Aircraft purchases':'inv','Aircraft sales':'inv','Property':'inv','Property income':'in','Loan principal':'fin','Training bond':'fin','Credit line':'fin','Savings':'fin','Owed to Castillo':'fin','Owed to the network':'fin','Owed to Coral Wing':'fin'
 };
+/* Coral Wing employs you: while you fly for them (no company of your own) you pay nothing to work, no rent, fees or repairs. */
+function newLife(st){ try{ const e=st&&crime(st).ending; return e==='witness'||e==='ghost'; }catch(_){ return false; } }   /* after Witness or Ghost you live somewhere else, under another name */
+function onPayroll(st){ return !!st && !st.company; }
+function rentOf(st){ if(onPayroll(st)) return 0; const H=HOUSING[fin(st).housing]||HOUSING.bunk; return H.rent||0; }
 function fin(st){ if(!st.fin) st.fin = { savings:0, credit:0, score:680, housing:'bunk', ledger:[], history:[], oil:1, market:null, marketDay:0, bond:0, bondPaid:0, rescue:false }; const F=st.fin; if(!F.tot) F.tot={}; if(!F.days) F.days={}; return F; }
 function txn(st, amt, cat, memo){ amt=Math.round(amt); if(!amt) return; st.cash += amt; const F=fin(st); F.ledger.unshift({ d:st.day, t:st.clock, c:cat, a:amt, m:memo||'' }); if(F.ledger.length>250) F.ledger.length=250;
   F.tot[cat]=(F.tot[cat]||0)+amt; const dd=F.days[st.day]=F.days[st.day]||{}; dd[cat]=(dd[cat]||0)+amt; for(const k in F.days){ if(+k < st.day-60) delete F.days[k]; } }
@@ -2462,7 +2465,7 @@ function payFor(st, job){
 
 /* ---------- housing ---------- */
 const HOUSING = {
-  bunk:{n:`Crew bunk at the hangar`,rent:30,rep:0,get blurb(){ const st=S.st; const gone=st&&((typeof castGone==='function'&&castGone(st,'dez')) || (st.story.done.CR11 && !st.story.done.CR12)); const iggy=st&&typeof st_has==='function'&&st_has(st,'iguana'); return 'A cot behind the parts shelves. '+(gone?'It\'s too quiet without Dez snoring.':'Dez snores.')+(iggy?' Iggy the iguana watches you sleep.':''); }},
+  bunk:{get n(){ return newLife(S.st)?'A rented room':'Crew bunk at the hangar'; },rent:30,rep:0,get blurb(){ const st=S.st; if(newLife(st)) return 'One room and a ceiling fan, rented under a name that isn\'t yours.'; const gone=st&&((typeof castGone==='function'&&castGone(st,'dez')) || (st.story.done.CR11 && !st.story.done.CR12)); const iggy=st&&typeof st_has==='function'&&st_has(st,'iguana'); return 'A cot behind the parts shelves. '+(gone?'It\'s too quiet without Dez snoring.':'Dez snores.')+(iggy?' Iggy the iguana watches you sleep.':''); }},
   apt:{n:`Apartment in Philipsburg`,rent:110,rep:1,blurb:`One bedroom above a roti shop, ten minutes from the field. Clients take you a bit more seriously.`},
   condo:{n:`Condo on Simpson Bay`,rent:340,rep:2,blurb:`Lagoon view, pool, and a doorman who knows your name. VIP clients notice.`},
   villa:{n:`Hillside villa above Maho`,rent:950,rep:4,blurb:`You can watch the jets cross Maho Beach from your terrace. Friends you didn't know you had start inviting themselves over.`}
@@ -2470,7 +2473,8 @@ const HOUSING = {
 
 /* ---------- training fees ---------- */
 const TRAINING_FEES = { COMM:3500, SEA:1200, Q_SBH:800, Q_SABA:800, IR:4500, ME:3000, TURB:6000, JET:22000, ATP:9000 };
-function feeFor(st, rid){ const base = TRAINING_FEES[rid]||0; return (st.cooldown && st.cooldown[rid]) ? Math.round(base*0.5) : base; }
+function feeFor(st, rid){ if(onPayroll(st)) return 0;   /* Coral Wing pays for its pilots' checkrides */
+  const base = TRAINING_FEES[rid]||0; return (st.cooldown && st.cooldown[rid]) ? Math.round(base*0.5) : base; }
 
 /* ---------- credit ---------- */
 function creditLimit(st){ const F=fin(st); return Math.round((2000 + Math.max(0,F.score-550)*60 + st.minutes/60*150)/500)*500; }
@@ -2568,7 +2572,8 @@ function companyTick(st){
 function finDaily(st){
   const F=fin(st);
   // rent & housing perks
-  const H=HOUSING[F.housing]||HOUSING.bunk; txn(st,-H.rent,'Rent',H.n);
+  if(onPayroll(st) && F.housing!=='bunk') F.housing='bunk';   /* the crew bunk comes with the job */
+  const H=HOUSING[F.housing]||HOUSING.bunk; if(rentOf(st)) txn(st,-rentOf(st),'Rent',H.n);
   if(st.day%7===0 && H.rep){ st.reputation=clamp(st.reputation+H.rep,0,100); }
   // savings interest (4.5% APY) and credit interest (19.9% APR)
   if(F.savings>0){ const i=F.savings*0.045/365; F.savings+=i; F.interestEarned=(F.interestEarned||0)+i; if(Math.round(F.interestEarned)>=1){ move(st, Math.round(F.interestEarned), 'Interest earned', 'Savings interest (kept in savings)'); F.interestEarned=0; } }
@@ -2644,7 +2649,7 @@ function companyView(){
     <section class="panel"><div class="row between"><div><p class="label">Your company · based at ${esc(placeName(c.base))}</p><h1 style="font-size:32px">${esc(c.name)}</h1></div><div class="row" style="gap:22px"><div class="stat"><span class="label">Fleet</span><span class="mono" style="font-size:20px">${c.fleet.length}</span></div><div class="stat"><span class="label">Company value</span><span class="mono" style="font-size:20px" title="Aircraft equity plus facilities and bases at half their cost">${money(companyValue(st))}</span></div><div class="stat"><span class="label">Last day's profit</span><span class="mono" style="font-size:20px">${led[0]?money(led[0].net):'—'}</span></div><div class="stat"><span class="label">Demand</span><span style="font-size:20px;font-weight:600" title="${esc(seasonName(st))}: charter demand ×${demandIndex(st).toFixed(2)} of normal">${demandIndex(st)>=1.15?'Busy':demandIndex(st)<0.85?'Quiet':'Normal'}</span></div></div></div>
       <p class="small muted" style="margin-top:8px">Aircraft "with you" show up as company jobs on the job board: you collect the full charter fare and pay fuel, maintenance and fees. Aircraft with a hired pilot fly a route or the charter pool every day you rest. Loan payments, insurance and hangar fees come out daily either way. Demand follows the seasons: busy December to April, slow in September and October.</p></section>
     ${c.fleet.length?`<section><div class="section-title"><h2>Fleet</h2></div><div class="cards">${fleet}</div></section>`:''}
-    ${led.length?`<section class="panel"><h3>Daily operations log</h3><div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th class="num">Net</th><th>Notes</th></tr></thead><tbody>${led.map(l=>`<tr><td class="mono">${l.day}</td><td class="num">${money(l.net)}</td><td class="small" style="white-space:normal">${esc(l.lines.join(' · ')||'Loans, insurance and hangar fees')}</td></tr>`).join('')}</tbody></table></div></section>`:''}
+    ${led.length?`<section class="panel"><h3>Daily operations log</h3><div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th class="num">Net</th><th>Notes</th></tr></thead><tbody>${led.map(l=>`<tr><td class="mono">${l.day}</td><td class="num">${money(l.net)}</td><td class="small" style="white-space:normal">${esc(l.lines.join(' · ')||(l.net?'Loans, insurance and hangar fees':'Nothing flew and nothing was due'))}</td></tr>`).join('')}</tbody></table></div></section>`:''}
     ${coUpgHTML(st)}
     <section class="panel stack"><div class="row between"><h2>Buy an aircraft</h2><div class="row small co-terms"><label class="row" style="gap:6px">Down payment <select id="co-dp" style="width:auto">${[10,20,30,50,100].map(v=>`<option value="${v}" ${(S.downPct||20)===v?'selected':''}>${v===100?'Pay cash':v+'%'}</option>`).join('')}</select></label><label class="row" style="gap:6px">Term <select id="co-yrs" style="width:auto">${[3,5,7,10].map(v=>`<option value="${v}" ${(S.loanYrs||5)===v?'selected':''}>${v} years</option>`).join('')}</select></label></div></div>
       <p class="small muted">Your rate is ${(rate*100).toFixed(1)}% APR, based on a credit score of ${Math.round(F.score)}. Used listings refresh every 7 days (next refresh on day ${F.marketDay+7}). Buy below fair value and you start with equity.</p>
@@ -2710,12 +2715,14 @@ document.addEventListener('change', e=>{
 // checkride fees: charge (or sign a training bond) before the booking handler runs
 document.addEventListener('click', e=>{
   const b=e.target.closest('[data-act="book-check"]'); if(!b || !S.st) return; const st=S.st; const rid=b.dataset.r; const fee=feeFor(st,rid);
+  if(!fee) return;   /* nothing to pay */
   const sel=document.getElementById('crpay-'+rid); let how=(sel||{}).value||'cash';
   if(st.cash<fee && how!=='bond'){ how='bond'; setTimeout(()=>toast(`Short of ${money(fee)}, so Coral Wing paid with a training bond. You owe ${money(Math.round(fee*1.1))}.`), 400); }   /* the Story page has no payment picker: a short-on-cash player gets the bond instead of a dead end */
   if(how==='bond'){ fin(st).bond += Math.round(fee*1.1); move(st, 0, 'Training bond', `${RATINGS[rid].n} checkride paid by Coral Wing: you owe ${money(Math.round(fee*1.1))}`); }
   else { if(st.cash<fee){ e.stopImmediatePropagation(); e.preventDefault(); toast(`You need ${money(fee)} for this checkride, or choose the training bond.`); return; } txn(st,-fee,'Licenses & training',`${RATINGS[rid].n} checkride`); }
 }, true);
-function feeSelect(st, rid){ const fee=feeFor(st,rid); return `<select id="crpay-${rid}" style="width:auto;padding:6px 8px;font-size:13px" aria-label="How to pay"><option value="cash">Pay ${money(fee)}</option><option value="bond">Training bond (repay ${money(Math.round(fee*1.1))})</option></select>`; }
+function feeTag(st, rid){ const f=feeFor(st,rid); return f?` · ${money(f)}`:''; }
+function feeSelect(st, rid){ const fee=feeFor(st,rid); if(!fee) return ''; return `<select id="crpay-${rid}" style="width:auto;padding:6px 8px;font-size:13px" aria-label="How to pay"><option value="cash">Pay ${money(fee)}</option><option value="bond">Training bond (repay ${money(Math.round(fee*1.1))})</option></select>`; }
 
 /* airline milestones */
 ACH.push(
@@ -2822,7 +2829,7 @@ function cockpitPhasesBase(st, job){
     {n:`Cruise`, items:[`${job.local||!p.dist?'Local flight: stay near the airport':`Course ${p.hdg!=null?pad3(p.hdg)+'° true':'around your tour loop'}, ${Number(p.dist).toLocaleString()} nm`}, planned ${durTxt(p.est)} block`, piston&&!diesel&&!rotax?`Lean for cruise`:`Cruise power set`, `Halfway: compare fuel against the plan`, ...(job.request?[`Open the passenger request envelope (Flight tab)`]:[]), ...(sc?[`Sealed orders: ${sc.trigger}`]:[]), ...(job.bonus?[`Bonus objective: ${job.bonus.text}`]:[])]},
     {n:`Descent & approach`, items:[`Destination weather: ${job.wx.n}`, arr.water?`Water landing: into the wind (${pad3(job.wx.dir)}°), check for boats and swimmers`:`Expect runway ${arr.rw}: ${Math.round(arr.head)} kt head, ${Math.round(arr.xw)} kt cross${arr.over?' (over the crosswind limit, consider another runway or your alternate)':''}`, `Approach brief, including the go-around plan`, (retract&&jet)?`Before landing: gear down, three green, flaps set, speedbrake armed, seatbelt sign on`:(retract&&['KA350','TBM','PC12'].includes(job.ac))?`Before landing: fuel, gear down, props full forward, seatbelts`:(retract&&diesel)?`Before landing: fuel, gear down, three green, seatbelts (the FADEC handles mixture and props)`:retract?`GUMPS: gas, undercarriage down, mixture, props, seatbelts`:diesel?`Before landing: fuel, seatbelts, landing light`:(piston&&rotax?`Before landing: fuel pump on, seatbelts`:piston?`Before landing: fuel selector, mixture rich, seatbelts`:`Before landing: fuel, prop levers full forward, seatbelts`), `Approach speed about ${app} kt`]},
     {n:`Landing`, items:[`Stabilized by 500 ft above the runway: on speed, on path, configured. Otherwise go around`,`Aim for the touchdown zone`,`Hold the centerline. Crosswind: wing low into the wind`,`Smooth flare: let it settle`]},
-    {n:`Shutdown`, items:[`Clear the runway, flaps up, transponder standby`,`Taxi to parking, parking brake set`,`Engine shutdown, avionics and master off`,`Note fuel remaining and block time, then press "Log the landing"`]}
+    {n:`Shutdown`, items:[`Clear the runway, flaps up, transponder standby`,`Taxi to parking, parking brake set`,`Engine shutdown, avionics and master off`,`Once you're parked with the engine off, the flight logs itself (or press "Finish flight")`]}
   ];
 }
 function cockpitBase(){
@@ -2838,7 +2845,7 @@ function cockpitBase(){
     <section class="panel stack ck-panel">
       <div class="row between"><h2>${P.n}</h2><span class="mono small muted">${doneN}/${P.items.length}</span></div>
       <div class="ck-list">${P.items.map((t,i)=>{ const on=!!a0.ck.done[cur+'-'+i]; return `<button class="ck ${on?'on':''}" data-act="ck-item" data-k="${cur}-${i}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span><span>${esc(t)}</span></button>`; }).join('')}</div>
-      <div class="row between">${cur>0?`<button class="btn" data-act="ck-phase" data-i="${cur-1}">← ${ph[cur-1].n}</button>`:'<span></span>'}${cur<ph.length-1?`<button class="btn action big" data-act="ck-next">Next: ${ph[cur+1].n} →</button>`:`<button class="btn action big" data-act="debrief-go">Log the landing</button>`}</div>
+      <div class="row between">${cur>0?`<button class="btn" data-act="ck-phase" data-i="${cur-1}">← ${ph[cur-1].n}</button>`:'<span></span>'}${cur<ph.length-1?`<button class="btn action big" data-act="ck-next">Next: ${ph[cur+1].n} →</button>`:`<button class="btn action big" data-act="debrief-go">Back to the flight</button>`}</div>
     </section>
     <section class="panel"><dl class="kv"><dt>Speeds</dt><dd class="mono small">${esc(a.v)}</dd><dt>Departure</dt><dd>${esc(job.from)} runway ${esc(rwyAnalysis(job.from,job.wx,job.ac).rw)}</dd>${job.local?'':`<dt>Arrival</dt><dd>${esc(job.to)} runway ${esc(rwyAnalysis(job.to,job.wx,job.ac).rw)}</dd>`}<dt>Wind</dt><dd class="mono">${pad3(job.wx.dir)}° / ${job.wx.spd}${job.wx.gust?'G'+job.wx.gust:''} kt</dd></dl></section>
   </main>`;
@@ -3749,7 +3756,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.234';
+const TW_VERSION = '0.99.235';
 
 /* ---------- live map ---------- */
 
@@ -3911,7 +3918,7 @@ ALT_OUT.CO3 = st => {
 /* ===================== IN-FLIGHT SCREEN (after Start flight) ===================== */
 function flightPhase(a){
   const s=S.sim; const rec = simRecFor(a); const live = S.simState==='live' && s && s.motion;
-  if(!live) return {k:'manual', n:'Flying', d:'MSFS is not connected. Connect it, or press Watch the rest and the game flies it for you.'};
+  if(!live) return {k:'manual', n:'Flying', d:'MSFS is not connected. Connect it to fly this flight.'};
   const m=s.motion, p=s.position||{}; const ph = rec ? rec.phase : 'waiting';
   if(ph==='in') return {k:'in', n:'Parked', d:'Logging your flight…'};
   if(ph==='landed' || ph==='taxi-in') return {k:'taxiin', n:'Landed', d:'Taxi to parking and shut down (or set the parking brake).'};
@@ -4054,7 +4061,7 @@ document.addEventListener('click', e=>{
     if(Math.random() < (60-A.h)/150){ const cls=AC[a.job.ac].cls; const pickS=['rough_engine','electrical','bird_strike'].filter(k=>SCEN[k] && (SCEN[k].cls==='*' || SCEN[k].cls.includes(cls))); if(pickS.length){ a.job.scen=pick(pickS); a.job.tiredAirframe=true; save(); render(); toast(`Heads up: this ${AC[a.job.ac].n} is at ${A.h}% health. Expect sealed orders.`); } } },50);
 });
 function healthBar(h){ return `<div class="meter ${h<50?'bad':h<75?'warn':''}" title="Airframe health ${h}%"><i style="width:${h}%"></i></div>`; }
-document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="rush-repair"]'); if(!b || !S.st) return; const A=airframe(S.st,b.dataset.id); const cost=Math.round((100-A.h)*22/10)*10; if(S.st.cash<cost) return; txn(S.st,-cost,'Maintenance',`Rush repair: ${AC[b.dataset.id].n}`); A.h=100; A.grounded=0; save(); toast(`${AC[b.dataset.id].n} repaired. ${(typeof castGone==='function'&&castGone(S.st,'dez'))?'The night crew':'Dez'} stayed late.`); S.keepScroll=true; render(); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="rush-repair"]'); if(!b || !S.st) return; const A=airframe(S.st,b.dataset.id); const cost=(onPayroll(S.st)&&!(S.st.owned&&S.st.owned[b.dataset.id]))?0:Math.round((100-A.h)*22/10)*10; if(S.st.cash<cost) return; if(cost) txn(S.st,-cost,'Maintenance',`Rush repair: ${AC[b.dataset.id].n}`); A.h=100; A.grounded=0; save(); toast(`${AC[b.dataset.id].n} repaired. ${(typeof castGone==='function'&&castGone(S.st,'dez'))?'The night crew':'Dez'} stayed late.`); S.keepScroll=true; render(); });
 
 /* ===================== FIRST-LAUNCH SETUP WIZARD ===================== */
 /* One screen before the first flight: difficulty, MSFS connection, voices, then Play. */
@@ -4954,7 +4961,7 @@ function chapterAction(st, m, availSet, small){
   if(s.k==='aircraft') return `<button class="btn ${sz}" data-act="nav" data-v="hangar">Add an aircraft in the Hangar</button>`;
   if(s.k==='locked'){ const btns=[]; for(const r of ((m.req||{}).ratings||[])){ if(st.ratings[r]) continue; const cr=checkrideReady(st,r);
       if(st.cooldown && st.cooldown[r]!=null) btns.push(`<button class="btn ${sz}" data-act="signoff" data-r="${r}">Get signed off for ${esc(RATINGS[r].code||r)} and continue</button>`);
-      if(cr.ok) btns.push(checkrideAircraft(st,r).length ? `<button class="btn action ${sz}" data-act="book-check" data-r="${r}">Book the ${esc(RATINGS[r].n)} checkride · ${money(feeFor(st,r))}</button>` : `<button class="btn ${sz}" data-act="nav" data-v="hangar">Add an aircraft for the ${esc(RATINGS[r].n)} checkride</button>`); }
+      if(cr.ok) btns.push(checkrideAircraft(st,r).length ? `<button class="btn action ${sz}" data-act="book-check" data-r="${r}">Book the ${esc(RATINGS[r].n)} checkride${feeTag(st,r)}</button>` : `<button class="btn ${sz}" data-act="nav" data-v="hangar">Add an aircraft for the ${esc(RATINGS[r].n)} checkride</button>`); }
     return btns.join(' '); }
   return ''; }
 
@@ -5110,7 +5117,7 @@ function jobKind(job){ const k=jobKindBase(job); if(job.kind==='story'){ const m
 
 
 /* ===================== TESTING TOOLS: connection check, practice landings, calm test mode, "something's off" notes ===================== */
-function testMode(){ return !!(S.st && S.st.ui && S.st.ui.calmTest); }
+function testMode(){ return !!(S.st && S.st.ui && S.st.ui.calmTest) && devAids(); }
 
 /* ---- connection check + practice + test mode, at the top of the board ---- */
 function connCard(st){ const live=S.simState==='live'; const s=S.sim||{}; const L=live?loadedAircraft():{title:'',id:null}; const rec=s.recorder;
@@ -5121,7 +5128,7 @@ function connCard(st){ const live=S.simState==='live'; const s=S.sim||{}; const 
     ${row(live && !!L.id, live ? (L.title ? `Aircraft: ${esc(L.id?AC[L.id].n:L.title)}${L.id?'':' (not in the game list)'}` : 'No aircraft loaded') : 'Aircraft: start MSFS')}
   </div><div class="cc-row">
     <button class="btn sm" data-act="practice" ${st.active?'disabled':''}>Practice landing</button>
-    <label class="row cc-t"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders, cabin requests or urgent jobs)</span></label>
+    ${devAids()?`<label class="row cc-t"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders, cabin requests or urgent jobs)</span></label>`:''}
   </div></section>`; }
 document.addEventListener('change', e=>{ const b=e.target.closest('[data-act="calm-test"]'); if(!b||!S.st) return; S.st.ui=S.st.ui||{}; S.st.ui.calmTest=b.checked; if(b.checked) (S.st.jobs||[]).forEach(j=>{ j.scen=null; delete j.ask; }); save(); toast(b.checked?'Calm test mode on: plain A-to-B flights.':'Calm test mode off.'); S.keepScroll=true; render(); });
 
@@ -5679,6 +5686,8 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="pro-rep
   const s=document.createElement('style'); s.textContent=css; document.head.appendChild(s); })();
 
 /* ===================== TESTING: skip any flight with a perfect grade ===================== */
+/* Shortcuts for automated tests only (Watch mode, Skip flight, test sessions). Players never see them: every flight needs MSFS. */
+function devAids(){ try{ return !!(window.__allowSkip || navigator.webdriver); }catch(_){ return false; } }
 function testSkip(){ const st=S.st, a=st&&st.active; if(!a) return; const job=a.job; a.started=a.started||Date.now();
   const f={ landing:'butter', tdz:true, center:true, fuel:40, fuelUnit:'pct', block:(job.est||plan(job).est), landedAt:job.local?job.from:job.to, checklist:true, radio:true, weather:true, smooth:true, scen:null, tasks:(job.tasks||[]).slice(), bonus:true, request:true, verified:false, simFpm:0, simBounces:0, simG:null, comfort:null, testSkip:true };
   const res=score(job, f); res.score=100; res.grade='A'; res.crash=false; if(res.parts) res.parts=res.parts.map(p=>[p[0],p[2],p[2]]);
@@ -6285,9 +6294,9 @@ const SAFEHOUSES = [ {id:'flat',n:'Back-street flat in Cole Bay',cost:25000,perk
   {id:'villa',n:'Gated villa above Cupecoy',cost:120000,perk:'Heat −2 every new day, laundering fees −5%'},
   {id:'strip',n:'Private strip on a quiet cay',cost:600000,perk:'Network runs pay +20%, Heat −3 every new day'} ];
 function safeLevel(st){ const c=crime(st); return SAFEHOUSES.findIndex(s=>s.id===c.safe); }
-function dailyCosts(st){ const d=st.story.done; const L=[]; const c=crime(st); const keeps=!c.ending || c.ending==='kingpin';   /* after any other ending, Castillo's aircraft and crew are gone, and so are their bills */
+function dailyCosts(st){ const d=st.story.done; const L=[]; const c=crime(st); const keeps=c.ending==='kingpin';   /* Castillo pays for his own aircraft and crew; only after the Kingpin ending, when they're yours, are their bills yours */
   if(keeps) FLEET.forEach(f=>{ if(d[f[0]] && UPKEEP[f[1]]) L.push([`${f[2]} (${f[3]}) upkeep`, UPKEEP[f[1]]]); }); if(c.crew && keeps){ for(const k in WAGES) if(crewHas(st,k)) L.push([`${CREW.find(x=>x.id===k).n} wages`, WAGES[k]]); }
-  if(st.w && st.w.ins) L.push(['Hull insurance', insDaily(st)]);
+  if(st.w && st.w.ins && insDaily(st)>0) L.push(['Hull insurance', insDaily(st)]);
   for(const k in (st.owned||{})) if(AC[k]) L.push([`Your ${AC[k].n}: hangar and upkeep`, ownUpkeep(k)]);
   return L; }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="buy-safe"]'); if(!b||!S.st) return; const s=SAFEHOUSES.find(x=>x.id===b.dataset.v); if(!s||S.st.cash<s.cost) return; txn(S.st,-s.cost,'Property',s.n); crime().safe=s.id; save(); toast(`Bought: ${s.n}.`); S.keepScroll=true; render(); });
@@ -6299,7 +6308,7 @@ window.addEventListener('click', e=>{ const b=e.target.closest('[data-act="accep
 function fixCost(st){ const c=crime(st); return Math.round((20000 + c.power*600)/1000)*1000; }
 function fedsHTML(st){ if(!crime(st).on || !fedsWatching(st)) return ''; const cost=fixCost(st); return `<section class="panel feds"><p class="label">Heat ${crime(st).heat} · The feds are watching</p><h3>Lie low before the next chapter</h3><p class="small">Network runs and story chapters are on hold until your Heat is under 80. Legit jobs and new days cool it faster right now, or you can pay someone to make the problem go away.</p><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-act="nav" data-v="board">Fly legit jobs</button><button class="btn sm" data-act="rest">New day</button><button class="btn sm action" data-act="pay-fix" ${st.cash<cost?'disabled':''}>Make it go away · ${money(cost)}</button></div></section>`; }
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="pay-fix"]')||!S.st) return; const st=S.st, cost=fixCost(st); if(st.cash<cost) return; txn(st,-cost,'Payoffs','A favor from a judge'); crBump(crime(st),'heat',-30); save(); toast((st.story&&st.story.done.CRB)?'A judge looks the other way. Heat −30.':'A judge owes Castillo a favor. Heat −30.'); S.keepScroll=true; render(); });
-function rightNow(st){ const w=st&&st.w; if(w && w.ivDue && !st.active && !crime(st).flags.interviewed) return {t:'Agent Reyes wants to see you', b:'Go', act:'iv-open'};
+function rightNow(st){ const w=st&&st.w; if(w && w.ivDue && !st.active && !crime(st).flags.interviewed && !st.story.done.CR14 && !crime(st).ending) return {t:'Agent Reyes wants to see you', b:'Go', act:'iv-open'};
   if(st && !st.active && crime(st).on && fedsWatching(st)) return {t:`Heat ${crime(st).heat}: lie low`, b:'Legit jobs', act:'nav', v:'board'}; return rightNowBase(st); }
 
 
@@ -6375,7 +6384,7 @@ function coldOpenShots(){ const st=S.st; if(!st || (st.log||[]).length>0 || st.s
 
 /* ---- units: imperial or metric everywhere ---- */
 function toMetric(t){ const kg=n=>Math.round(Number(n.replace(/,/g,''))*0.4536).toLocaleString(), L=n=>Math.round(Number(n.replace(/,/g,''))*3.785).toLocaleString();
-  return t.replace(/(\d[\d,]*(?:\.\d+)?)-(?:lb|pound)\b/g,(m,n)=>`${kg(n)}-kg`).replace(/(\d[\d,]*(?:\.\d+)?)\s?(?:lb|pounds?)\b/g,(m,n)=>`${kg(n)} kg`).replace(/(\d[\d,]*(?:\.\d+)?)-gallon\b/g,(m,n)=>`${L(n)}-liter`).replace(/(\d[\d,]*(?:\.\d+)?)\s?(?:gal|gallons?)\b/g,(m,n)=>`${L(n)} L`); }
+  return t.replace(/(\d[\d,]*(?:\.\d+)?)-(?:lb|pound)\b/g,(m,n)=>`${kg(n)}-kg`).replace(/(\d[\d,]*(?:\.\d+)?)\s?(?:lb|pounds?)\b/g,(m,n)=>`${kg(n)} kg`).replace(/(\d[\d,]*(?:\.\d+)?)-gallon\b/g,(m,n)=>`${L(n)}-liter`).replace(/(\d[\d,]*(?:\.\d+)?)\s?(?:US\s)?(?:gal|gallons?)\b/g,(m,n)=>`${L(n)} L`); }
 
 function perVol(p){ const met=(typeof uiP==='function')&&S.st&&uiP().metric; return met?`$${(p/3.785).toFixed(2)}/L`:`$${p.toFixed(2)}/gal`; }
 
@@ -6408,7 +6417,8 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="uni
 function careerId(st){ if(!st.cid) st.cid='c'+Date.now().toString(36)+Math.floor(Math.random()*1e4); return st.cid; }
 function slotsAll(){ try{ return JSON.parse(localStorage.getItem('tw.slots')||'[]'); }catch(_){ return []; } }
 const SLOT_MAX=6;
-function slotsSet(a){ try{ localStorage.setItem('tw.slots', JSON.stringify(a.slice(-SLOT_MAX))); return true; }catch(_){ toast('Not enough room to keep another career. Delete one under Careers.'); return false; } }
+function slotsSet(a){ try{ a.forEach(s=>{ try{ if(s&&s.st&&s.st.w&&s.st.w.r8&&s.st.w.r8.album&&s.st.w.r8.album.length) s.st.w.r8.album=[]; }catch(_){} }); }catch(_){}   /* shelved careers drop the old album pictures too */
+  try{ localStorage.setItem('tw.slots', JSON.stringify(a.slice(-SLOT_MAX))); return true; }catch(_){ toast('Not enough room to keep another career. Delete one under Careers.'); return false; } }
 function slotSummary(st){ const MC=mainChapters(); const n=MC.filter(m=>st.story.done[m.id]).length; return {name:(st.pilot&&st.pilot.name)||'Pilot', ch:n, of:MC.length, cash:st.cash, day:st.day, diff:st.difficulty||'standard'}; }
 function slotPut(st){ const id=careerId(st); const a=slotsAll().filter(x=>x.id!==id); a.push({id, at:Date.now(), sum:slotSummary(st), st:JSON.parse(JSON.stringify(st))}); return slotsSet(a); }
 function careersSheet(){ const cur=S.st, a=slotsAll(); const row=(s,cur)=>`<li class="row between" style="gap:12px;padding:12px 0;border-top:1px solid var(--line)"><div><b>${esc(s.name)}</b><p class="small muted" style="margin:2px 0 0">Chapter ${s.ch}/${s.of} · day ${s.day} · ${money(s.cash)} · ${esc((DIFF[s.diff]||{}).n||'')}</p></div>${cur?'<span class="chip">Playing</span>':''}</li>`;
@@ -7026,6 +7036,7 @@ button.on small{color:inherit!important}
 
 
 
+
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7214,7 +7225,7 @@ function settleFlight(st, job, f, res){
     else { out.pay = gross; out.base = gross; txn(st, gross, 'Flight pay', job.title); }
     if(res.grade==='A' && !res.crash && job.arch!=='checkout' && !job.lesson && (landedAt===job.to || job.local || divertedOk)){ const bonus = Math.round(job.pay*0.1/10)*10; if(!job.company && job.kind!=='check' && bonus>0){ const who = job.network ? ((st.story.done||{}).CRB?'Your people add a bonus for a clean run':'Castillo\'s people add a bonus for a clean run') : job.arch==='ferry' ? 'The owner adds a bonus for an excellent delivery' : (!job.pax && job.cargo) ? 'The shipper adds a bonus for an excellent flight' : 'Client tip for an excellent flight'; txn(st, bonus, 'Tips & bonuses', job.network?'Network bonus':'Client tip'); out.notes.push(`${who}: ${money(bonus)}.`); out.pay += bonus; } }
   }
-  if(res.crash){ const fine = Math.round(Math.max(2000, (a.price||5e6)*0.002)); txn(st, -fine, 'Accidents & fines', job.title); out.costs += fine; out.notes.push(`Accident investigation, insurance excess and repairs: ${money(fine)}.`); st.stats.crash++; }
+  if(res.crash){ if(onPayroll(st) && !(st.owned&&st.owned[job.ac])){ out.notes.push(`Coral Wing's insurance covers the airplane. The accident goes on your record.`); } else { const fine = Math.round(Math.max(2000, (a.price||5e6)*0.002)); txn(st, -fine, 'Accidents & fines', job.title); out.costs += fine; out.notes.push(`Accident investigation, insurance excess and repairs: ${money(fine)}.`); } st.stats.crash++; }
   // reputation
   const repDelta = res.crash?-12 : {A:3,B:2,C:0,D:-2,F:-4}[res.grade];
   st.reputation = clamp(st.reputation + repDelta, 0, 100);
@@ -7256,7 +7267,7 @@ function settleFlight(st, job, f, res){
 const AFTER_RESULT = [
   /* Expert: landing below the legal fuel reserve is fined */
   function expertFuelFine(st, job, f, res){ if(job.practice) return;
-    if(diff()==='expert' && !res.crash && job.kind!=='check' && res.fuelMin!=null && res.fuelMin < plan(job).reserveMin*0.75 && AC[job.ac].fuel!=='elec'){ const fine=Math.max(250, Math.round(job.pay*0.2/10)*10); txn(st,-fine,'Accidents & fines','Landed below reserve fuel'); const o=st.last&&st.last.out; if(o){ o.costs=(o.costs||0)+fine; o.notes.push(`Expert: you landed with ${res.fuelMin} min of fuel, below the legal reserve. The authority fines you ${money(fine)}.`); } st.reputation=clamp(st.reputation-2,0,100); } },
+    if(diff()==='expert' && !res.crash && job.kind!=='check' && res.fuelMin!=null && res.fuelMin < plan(job).reserveMin*0.75 && AC[job.ac].fuel!=='elec'){ const fine=onPayroll(st)?0:Math.max(250, Math.round(job.pay*0.2/10)*10); if(fine) txn(st,-fine,'Accidents & fines','Landed below reserve fuel'); const o=st.last&&st.last.out; if(o){ o.costs=(o.costs||0)+fine; o.notes.push(fine?`Expert: you landed with ${res.fuelMin} min of fuel, below the legal reserve. The authority fines you ${money(fine)}.`:`Expert: you landed with ${res.fuelMin} min of fuel, below the legal reserve. Mari has to answer to the authority for it, and she isn't happy.`); } st.reputation=clamp(st.reputation-2,0,100); } },
   /* reputation is harder to gain the more you have */
   function slowReputation(st, job, f, res, was){ if(job.practice) return; const before=was.reputation; const d=st.reputation-before;
     if(d>0){ const scaled = d * Math.max(0.15, 1 - before/110); st._repFrac = (st._repFrac||0) + scaled; const whole=Math.floor(st._repFrac); st._repFrac -= whole; st.reputation = clamp(before + whole, 0, 100); } },
@@ -7279,7 +7290,7 @@ const AFTER_RESULT = [
       if(o){ const m=CRIME.find(x=>x.id===job.story); if(m && m.choice) o.notes=o.notes.filter(n=>!/^Choices stick/.test(n)); } }
     else if(c.on && !res.crash && job.kind==='gen'){ crBump(c,'heat',-2); } },
   /* The Offer (chapter 4): Castillo promised to pay for your jet rating, and he does, right away */
-  function castilloPaysJetRating(st, job, f, res){ if(job.story!=='CR4' || res.crash || st.jetPaid || st.ratings.JET) return; const ir=!st.ratings.IR; const amt=feeFor(st,'JET')+(ir?feeFor(st,'IR'):0); st.jetPaid=amt; st.jetPaidIR=ir?1:0;
+  function castilloPaysJetRating(st, job, f, res){ if(job.story!=='CR4' || res.crash || st.jetPaid || st.ratings.JET) return; const ir=!st.ratings.IR; const amt=(TRAINING_FEES.JET||0)+(ir?(TRAINING_FEES.IR||0):0); st.jetPaid=amt; st.jetPaidIR=ir?1:0;
     const o=st.last&&st.last.out; if(o){ o.notes.unshift(ir?`Castillo paid the flight school for your instrument and jet ratings (${money(amt)} worth). Jets fly in the flight levels, so the Instrument Rating comes first. Both checkrides are free for you: book them on the Pilot page.`:`Castillo paid the flight school for your jet rating (${money(amt)} worth). The checkride is free for you: book it on the Pilot page.`); } },
   /* Caribe Cargo (chapter 16) becomes your own company: buy aircraft, hire crews and run routes from the Airline page */
   function caribeCargoCompany(st, job, f, res){ if(job.story!=='CR15' || res.crash) return; const o=st.last&&st.last.out;
@@ -7346,6 +7357,8 @@ function applyResult(st, job, f, res){
     if(rec && st.last){ st.last.replay = { track:(rec.track||[]).slice(-300), approach: rec.approach||null, td: rec.touchdown||null }; }
   }
   for(const step of AFTER_RESULT){ try{ step(st, job, f, res, was); }catch(_){} }
+  /* the logbook's net pay was written before tips, bonuses and claims landed: match it to the result */
+  try{ const o=st.last&&st.last.out, L0=st.log&&st.log[0]; if(o && L0 && L0.title===job.title && L0.day===st.day && !job.practice) L0.pay=Math.round((o.pay||0)-(o.costs||0)); }catch(_){}
   return out;
 }
 
@@ -7364,7 +7377,8 @@ function wearAirframe(st, job, f, res, out){
   if(f.landing==='butter' && !res.crash) dmg=Math.max(0,dmg-1);
   if(!res.crash) dmg=Math.min(dmg,12);
   A.h = Math.max(0, A.h - dmg); A.log.unshift({day:st.day, d:dmg, why:why.join(', ')||'normal wear'}); A.log=A.log.slice(0,10);
-  if(dmg>=10 && !job.lend && !res.crash){ const cost=Math.round(dmg*18/10)*10; txn(st,-cost,'Accidents & fines',`Damage deductible: ${AC[job.ac].n}`); out.costs=(out.costs||0)+cost; out.notes.push(`${['airliner','widebody','regional'].includes(AC[job.ac].cls)?'Line maintenance':mech(st)} inspected the ${AC[job.ac].n}: ${why.join(', ')}. Your damage deductible is ${money(cost)}.`); }
+  if(dmg>=10 && !job.lend && !res.crash && onPayroll(st) && !(st.owned&&st.owned[job.ac])){ out.notes.push(`${['airliner','widebody','regional'].includes(AC[job.ac].cls)?'Line maintenance':mech(st)} inspected the ${AC[job.ac].n}: ${why.join(', ')}. Coral Wing pays for the repair.`); }
+  else if(dmg>=10 && !job.lend && !res.crash){ const cost=Math.round(dmg*18/10)*10; txn(st,-cost,'Accidents & fines',`Damage deductible: ${AC[job.ac].n}`); out.costs=(out.costs||0)+cost; out.notes.push(`${['airliner','widebody','regional'].includes(AC[job.ac].cls)?'Line maintenance':mech(st)} inspected the ${AC[job.ac].n}: ${why.join(', ')}. Your damage deductible is ${money(cost)}.`); }
   out.notes.push(`${AC[job.ac].n} airframe health: ${A.h}%${dmg>1?` (−${dmg})`:''}.`);
   if(A.h < 25){ A.grounded = st.day + (A.h<15?3:2); if(mech(st)==='Dez'){ out.notes.push(`It's grounded for repairs until day ${A.grounded}. Dez is not happy.`); addJournal(st, `${AC[job.ac].n} grounded`, `Dez takes one look and reaches for his toolbox. "This one sits until I say so."`, ['dez'], 'flight'); } else { out.notes.push(`It's grounded for repairs until day ${A.grounded}.`); addJournal(st, `${AC[job.ac].n} grounded`, `The mechanic takes one look and reaches for the toolbox. It sits until it's fixed.`, [], 'flight'); } }
 }
@@ -7969,7 +7983,7 @@ function settingsHTML(){
       <label class="row"><input type="checkbox" data-act="ui-tog2" data-k="skipCuts" ${u.skipCuts?'checked':''}> Skip all cutscenes (you still make every choice, on the flight result screen)</label>
 </div>
     <div><p class="label">Story</p><label class="row"><input type="checkbox" data-act="ui-tog" data-k="noRecap" ${story.noRecap?'':'checked'}> "Previously on" recap when the app opens</label>
-      ${(localStorage.getItem('tw.dev')==='1'||u.testSkip)?`<label class="row"><input type="checkbox" data-act="ui-tog2" data-k="testSkip" ${u.testSkip?'checked':''}> Testing shortcut: a "Skip flight" button that finishes any flight with an A</label>`:''}
+      
       <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="cold-again">Replay the opening scene</button></div></div>
     <div><p class="label">Keyboard</p><p class="small muted" style="line-height:1.7"><kbd>1</kbd>–<kbd>7</kbd> pages · <kbd>Ctrl K</kbd> or <kbd>/</kbd> search · <kbd>F</kbd> your flight · <kbd>Space</kbd> next in a cutscene · <kbd>Esc</kbd> skip · <kbd>M</kbd> menu in flight mode · <kbd>←</kbd> back a line · <kbd>?</kbd> all shortcuts</p></div>
     <div><p class="label">Difficulty</p><div class="diff">${Object.keys(DIFF).map(k=>`<button class="${k===d?'on':''}" data-act="diff" data-v="${k}" title="${esc(DIFF[k].d)}">${DIFF[k].n}</button>`).join('')}</div><p class="tiny muted" style="margin-top:4px">${esc(DIFF[d].d)}</p></div>
@@ -7986,7 +8000,7 @@ function hangarSettingsTab(st){
   return `${settingsHTML()}
     <section class="panel stack"><h3>Flight setup</h3><label class="row"><input type="checkbox" data-act="pro-flag" data-k="fullChecklist" ${P.fullChecklist?'checked':''}> Detailed checklists (9 phases instead of 5)</label><label class="row"><input type="checkbox" data-act="pro-flag2" data-k="autoTime" ${P.autoTime!==false?'checked':''}> Set the MSFS clock to the flight's departure time automatically (app only)</label></section>
     <section class="panel stack"><h3>Match MSFS</h3><label class="row"><input type="checkbox" data-act="sync-wx" ${p.wx?'checked':''}> Use live MSFS weather in briefings when you're at the departure airport</label><label class="row"><input type="checkbox" data-act="sync-time" ${p.time?'checked':''}> Check that the MSFS clock matches the flight</label></section>
-    <section class="panel row between"><div><h3>Urgent dispatch calls</h3><p class="small muted">Real-time 2× pay jobs pop up while the game is open. You get ${URG_ACCEPT_MIN} minutes to accept and ${URG_TAKEOFF_MIN} to get wheels up.</p></div><div class="row"><button class="btn sm" data-act="urg-toggle">${urgentOn()?'Turn off':'Turn on'}</button><button class="btn sm ghost" data-act="urg-test">Send one now</button></div></section>
+    <section class="panel row between"><div><h3>Urgent dispatch calls</h3><p class="small muted">Real-time 2× pay jobs pop up while the game is open. You get ${URG_ACCEPT_MIN} minutes to accept and ${URG_TAKEOFF_MIN} to get wheels up.</p></div><div class="row"><button class="btn sm" data-act="urg-toggle">${urgentOn()?'Turn off':'Turn on'}</button>${devAids()?'<button class="btn sm ghost" data-act="urg-test">Send one now</button>':''}</div></section>
     ${voiceSettingsHTML()}
     ${streamerSettingsHTML()}`;
 }
@@ -8026,7 +8040,7 @@ function airframeHealthSection(st){
   const list=all.filter(k=>st.airframes[k].h<100 || isGrounded(st,k));   // only the ones that need attention
   if(!list.length) return `<section class="panel"><div class="row between"><h3>Airframe health</h3><span class="small muted">${all.length===1?'The aircraft you\'ve flown is':'All '+all.length+' aircraft you\'ve flown are'} in perfect shape.</span></div></section>`;
   return `<section class="panel stack"><div class="row between"><h3>Airframe health</h3><span class="small muted">Gentle flying keeps them healthy. ${(typeof castGone==='function'&&castGone(S.st,'dez'))?'The night crew':'Dez'} repairs a little every night.</span></div>
-    <div class="cards">${list.map(k=>{ const A=st.airframes[k]; const g=isGrounded(st,k); const cost=Math.round((100-A.h)*22/10)*10; return `<div class="cell stack" style="gap:6px"><div class="row between"><b>${esc(AC[k].n)}</b><span class="mono">${A.h}%</span></div>${healthBar(A.h)}<span class="tiny muted">${g?`Grounded until day ${A.grounded}`:A.log[0]?`Last flight: ${esc(A.log[0].why)}`:''}</span>${A.h<100?`<button class="btn sm" data-act="rush-repair" data-id="${k}" ${st.cash<cost?'disabled':''}>Rush repair · ${money(cost)}</button>`:''}</div>`; }).join('')}</div></section>`;
+    <div class="cards">${list.map(k=>{ const A=st.airframes[k]; const g=isGrounded(st,k); const cost=(onPayroll(st)&&!(st.owned&&st.owned[k]))?0:Math.round((100-A.h)*22/10)*10; return `<div class="cell stack" style="gap:6px"><div class="row between"><b>${esc(AC[k].n)}</b><span class="mono">${A.h}%</span></div>${healthBar(A.h)}<span class="tiny muted">${g?`Grounded until day ${A.grounded}`:A.log[0]?`Last flight: ${esc(A.log[0].why)}`:''}</span>${A.h<100?`<button class="btn sm" data-act="rush-repair" data-id="${k}" ${st.cash<cost?'disabled':''}>${cost?`Rush repair · ${money(cost)}`:'Ask for a rush repair'}</button>`:''}</div>`; }).join('')}</div></section>`;
 }
 /* The tick list of every aircraft, by class, folded away under one heading. */
 function ownedAircraftList(st){
@@ -8104,7 +8118,7 @@ function resultView(){
   setTimeout(paintCard,0);
   const passFail = job.kind==='check' ? (out.pass?`<span class="chip good">Passed</span>`:`<span class="chip bad">Not passed</span>`) : '';
   const showsBars = !!(L.delta && c.on && (L.delta.power || L.delta.heat));
-  const crimeChips = (c.on && !showsBars && (job.network||job.kind==='story') ? `<span class="chip">Power ${c.power}</span><span class="chip ${c.heat>=customsFloor(c)?'warn':''}">Heat ${c.heat}</span>` : '') + (c.dirty ? `<span class="chip warn">Dirty cash ${money(c.dirty)}</span>` : '');
+  const crimeChips = (c.on && !showsBars && (job.network||job.kind==='story') ? `<span class="chip">Power ${c.power}</span><span class="chip ${c.heat>=customsFloor(c)?'warn':''}">Heat ${c.heat}</span>` : '') + (c.dirty ? `<span class="chip warn" title="All the dirty cash you hold, not just this flight">Dirty cash held: ${money(c.dirty)}</span>` : '');
   const choice = choiceHTML(st) || '';
   const manifest = out.manifest ? `<section class="panel stack"><p class="label">Your passengers</p><div class="mf-list">${out.manifest.map(x=>`<div class="mf"><span class="mf-ic">${TRAITS[x.p.trait].i}</span><div><b>${esc(x.p.name)}</b> <span class="stars small">${'★'.repeat(x.s)}${'☆'.repeat(5-x.s)}</span><span class="small">${esc(x.line)}</span></div></div>`).join('')}</div></section>` : '';
   const failedCheckride = job.kind==='check' && !out.pass && !st.ratings[job.rating];
@@ -8152,7 +8166,7 @@ function resultView(){
 /* ---------- pieces ---------- */
 
 /* "Skip flight (test)": only when Settings → Story → Testing shortcut is on */
-function testSkipBar(){ return uiP().testSkip ? `<div class="test-skip-bar">${SKIP_BTN}</div>` : ''; }
+function testSkipBar(){ return (uiP().testSkip && devAids()) ? `<div class="test-skip-bar">${SKIP_BTN}</div>` : ''; }
 
 /* The flight display at the top of flight mode: route, progress, live numbers, and the goal. */
 function hudHTML(a){
@@ -8212,7 +8226,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
       </div>
       <div class="pass-fields">
         <div><span>Flight</span><b class="mono">${esc(flightNo(job))}</b></div>
-        <div><span>Departs</span><b class="mono">${job.kind==="story" ? ({dawn:"At dawn",day:"Daylight",dusk:"At dusk",sunset:"At sunset",night:"At night"}[(STORY.find(x=>x.id===job.story)||{}).time]||"When ready") : (job.dep<=(st.clock||0) ? "Now" : hhmm(job.dep))}</b></div>
+        <div><span>Departs</span><b class="mono">${job.kind==="story" ? (job.dep!=null ? hhmm(job.dep) : ({dawn:"At dawn",day:"Daylight",dusk:"At dusk",sunset:"At sunset",night:"At night"}[(STORY.find(x=>x.id===job.story)||{}).time]||"When ready")) : (job.dep<=(st.clock||0) ? "Now" : hhmm(job.dep))}</b></div>
         <div><span>Block</span><b class="mono">${durTxt(p.est)}</b></div>
         <div><span>Aircraft</span><b>${esc(a.n.replace(/^(Cessna|Beechcraft|Diamond|CubCrafters|Zlin|ICON|de Havilland Canada|Grumman|Pilatus|Daher|Douglas|Cirrus|Airbus|Boeing|Heart Aerospace)\s/,''))}</b></div>
         <div><span>Distance</span><b class="mono">${Number(p.dist).toLocaleString()} nm</b></div>
@@ -8220,7 +8234,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
       </div>
       <div class="row" style="margin-top:14px">
         ${started ? `<span class="chip good">Block timer running: ${durTxt(mins)}</span>` : startBtn}
-        ${started ? `<button class="btn primary" data-act="debrief">${S.simState==='live'?'Finish flight':'Log the landing'}</button>` : ''}
+        ${started ? `<button class="btn primary" data-act="debrief">Finish flight</button>` : ''}
         <button class="btn" data-act="nav" data-v="cockpit">Open cockpit checklist</button>
         ${S.confirm==='cancel' ? `<span class="small">Cancel this job? ${job.kind==='story'||job.kind==='check'?'You can pick it up again later.':job.network?'The network will remember (Power −2).':'The client will remember (reputation −3).'}</span><button class="btn danger sm" data-act="cancel-yes">Yes, cancel</button><button class="btn sm" data-act="confirm-no">Keep it</button>` : `<button class="btn ghost" data-act="cancel">${job.kind==='story'?'Cancel chapter (play it again any time)':'Cancel job'}</button>`}
       </div>
@@ -8241,7 +8255,7 @@ function preflightHTML(job){
   const moving = live && s && s.motion && (!s.motion.onGround || s.motion.gs>2);
   if(started && moving) return `<div class="row between"><div><p class="label">Flight setup</p><h3>Done. You're on your way.</h3></div></div><p class="small muted">Fuel and weights are locked once you're moving.</p>`;
   const C = preflightChecks(job); const get=k=>C.find(c=>c.k===k); const p=plan(job); const R=runwayPlan(job); const wx=job.wx;
-  const fuelGal=Math.ceil(Math.max(p.gal*1.3, p.gal+5)), payload=Math.max(0,p.payload-170); const fuel=get('fuel'), time=get('time'), wxc=get('wx'); const park=suggestParking(job);
+  const fuelGal=(()=>{ const want=Math.max(p.gal*1.3, p.gal+5); const A=AC[job.ac]||{}, dens=p.density||6.7; let cap=Infinity; if(A.burn && A.range && A.cruise) cap=Math.min(cap, A.burn*(A.range/A.cruise+0.75)/dens); if(A.useful) cap=Math.min(cap, (A.useful-(p.payload||0)-(job.contraband||0))/dens); return Math.ceil(Math.max(p.gal, Math.min(want, cap))); })(),   /* the extra 30% is capped by the tanks and by what the aircraft can lift */ payload=Math.max(0,p.payload-170)+(job.contraband||0); const fuel=get('fuel'), time=get('time'), wxc=get('wx'); const park=suggestParking(job);
   if(live) fetchParking(job.from);
   const tile=(cls, icon, title, body, action)=>`<div class="su-tile ${cls}"><div class="su-ic" aria-hidden="true">${icon}</div><div class="su-b"><p class="label">${title}</p>${body}</div>${action?`<div class="su-a">${action}</div>`:''}</div>`;
   /* the airline checkride lands on the ILS runway */
@@ -8250,7 +8264,7 @@ function preflightHTML(job){
   const rwBig = R.dep && !R.dep.water ? `<div class="su-rw"><span><small>Take off</small><b class="mono">${esc(R.dep.rw)}</b></span>${R.arr?`<i>→</i><span><small>Land</small><b class="mono">${landRw}</b></span>`:''}</div>` : `<div class="su-rw"><span><b>Into the wind</b></span></div>`;
   const tiles = [
     tile('', '🅿','1. Spawn here', `<b>${esc(park.spot?park.spot.name:((t=>t.charAt(0).toUpperCase()+t.slice(1))(park.text.split(' parking')[0]||'GA ramp')))}</b><p class="tiny">${esc(park.text)}</p>`, park.spot && live && S.sim.position && distNm({lat:S.sim.position.lat,lon:S.sim.position.lon},AP[job.from])<3 && S.sim.motion && S.sim.motion.gs<1 ? `<button class="btn" data-act="park-move">Move me there</button>`:''),
-    (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${Number(fuelGal).toLocaleString()} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+Number(p.gal).toLocaleString()+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
+    (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${Number(fuelGal).toLocaleString()} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+Number(p.gal).toLocaleString()+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. ${payload?`Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.`:'Nobody and nothing aboard but you.'}</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
     tile(time? (time.ok?'ok':'todo') : '', '🕙','3. Time of day', `<b>${hhmm(job.dep)} local</b><p class="tiny">${time?esc(time.t):'Set this time in MSFS before you load in.'}</p>`, time&&!time.ok&&time.act?`<button class="btn primary" data-act="${time.act}">${esc(time.actLabel)}</button>`:''),
     tile('rw','🛫','4. Runways', `${rwBig}<p class="tiny">Wind ${pad3(wx.dir)}° at ${wx.spd}${wx.gust?'G'+wx.gust:''} kt · ${R.arr&&R.dep&&!R.dep.water&&!R.arr.water&&R.arr.rw?`takeoff ${esc(R.dep.rw)}: ${esc(windTxt(R.dep))} · landing ${esc(R.arr.rw)}: ${esc(windTxt(R.arr))}`:esc(windTxt(R.dep))}${(R.dep&&R.dep.over)||(R.arr&&R.arr.over)?' · <b class="bad-t">over this aircraft\'s crosswind limit</b>':''}</p>${ils?`<p class="small" style="margin-top:6px"><b>Approach: ILS ${ils}</b>, RNAV ${ils} as backup</p>`:''}`, ''),
     tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'MSFS can\'t be changed by add-ons. Use Live weather in MSFS and the briefing matches it.'):'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
@@ -8278,7 +8292,7 @@ function inflightView(){
       <div style="min-width:0"><p class="label">In flight · ${esc(flightNo(job))} · ${esc(ac.n)}</p>${runways}<h1>${esc(job.title)}</h1></div>
       ${NOTE_BTN}<div class="row"><span class="if-timer mono" id="if-timer" data-start="${a.started}">${durTxt(mins)}</span>
         <button class="btn sm ghost" data-act="big-open">⛶ Big display</button><button class="btn sm ghost" data-act="nav" data-v="cockpit">Full checklist</button>
-        <button class="btn action" data-act="debrief">${S.simState==='live'?'Finish flight':'Log the landing'}</button></div>
+        <button class="btn action" data-act="debrief">Finish flight</button></div>
     </section>${approachCard(a)||''}${airborne?'':`<section class="panel stack preflight fsetup" id="preflight" data-x="1">${preflightHTML(job)}</section>`}
     <div class="callout-host" aria-live="assertive">${typeof calloutHTML==='function'?calloutHTML():''}</div>
     ${orders}<section class="panel stack if-live" id="if-live">${ifLiveHTML()}</section>
@@ -8317,7 +8331,8 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
     ['Bags', p.bagLb ? `${p.bagLb.toLocaleString()} lb` : '—'],
     ['Cargo', job.cargo ? `${job.cargo.toLocaleString()} lb${job.cargoLabel?` (${esc(job.cargoLabel)})`:''}` : '—'],
     ['Pilot', `170 lb`],
-    ['Payload', `${p.payload.toLocaleString()} lb`],
+    ...(job.contraband?[['Not on the manifest', `${job.contraband.toLocaleString()} lb`]]:[]),
+    ['Payload', `${(p.payload+(job.contraband||0)).toLocaleString()} lb`],
   ];
   const fuelRows = a.fuel==='elec' ? [['Energy', `Battery-electric with hybrid reserve. Leave with at least 20% battery for reserve.`]] : [
     ['Trip', `${p.tripLb.toLocaleString()} lb`],['Contingency 10%', `${p.contLb.toLocaleString()} lb`],[`Reserve (${p.reserveMin} min)`, `${p.resLb.toLocaleString()} lb`],
@@ -8351,7 +8366,7 @@ function briefingGrid(st, job, p, withBriefing, noTasks){
           <div><p class="label">Load sheet</p><dl class="kv" style="margin-top:6px">${loadRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
           <div><p class="label">Fuel plan</p><dl class="kv" style="margin-top:6px">${fuelRows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl></div>
         </div>
-        <p class="small">Takeoff weight check: payload ${a.fuel==='elec'?'':'+ fuel '}= ${p.total.toLocaleString()} lb of ${p.useful.toLocaleString()} lb useful load. ${p.over>0?`<b style="color:var(--bad)">Over by ${Number(p.over).toLocaleString()} lb.</b>`:`<span style="color:var(--good)">Within limits.</span>`}</p>
+        <p class="small">Takeoff weight check: payload ${a.fuel==='elec'?'':'+ fuel '}= ${(p.total+(job.contraband||0)).toLocaleString()} lb of ${p.useful.toLocaleString()} lb useful load. ${(p.total+(job.contraband||0)-p.useful)>0?`<b style="color:var(--bad)">Over by ${Number(p.total+(job.contraband||0)-p.useful).toLocaleString()} lb.</b>`:`<span style="color:var(--good)">Within limits.</span>`}</p>
       </section>
      </div>
      <aside class="stack">
@@ -8492,7 +8507,7 @@ function boardView(){
     <span class="b2-here"><b>${esc(st.loc)}</b> ${esc(here.isl||here.n)}</span>
     <span>${hhmm(st.clock)} local</span>${w&&w.dir!=null?`<span>Wind ${pad3(w.dir)}°/${w.spd} kt</span>`:''}
     <span class="b2-dot ${live?'ok':''}">${live?'MSFS connected':'MSFS not connected'}</span>${L.id?`<span>Loaded: ${esc(AC[L.id].n)}</span>`:''}
-    <span class="b2-sp"></span><button class="btn sm" data-act="rest" title="Rent ${money(H.rent||0)}${ops?` + fleet and crew ${money(ops)}`:''}" ${st.active?'disabled':''}>Sleep until tomorrow <span class="muted">−${money((H.rent||0)+ops)} rent and upkeep</span></button></div>`;
+    <span class="b2-sp"></span><button class="btn sm" data-act="rest" ${(rentOf(st)+ops)?`title="${rentOf(st)?`Rent ${money(rentOf(st))}`:''}${rentOf(st)&&ops?' + ':''}${ops?`fleet and crew ${money(ops)}`:''}"`:''} ${st.active?'disabled':''}>Sleep until tomorrow${(rentOf(st)+ops)?` <span class="muted">−${money(rentOf(st)+ops)} ${rentOf(st)&&ops?'rent and upkeep':rentOf(st)?'rent':'upkeep'}</span>`:''}</button></div>`;
   /* the next story chapter */
   let strip=''; if(next){ const n=MC.indexOf(next)+1; const act=CRIME_ACTS.find(a=>a.arc===next.arc)||CRIME_ACTS[0]; const pa=playAction(st,next,availSet,n);
     strip=`<section class="b2-story" style="--arc:${act.col}"><div><p class="sc-k">Main story · Chapter ${n} of ${MC.length}</p><b>${esc(next.title)}</b><span class="small muted"> ${esc(next.hook||'')}</span></div><div class="b2-story-go">${pa.btn.replace('btn action big','btn action')}<button class="btn ghost sm" data-act="nav" data-v="story">Story</button></div></section>`; }
@@ -8522,7 +8537,7 @@ function boardView(){
     ${jobs.length>lim?`<button class="btn ghost calm-showmore" data-act="all-jobs">Show all ${jobs.length} jobs</button>`:''}
     <div class="b2-foot">
       <details class="panel b2-more"><summary>Travel as a passenger</summary><div class="stack" style="margin-top:10px"><label class="field"><span class="sr">Destination</span><select id="travel-to">${dests.map(k=>`<option value="${k}" ${k===tv?'selected':''}>${r4().fav[k]?'★ ':''}${esc(placeName(k).replace(/, .*$/,''))}${dests.some(x=>x!==k && placeName(x).replace(/, .*$/,'')===placeName(k).replace(/, .*$/,''))?' ('+esc(AP[k].n)+')':''} · ${k} · ${Number(Math.round(distNm(AP[st.loc],AP[k]))).toLocaleString()} nm</option>`).join('')}</select></label><button class="btn sm ghost" data-act="ap-fav" data-k="${tv||''}">${tv&&r4().fav[tv]?'★ Favorite':'☆ Make favorite'}</button>${dh?`<p class="small mono">${Number(dh.d).toLocaleString()} nm · ${dh.cost?money(dh.cost):'free'} · ~${durTxt(dh.min)}</p>`:''}<button class="btn" data-act="deadhead" data-to="${tv||''}" ${st.active||!dh||st.cash<dh.cost?'disabled':''}>Book the seat</button></div></details>
-      <details class="panel b2-more"><summary>Practice and testing</summary><div class="stack" style="margin-top:10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${testing?'action':''}" data-act="test-session">${testing?'End test session · restore my real career':'Start a test session'}</button><span class="tiny muted">${testing?'Anything you do now is thrown away when you end the session.':''}</span></div><button class="btn sm" data-act="practice" ${st.active?'disabled':''}>Practice landing (no pay, just a grade)</button><label class="row"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders or urgent jobs)</span></label></div></details>
+      <details class="panel b2-more"><summary>${devAids()?'Practice and testing':'Practice'}</summary><div class="stack" style="margin-top:10px">${(devAids()||testing)?`<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button class="btn sm ${testing?'action':''}" data-act="test-session">${testing?'End test session · restore my real career':'Start a test session'}</button><span class="tiny muted">${testing?'Anything you do now is thrown away when you end the session.':''}</span></div>`:''}<button class="btn sm" data-act="practice" ${st.active?'disabled':''}>Practice landing (no pay, just a grade)</button>${devAids()?`<label class="row"><input type="checkbox" data-act="calm-test" ${testMode()?'checked':''}> Calm test mode <span class="tiny muted">(no sealed orders or urgent jobs)</span></label>`:''}</div></details>
     </div></main>`;
 }
 
@@ -8558,7 +8573,7 @@ function playAction(st, m, availSet, n){
     if(s.k==='aircraft' && s.need) return {btn:`<button class="btn primary" data-act="nav" data-v="pilot">${checkrideReady(st,s.need).ok?'Book the checkride':'See what it takes'}</button>`, note:`This chapter flies the ${m.ac.map(k=>AC[k]?AC[k].n:k).join(' or ')}. You need your ${RATINGS[s.need].n} first.`};
     if(s.k==='aircraft') return {btn:`<button class="btn" data-act="nav" data-v="hangar">Open the Hangar</button>`, note:`Written for the ${m.ac.map(k=>AC[k]?AC[k].n:k).join(', ')}. Any ${storyRoleName(m)} in your hangar with ${m.pax||1}+ seats works too, including payware and mods (Hangar → Bring your own aircraft).`};
     if(s.k==='locked'){ const need=((m.req||{}).ratings||[]).filter(r=>!st.ratings[r]); const btns=chapterAction(st, m, availSet, false);
-      const pre=need.length && !btns ? nextCheckride(st, need[0]) : null; const preBtn=pre ? (checkrideAircraft(st,pre).length ? `<button class="btn action" data-act="book-check" data-r="${pre}">Book the ${esc(RATINGS[pre].n)} checkride · ${money(feeFor(st,pre))}</button>` : `<button class="btn" data-act="nav" data-v="hangar">Tick an aircraft for the ${esc(RATINGS[pre].n)} checkride</button>`) : '';
+      const pre=need.length && !btns ? nextCheckride(st, need[0]) : null; const preBtn=pre ? (checkrideAircraft(st,pre).length ? `<button class="btn action" data-act="book-check" data-r="${pre}">Book the ${esc(RATINGS[pre].n)} checkride${feeTag(st,pre)}</button>` : `<button class="btn" data-act="nav" data-v="hangar">Tick an aircraft for the ${esc(RATINGS[pre].n)} checkride</button>`) : '';
       const rid=need.length?(pre||nextCheckride(st,need[0])||need[0]):null; const rn=rid && typeof checkrideRunwayNote==='function' ? checkrideRunwayNote(st, rid) : null;
       if(rn){ const to=[m.from,'TNCM','TJSJ'].find(k=>k && k!==st.loc && AP[k] && !AP[k].water && checkrideAircraft(Object.assign({},st,{loc:k}),rid).length); const d=to?deadheadCost(st,to):null;
         return {btn: to ? `<button class="btn action" data-act="deadhead" data-to="${to}" ${st.cash<d.cost?'disabled':''}>Travel to ${esc(placeName(to))} for the checkride${d.cost?' · '+money(d.cost):''}</button>` : `<button class="btn" data-act="nav" data-v="board">Find a flight to a bigger airport</button>`, note:`Needs your ${need.map(r=>RATINGS[r].n).join(' and ')} first. ${rn}`}; }
@@ -8599,13 +8614,13 @@ function fleetCrewHTML(st){ const d=st.story.done; const f=FLEET.filter(x=>d[x[0
   const crew=CREW.filter(k=>d[k.need]).map(k=>{ const lost=k.lost(c.flags,d); const has=c.crew&&c.crew[k.id];
     const hire = !k.cost ? `<button class="btn sm" data-act="hire" data-v="${k.id}">Bring on</button>` : st.cash<k.cost ? `<span class="small muted">Hire · ${money(k.cost)} (you need ${money(k.cost-st.cash)} more)</span>` : `<button class="btn sm" data-act="hire" data-v="${k.id}">Hire · ${money(k.cost)}</button>`;
     return `<div class="fc-row"><div><b>${esc(k.n)}</b><p class="small muted">${lost?'No longer with you.':esc(k.perk)}</p></div>${lost?'<span class="chip">Gone</span>':has?'<span class="chip good">On your crew</span>':hire}</div>`; }).join('');
-  return `<section class="panel fleet"><p class="label">Your operation</p><h3>Fleet</h3>${f.length?`<div class="fc-grid">${f.map(x=>`<div class="fc-ac"><b class="mono">${x[3]}</b><span>${esc(x[2])}</span><small>${esc(x[4])}</small>${UPKEEP[x[1]]?`<small class="mono">${money(UPKEEP[x[1]])}/day</small>`:''}</div>`).join('')}</div>`:`<p class="small muted">${st.ratings&&st.ratings.JET?'Castillo\'s Vision Jet is waiting for you in San Juan.':'Castillo\'s Vision Jet is yours to fly once you have your jet rating.'}</p>`}
+  return `<section class="panel fleet"><p class="label">Your operation</p><h3>Fleet</h3>${f.length?`<div class="fc-grid">${f.map(x=>`<div class="fc-ac"><b class="mono">${x[3]}</b><span>${esc(x[2])}</span><small>${esc(x[4])}</small>${(UPKEEP[x[1]] && crime(st).ending==='kingpin')?`<small class="mono">${money(UPKEEP[x[1]])}/day</small>`:''}</div>`).join('')}</div>`:`<p class="small muted">${st.ratings&&st.ratings.JET?'Castillo\'s Vision Jet is waiting for you in San Juan.':'Castillo\'s Vision Jet is yours to fly once you have your jet rating.'}</p>`}
     ${crew?`<h3 style="margin-top:16px">Crew</h3>${crew}`:''}</section>`; }
 
 /* Daily costs, your airline and dirty cash. (Safehouses are in the Property list.) */
-function operationHTML(st){ const c=crime(st); if(!c.on) return ''; const L=dailyCosts(st).slice(); try{ const H=HOUSING[fin(st).housing]||HOUSING.bunk; if(H&&H.rent) L.unshift([`Rent: ${H.n}`, H.rent]); }catch(_){} const tot=L.reduce((s,x)=>s+x[1],0);
+function operationHTML(st){ const c=crime(st); if(!c.on) return ''; const L=dailyCosts(st).slice(); try{ const H=HOUSING[fin(st).housing]||HOUSING.bunk; if(rentOf(st)) L.unshift([`Rent: ${H.n}`, rentOf(st)]); }catch(_){} const tot=L.reduce((s,x)=>s+x[1],0);
   return `<section class="panel op-panel"><p class="label">Your operation</p>
-    <h3>Daily costs <span class="mono">${money(tot)}</span></h3>${L.length?`<ul class="tight small">${L.map(x=>`<li>${esc(x[0])}: ${money(x[1])}</li>`).join('')}</ul>`:'<p class="small muted">Nothing yet.</p>'}${st.company?`<div class="fc-row" style="margin-top:12px"><div><b>${esc(st.company.name)}</b><p class="small muted">${st.company.fleet.length} aircraft of your own. Buy more, hire crews and put them on routes that earn while you rest.</p></div><button class="btn sm" data-act="nav" data-v="company">Open the airline</button></div>`:''}${(crime(st).dirty && S.view!=='money')?`<div class="fc-row" style="margin-top:12px"><div><b>Dirty cash ${money(crime(st).dirty)}</b><p class="small muted">You can't spend it until it's laundered.</p></div><button class="btn sm primary" data-act="nav" data-v="money">Launder it</button></div>`:''}</section>`; }
+    ${L.length?`<h3>Daily costs <span class="mono">${money(tot)}</span></h3><ul class="tight small">${L.map(x=>`<li>${esc(x[0])}: ${money(x[1])}</li>`).join('')}</ul>`:`<h3>No daily costs</h3><p class="small muted">${c.ending?'Nothing comes out of your account each morning.':'Castillo pays for his aircraft and his people. You just fly.'}</p>`}${st.company?`<div class="fc-row" style="margin-top:12px"><div><b>${esc(st.company.name)}</b><p class="small muted">${st.company.fleet.length?`${plu(st.company.fleet.length,'aircraft of your own','aircraft of your own')}. Buy more,`:'No aircraft of your own yet. Buy one,'} hire crews and put them on routes that earn while you rest.</p></div><button class="btn sm" data-act="nav" data-v="company">Open the airline</button></div>`:''}${(crime(st).dirty && S.view!=='money')?`<div class="fc-row" style="margin-top:12px"><div><b>Dirty cash ${money(crime(st).dirty)}</b><p class="small muted">You can't spend it until it's laundered.</p></div><button class="btn sm primary" data-act="nav" data-v="money">Launder it</button></div>`:''}</section>`; }
 
 function storyView(){
   const st=S.st; const c=crime(st); const MC=mainChapters(); const availSet=new Set(storyAvailable(st).map(m=>m.id)); const done=MC.filter(m=>st.story.done[m.id]); const next=MC.find(m=>!st.story.done[m.id]);
@@ -8618,7 +8633,7 @@ function storyView(){
     : `<li class="sh-empty" style="--c:var(--muted)"><div><p class="muted">Nothing yet. Each chapter you fly lands here with what you chose.</p></div></li>`;
   /* the people you've met, with how much each trusts you */
   const people = metPeople(st).map(k=>{ const v=Math.round(st.rep[k]||0); return `<div class="sh-p">${avatar(k)}<div><b>${esc(CAST[k].n)}</b><span class="trust" title="Trust ${v}/100"><i style="width:${Math.min(100,v)}%"></i></span><p>${esc(personStatus(st,k))}</p></div></div>`; }).join('');
-  const acts = CRIME_ACTS.map((a,i)=>{ const ch=MC.filter(m=>m.arc===a.arc); return `<div class="sh-act" style="--c:${a.col}"><p class="label">Act ${i+1} · ${ch.filter(m=>st.story.done[m.id]).length}/${ch.length}</p><h4>${esc(a.arc)}</h4><ol>${ch.map(m=>{ const isD=st.story.done[m.id], isN=m===next; const req=(m.req&&m.req.ratings||[]).filter(r=>!st.ratings[r]).map(r=>RATINGS[r]?RATINGS[r].n:r).join(', '); return `<li class="${isD?'d':isN?'n':''}">${isD?'✓':isN?'▶':'·'} ${esc(m.title)}${!isD&&req?` <small>${esc(req)}</small>`:''}</li>`; }).join('')}</ol></div>`; }).join('');
+  const acts = CRIME_ACTS.map((a,i)=>{ const ch=MC.filter(m=>m.arc===a.arc); return `<div class="sh-act" style="--c:${a.col}"><p class="label">Act ${i+1} · ${ch.length?`${ch.filter(m=>st.story.done[m.id]).length}/${ch.length}`:'full game'}</p><h4>${esc(a.arc)}</h4><ol>${ch.map(m=>{ const isD=st.story.done[m.id], isN=m===next; const req=(m.req&&m.req.ratings||[]).filter(r=>!st.ratings[r]).map(r=>RATINGS[r]?RATINGS[r].n:r).join(', '); return `<li class="${isD?'d':isN?'n':''}">${isD?'✓':isN?'▶':'·'} ${esc(m.title)}${!isD&&req?` <small>${esc(req)}</small>`:''}</li>`; }).join('')}</ol></div>`; }).join('');
   const epi = c.ending ? epilogue(st) : [];
   const earned=totalEarned(st); const best=(st.log||[]).filter(x=>x.fpm).reduce((b,x)=>Math.min(b,x.fpm),9999);
   const stats=`<section class="panel sh-stats"><div><span>Chapters</span><b>${done.length}<small>/${MC.length}</small></b></div><div><span>Flights</span><b>${st.flights||0}</b></div><div><span>Hours</span><b>${(Math.floor((st.minutes||0)/6)/10).toFixed(1)}</b></div><div><span>Earned</span><b>${money(earned)}</b></div><div><span>Best landing</span><b>${best<9999?best+'<small> fpm</small>':'—'}</b></div>${c.on?`<div><span>Money cleaned</span><b>${money(c.laundered||0)}</b></div>`:''}</section>`;
@@ -8658,7 +8673,7 @@ function safeHTML(f){ try{ return f()||''; }catch(_){ return ''; } }
 function moneyView(){
   const st=S.st; const F=fin(st); const per = S.finPeriod||7; const fromDay = per==='all'?0:st.day-per+1;
   const sums = sumBy(st, fromDay); const groups={in:[],op:[],inv:[],fin:[]};
-  Object.keys(sums).sort((a,b)=>Math.abs(sums[b])-Math.abs(sums[a])).forEach(k=>groups[CAT_GROUP[k]||'op'].push([k,sums[k]]));
+  Object.keys(sums).sort((a,b)=>Math.abs(sums[b])-Math.abs(sums[a])).forEach(k=>{ let g=CAT_GROUP[k]||'op'; if(g==='in' && sums[k]<0) g='op';   /* a story payment you made (a lawyer, a payoff) is money out, not negative income */ groups[g].push([k,sums[k]]); });
   const tot = g=>groups[g].reduce((s,x)=>s+x[1],0);
   const opProfit = tot('in')+tot('op');
   const row = ([k,v])=>`<tr><td>${esc(k)}</td><td class="num" style="color:${v<0?'var(--bad)':'var(--good)'}">${money(v)}</td></tr>`;
@@ -8680,7 +8695,7 @@ function moneyView(){
   const c=crime(st); const opGrid = (!c.on || (c.ending && c.ending!=='kingpin')) ? '' : `<div class="sh-grid">${fleetCrewHTML(st)||''}<section class="panel"><h3>Rank rewards <span class="small muted">Power ${c.power}</span></h3><ul class="perks">${RANK_PERKS.map(([v,n,p])=>`<li class="${c.power>=v?'on':''}"><b>${n}</b> <span class="mono small">${v}+</span><p>${esc(p)}</p></li>`).join('')}</ul></section></div>`;
   return `<main class="wrap stack fade">${safeHTML(()=>operationHTML(st))}${opGrid}${safeHTML(()=>launderHTML(st))}
     <div class="tiles">
-      <div class="tile"><span class="label">Cash</span><b class="mono">${money(st.cash)}</b><span class="tiny muted">On hand for fuel, rent and repairs</span></div>
+      <div class="tile"><span class="label">Cash</span><b class="mono">${money(st.cash)}</b><span class="tiny muted">${onPayroll(st)?'Your pay from every flight lands here':'On hand for fuel, rent and repairs'}</span></div>
       <div class="tile"><span class="label">Savings</span><b class="mono">${money(F.savings)}</b><span class="tiny muted">4.5% APY</span></div>
       <div class="tile"><span class="label">Debt</span><b class="mono">${money(debtTotal(st))}</b><span class="tiny muted">Credit score ${Math.round(F.score)}</span></div>
       <div class="tile"><span class="label">Net worth</span><b class="mono">${money(netWorth(st))}</b>${crime(st).dirty>0?`<span class="small muted">Not counting ${money(crime(st).dirty)} dirty cash</span>`:""}</div>
@@ -8753,7 +8768,7 @@ function mapView(){
     ${safeHTML(mapLiveBox)}<div class="grid-2">
       <div class="panel" style="padding:8px"><div class="mapwrap"><svg viewBox="0 0 ${W} ${H}" class="map" role="group" aria-label="Map of airports">${g}${stormSvg}${routes}${dots}${safeHTML(()=>mapLiveSvg(X,Y))}${safeHTML(()=>mapStorySvg(st,X,Y))}${safeHTML(()=>mapJobSvg(st,X,Y))}</svg></div>
         <div class="row small muted" style="padding:6px 8px;gap:14px"><span><i class="lg here"></i> You</span><span><i class="lg visited"></i> Landed there</span><span><i class="lg"></i> Not yet</span><span><i class="lg locked"></i> Locked region</span><span><i class="lg water"></i> Water landing</span><span><i class="lr"></i> Today's jobs</span></div>
-        ${offmap.length?`<p class="small muted" style="padding:0 8px 8px">Off this map: ${offmap.filter(k=>regions.includes(AP[k].r)).map(k=>`${k} (${Math.round(distNm(here,AP[k])).toLocaleString()} nm)`).join(', ')||(()=>{ const need=[...new Set(Object.values(REGIONS).map(r=>r.unlock).filter(u=>u && !(S.st.ratings||{})[u] && RATINGS[u]))].map(u=>RATINGS[u].n); return need.length?'more destinations unlock with your '+(need.length>1?need.slice(0,-1).join(', ')+' and '+need[need.length-1]:need[0]):'nothing else is out of reach'; })()}.</p>`:''}
+        ${offmap.length?`<p class="small muted" style="padding:0 8px 8px">Off this map: ${offmap.filter(k=>regions.includes(AP[k].r)).map(k=>k===st.loc?`${k} (you are here)`:`${k} (${Math.round(distNm(here,AP[k])).toLocaleString()} nm)`).join(', ')||(()=>{ const need=[...new Set(Object.values(REGIONS).map(r=>r.unlock).filter(u=>u && !(S.st.ratings||{})[u] && RATINGS[u]))].map(u=>RATINGS[u].n); return need.length?'more destinations unlock with your '+(need.length>1?need.slice(0,-1).join(', ')+' and '+need[need.length-1]:need[0]):'nothing else is out of reach'; })()}.</p>`:''}
       </div>
       <aside class="panel stack">
         <p class="label">${esc(COUNTRY[s.c])} · ${esc(REGIONS[s.r].name)}</p>
@@ -8850,7 +8865,7 @@ function pilotFold(h){ const t=tpl(h); const main=t.content.querySelector('main'
   main.querySelectorAll('aside').forEach(as=>{ if(!as.children.length){ const g=as.parentElement; as.remove(); if(g) g.style.gridTemplateColumns='minmax(0,1fr)'; } });
   return t.innerHTML; }
 /* the ratings the story needs, in order, with a Book button when one is ready */
-function storyLadderHTML(st){ const steps=LADDER.map(([r,u])=>{ const has=st.ratings[r]; const ready=!has && checkrideReady(st,r).ok; return `<div class="lad ${has?'has':ready?'ready':''}"><span class="lad-dot">${has?'✓':ready?'!':''}</span><b>${esc(RATINGS[r].n)}</b><small>${esc(u)}</small>${ready?(checkrideAircraft(st,r).length?`<button class="btn sm action" data-act="book-check" data-r="${r}">Book checkride · ${money(feeFor(st,r))}</button>`:`<a href="#" class="small" data-act="nav" data-v="hangar">Tick an aircraft for it in the Hangar</a>`):''}</div>`; }).join('<i class="lad-line"></i>');
+function storyLadderHTML(st){ const steps=LADDER.map(([r,u])=>{ const has=st.ratings[r]; const ready=!has && checkrideReady(st,r).ok; return `<div class="lad ${has?'has':ready?'ready':''}"><span class="lad-dot">${has?'✓':ready?'!':''}</span><b>${esc(RATINGS[r].n)}</b><small>${esc(u)}</small>${ready?(checkrideAircraft(st,r).length?`<button class="btn sm action" data-act="book-check" data-r="${r}">Book checkride${feeTag(st,r)}</button>`:`<a href="#" class="small" data-act="nav" data-v="hangar">Tick an aircraft for it in the Hangar</a>`):''}</div>`; }).join('<i class="lad-line"></i>');
   return `<section class="panel ladder"><p class="label">Your path through the story</p><div class="lad-row">${steps}</div><p class="small muted" style="margin-top:8px">Real-world order: you start with a commercial license, add the instrument rating before flying paying passengers more than 50 nm or at night (chapter 4) and before the jet, and multi-engine before anything with two engines: the Citation and the airliners. The other ratings open up side work.</p></section>`; }
 
 /* ===================== CUTSCENES =====================
@@ -9086,7 +9101,7 @@ function cmdItems(){ const st=S.st; const L=[]; if(!st) return L; const pg=(n,v,
   RATING_ORDER.filter(x=>!st.ratings[x] && checkrideReady(st,x).ok).forEach(x=>L.push({n:`Book checkride: ${RATINGS[x].n}`, k:'Pilot', run:()=>{ go('pilot'); setTimeout(()=>{ const b=document.querySelector(`[data-act="book-check"][data-r="${x}"]`); if(b) b.scrollIntoView({block:'center'}); },200); }}));
   if(crime(st).dirty) L.push({n:'Launder dirty cash', k:'Money', run:()=>go('money')});
   if(st.active) L.push({n:'Load fuel into MSFS', k:'Flight', run:()=>{ go('flight'); setTimeout(()=>clickAct('pf-load'),200); }});
-  L.push({n:'New day', k:'Action', run:()=>clickAct('rest')}, {n:'Practice landing', k:'Action', run:()=>clickAct('practice')}, ...((typeof uiP==='function'&&uiP().testSkip)||testSession()?[{n:testSession()?'End test session':'Start test session', k:'Action', run:()=>clickAct('test-session')}]:[]), {n:'Travel as a passenger', k:'Action', run:()=>{ go('board'); setTimeout(()=>{ const d=document.querySelector('.b2-more'); if(d){ d.open=true; d.scrollIntoView({block:'center'}); } },200); }});
+  L.push({n:'New day', k:'Action', run:()=>clickAct('rest')}, {n:'Practice landing', k:'Action', run:()=>clickAct('practice')}, ...(((typeof devAids==='function'&&devAids())||testSession())?[{n:testSession()?'End test session':'Start test session', k:'Action', run:()=>clickAct('test-session')}]:[]), {n:'Travel as a passenger', k:'Action', run:()=>{ go('board'); setTimeout(()=>{ const d=document.querySelector('.b2-more'); if(d){ d.open=true; d.scrollIntoView({block:'center'}); } },200); }});
   Object.keys(AP).filter(k=>!AP[k].water).forEach(k=>L.push({n:`${k} · ${AP[k].n}`, k:`Airport · ${AP[k].isl}`, airport:k, run:()=>{ S.mapSel=k; go('map'); }}));
   try{ mainChapters().forEach((m,i)=>{ if(st.story.done[m.id]) L.push({n:`Chapter ${i+1}: ${m.title}`, k:'Story · replay the opening', run:()=>{ go('story'); setTimeout(()=>{ S._cutReplay=true; playPrologue(m,()=>{}); },200); }}); }); ACH.filter(a=>(st.ach&&st.ach[a.id]) || !/^(cx_|sx_|r4_buyout|hartwell|coral|starling)/.test(a.id)).forEach(a=>L.push({n:`${a.n}`, k:st.ach&&st.ach[a.id]?'Achievement · unlocked':'Achievement · '+a.d, run:()=>go('profile')})); }catch(_){}
   /* what you used recently is remembered (the last five) and listed first */
@@ -9229,7 +9244,7 @@ const AFTER_RENDER = [
   /* the title screen shows once, right after the first draw */
   function showTitleOnce(){ if(!RENDER_ONCE.title && S._title){ RENDER_ONCE.title=true; setTimeout(showTitle, 50); } },
   /* metric units, if chosen in Settings */
-  function metricUnits(){ if(uiP().metric){ const w=document.createTreeWalker(document.getElementById('app')||document.body, NodeFilter.SHOW_TEXT); const L=[]; while(w.nextNode()) L.push(w.currentNode); L.forEach(n=>{ if(/\d(?:\s|-)?(lb|gal|pounds?|gallons?)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }); } },
+  function metricUnits(){ if(uiP().metric){ const w=document.createTreeWalker(document.getElementById('app')||document.body, NodeFilter.SHOW_TEXT); const L=[]; while(w.nextNode()) L.push(w.currentNode); L.forEach(n=>{ if(/\d(?:\s|-)?(?:US\s)?(lb|gal|pounds?|gallons?)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }); } },
   /* the sub-tab for the page you're on is the one highlighted */
   function subTabHighlight(){ document.querySelectorAll('.subtabs button').forEach(b=>{ if(b.dataset.v==='pilot' && ['profile','log'].includes(S.view)) b.classList.remove('on'); if(b.dataset.v===S.view) b.classList.add('on'); }); document.querySelectorAll('.subtabs').forEach(t=>{ const on=t.querySelector('.on'); if(on && t.scrollWidth>t.clientWidth) t.scrollLeft=Math.max(0,on.offsetLeft-t.clientWidth/2+on.offsetWidth/2); t.classList.toggle('more', t.scrollWidth>t.clientWidth+4 && t.scrollLeft+t.clientWidth<t.scrollWidth-4); }); },
   /* the job list remembers your tab and sort (write them back) */
@@ -9352,7 +9367,7 @@ function phoneNeedsAnswer(m){ return m.ans==null && !!(PHONE_POOL.find(p=>p.id==
 function phoneUnread(){ if(!S.st) return 0; return twW().phone.msgs.filter(m=>!m.read || phoneNeedsAnswer(m)).length; }
 function notifUnread(){ return Math.max(0, (S.notifs||[]).length-(S.notifSeen||0)); }
 /* one badge on the phone: unread texts plus new notifications */
-function phoneBadge(){ const n=phoneUnread()+notifUnread(); document.querySelectorAll('.cb-phone b').forEach(b=>{ b.textContent=n>9?'9+':n; b.style.display=n?'':'none'; }); }
+function phoneBadge(){ const n=phoneUnread()+notifUnread(); document.querySelectorAll('.cb-phone b').forEach(b=>{ b.textContent=n>9?'9+':n; b.style.display=n?'':'none'; const btn=b.closest('.cb-phone'); if(btn) btn.setAttribute('aria-label', n?`Phone, ${n>9?'9+':n} new`:'Phone'); }); }
 function phoneAnswer(id, i){ const w=twW(); const m=w.phone.msgs.find(x=>x.id===id); if(!m || m.ans!=null) return; const p=PHONE_POOL.find(x=>x.id===m.pid); const o=(p&&p.opts&&p.opts[i]) || (m.optsFull&&m.optsFull[i]); if(!o) return;
   m.ans=i; m.ansT=o.t; m.reply=o.reply; m.read=true; const c=crime(S.st);
   for(const k in (o.rep||{})) wRep(k,o.rep[k]); if(o.heat && c.on) crBump(c,'heat',o.heat); if(o.power && c.on) crBump(c,'power',o.power); if(o.flag) c.flags[o.flag]=1; if(o.cash) txn(S.st,o.cash,'Gifts & windfalls',PH_WHO[m.from]||'Phone');
@@ -9531,7 +9546,7 @@ function islandsHTML(){ const w=twW(); const L=Object.entries(w.isl).filter(([,v
   return `<section class="panel w-isl"><div class="section-title"><h2>Islands</h2></div>
     ${L.length?`<table class="w-tab"><tbody>${L.map(([k,v])=>`<tr><td>${esc(islSay(k).replace(/^the /,'The '))}</td><td><span class="w-bar"><i style="left:50%;width:${Math.abs(v)}%;${v<0?'transform:translateX(-100%);background:var(--bad)':''}"></i></span></td><td class="mono">${v>0?'+':''}${v}</td><td class="muted">${islWord(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Nobody knows you anywhere yet.</p>`}
     <h3 style="margin-top:18px">Contacts</h3>
-    ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b> <span class="muted">${esc(k.role)}. ${esc(placeName(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
+    ${met.length?`<ul class="w-contacts">${met.map(k=>`<li><b>${esc(k.n)}</b><span class="muted">, ${esc(k.role)}. ${esc(placeName(k.ap))} (${k.ap}).</span> ${contactLevel(k.id)?`<span class="chip">${contactLevel(k.id)} job${contactLevel(k.id)>1?'s':''}</span>`:''}</li>`).join('')}</ul>`:`<p class="muted">Be good to an island and someone there will start sending you work.</p>`}</section>`; }
 
 /* what your money is for: the next aircraft of your own, as a savings bar (a 20% down payment buys it through your airline) */
 function ownUpkeep(k){ return Math.max(40, Math.round(AC[k].price*0.0003/10)*10); }
@@ -9559,7 +9574,7 @@ function moneyWorldHTML(){ const st=S.st, w=twW(), c=crime(st), L=loanNow();
     : `<button class="btn sm" data-act="buy-safe" data-v="${s.id}" ${st.cash<s.cost?`disabled title="You need ${money(s.cost-st.cash)} more"`:''}>Buy</button>${st.cash<s.cost?short(s.cost):''}`;
   const short=n=>`<span class="small muted" style="display:block">${money(n-st.cash)} short</span>`;
   const grp=(t,cls)=>`<tr class="w-pgroup${cls?' '+cls:''}"><th colspan="3">${t}</th></tr>`;
-  const home=grp('Where you live')+`<tr><td><b>${esc(H.n)}</b><br><span class="small muted">${esc(H.blurb)}</span></td><td class="mono">${money(H.rent)}/day</td><td><select id="fin-house" aria-label="Move house">${Object.entries(HOUSING).map(([k,h])=>`<option value="${k}" ${k===F.housing?'selected':''}>${esc(h.n)} · ${money(h.rent)}/day${h.rep?` · +${h.rep} rep/week`:''}</option>`).join('')}</select></td></tr>`;
+  const home=onPayroll(st) ? grp('Where you live')+`<tr><td><b>${esc(HOUSING.bunk.n)}</b><br><span class="small muted">${esc(HOUSING.bunk.blurb)}</span></td><td class="small muted">Free</td><td class="small muted">Coral Wing puts its pilots up while they fly for it.</td></tr>` : grp('Where you live')+`<tr><td><b>${esc(H.n)}</b><br><span class="small muted">${esc(H.blurb)}</span></td><td class="mono">${money(H.rent)}/day</td><td><select id="fin-house" aria-label="Move house">${Object.entries(HOUSING).map(([k,h])=>`<option value="${k}" ${k===F.housing?'selected':''}>${esc(h.n)} · ${money(h.rent)}/day${h.rep?` · +${h.rep} rep/week`:''}</option>`).join('')}</select></td></tr>`;
   const netLive=c.on && (!c.ending || c.ending==='kingpin' || (c.dirty||0)>0); const safe=netLive ? grp('Safehouses')+SAFEHOUSES.map((s,i)=>`<tr><td><b>${esc(s.n)}</b><br><span class="small muted">${esc(s.perk)}</span></td><td class="mono">${money(s.cost)}</td><td>${safeBuy(s,i)}</td></tr>`).join('') : '';
   const props=`<section class="panel w-props"><div class="section-title"><h2>Property</h2></div><table class="w-tab"><tbody>${home}${safe}</tbody></table></section>`;
   const loan = (c.on && (L || !st.story.done.CRB)) ? `<section class="panel w-loan"><div class="section-title"><h2>Castillo's money</h2></div>${L?`<p>You owe <b class="mono">${money(L.owe)}</b> by day ${L.due} (${(d=>d+' day'+(d===1?'':'s'))(Math.max(0,L.due-st.day))}).</p><button class="btn sm" data-act="w-repay" ${st.cash<L.owe?'disabled':''}>Pay him back</button>`:`<p class="muted">Castillo lends at 20% for two weeks. Late, and he sends someone.</p><div class="row" style="gap:8px;flex-wrap:wrap">${[10000,25000,50000].map(a=>`<button class="btn sm" data-act="w-loan" data-a="${a}">Borrow ${money(a)}</button>`).join('')}</div>`}</section>` : '';
@@ -9783,7 +9798,7 @@ AFTER_RESULT.push(function flightAftermath(st, job, f, res){ if(job.practice) re
   if(a && a.order && a.order.label && /^Coast Guard|^Climb 3,000 ft and lose/.test(a.order.label)) o.notes.push(a.order.state==='ok' ? `Coast Guard intercept: ${a.order.label.startsWith('Coast')?'you complied, and they let you go':'you outran them'}.` : `Coast Guard intercept: it didn't go your way.`);
   if(a && a.order && a.order.atc){ if(a.order.state==='ok'){ st.reputation=Math.min(100,st.reputation+1); o.notes.push('You followed ATC to the letter. Reputation +1.'); } else if(a.order.state==='fail'){ o.notes.push('ATC filed a note about you not following instructions.'); } }
   if(a && a.order && a.order.k==='landwithin'){ const mine=!!(job.company || (st.owned && st.owned[job.ac])); if(a.order.state==='ok' && mine){ o.notes.push(`You handled the failure and got her down in time. It's your airplane, so nobody pays you for that, but the repair bill is a small one.`); } else if(a.order.state==='ok'){ const b=R10(job.pay*0.3); txn(st,b,'Tips & bonuses','Handled an in-flight failure'); o.pay+=b; o.notes.push(`You handled the failure and got her down in time: ${money(b)} from the owner, who'd rather pay you than an insurer.`); }
-    else if(a.order.state==='fail'){ const cost=Math.max(800, R10(job.pay*0.5)); txn(st,-cost,'Repairs','Engine damage after a failure'); o.costs+=cost; o.notes.push(`You pushed a sick airplane too far. Repairs: ${money(cost)}.`); } }
+    else if(a.order.state==='fail'){ if(onPayroll(st) && !(st.owned&&st.owned[job.ac])){ st.reputation=clamp(st.reputation-2,0,100); o.notes.push(`You pushed a sick airplane too far. Coral Wing pays for the engine, and Mari wants to know why you kept flying it. Reputation −2.`); } else { const cost=Math.max(800, R10(job.pay*0.5)); txn(st,-cost,'Repairs','Engine damage after a failure'); o.costs+=cost; o.notes.push(`You pushed a sick airplane too far. Repairs: ${money(cost)}.`); } } }
   // fuel
   if(job.fuelLie){ if(a && a.fuelChecked){ if(c.on) crBump(c,'power',1); o.notes.push(`You caught the short fuel load before engine start. The loader swore it was a mistake. Power +1.`); }
     else o.notes.push(`Someone shorted your fuel and you flew it anyway. Next time, read the slip.`); }
@@ -9932,7 +9947,7 @@ document.addEventListener('visibilitychange', ambSync);
    ===================================================================== */
 function notamsFor(job){ const r=fevHash(job.id+'|notam'); const to=job.local?job.from:job.to; const c=crime(S.st); const L=[];
   const pool=[`${to}: bird activity reported near the runway at dawn and dusk.`,`${to}: taxiway B closed for resurfacing. Expect a long taxi.`,`${to}: PAPI out of service.`,`${to}: runway edge lights out of service after 22:00 local.`,`${job.from}: fuel available by phone only. Allow 30 minutes.`,`${to}: tower closes at 19:00. Uncontrolled after.`,`${to}: goats on the airfield perimeter. Really.`,`${to}: military exercise in the area 14:00–16:00. Expect vectors.`];
-  { const ap=AP[to]; const longest=ap&&ap.rw&&ap.rw.length?Math.max(...ap.rw.map(x=>x[1])):0; if(ap && (ap.water || longest<4500)){ for(let i=pool.length-1;i>=0;i--) if(/taxiway B|PAPI|edge lights|tower closes/.test(pool[i])) pool.splice(i,1); } }   /* small strips and water have no taxiway B, PAPI, lights or tower to report */
+  { const ap=AP[to]; const longest=ap&&ap.rw&&ap.rw.length?Math.max(...ap.rw.map(x=>x[1])):0; if(ap && (ap.water || longest<4500)){ for(let i=pool.length-1;i>=0;i--) if(/taxiway B|PAPI|edge lights|tower closes|Expect vectors/.test(pool[i])) pool.splice(i,1); } pool.push(`${to}: windsock unserviceable. Check the wind on the way in.`); }   /* small strips and water have no taxiway B, PAPI, lights or tower to report, and nobody gives vectors to a grass-length strip */
   { const big=k=>{ const ap=AP[k]; const longest=ap&&ap.rw&&ap.rw.length?Math.max(...ap.rw.map(x=>x[1])):0; return longest>=10000 || /^[KEL]/.test(k); }; for(let i=pool.length-1;i>=0;i--){ if(big(to) && /tower closes|goats/.test(pool[i])) pool.splice(i,1); else if((big(job.from) || job.from==='TNCS' || (AP[job.from]&&AP[job.from].water)) && /fuel available by phone/.test(pool[i])) pool.splice(i,1); } }   /* and Saba or a lagoon sells no fuel at all */   /* a 24-hour hub doesn't close its tower at 7 p.m., keep goats on the fence, or sell fuel by phone */
   L.push(pool[Math.floor(r*pool.length)]); L.push(pool[Math.floor(fevHash(job.id+'n2')*pool.length)]);
   if(c.on && (job.network||job.kind==='story')){ const hot=c.hot&&c.hot[to]; const hints=[`${to}: customs staffing reduced this week.`,`${to}: increased customs presence. Ramp checks likely.`,`${to}: DEA liaison visiting the airport.`,`${to}: customs computer system down until further notice.`];
@@ -9984,7 +9999,7 @@ SIM_TICK.push(function flightExtrasTick(){ const a=S.st&&S.st.active; const d=do
    ===================================================================== */
 function homeHTML(){ const st=S.st; const F=fin(st); const w=st.w||{};
   const H={bunk:'A cot behind the parts shelves. Dez snores.', apt:'An apartment above a bakery in Philipsburg. It always smells of bread.', condo:'A condo with a balcony over Simpson Bay lagoon. The neighbors think you fly for an airline.', villa:'A villa. The pool is the only thing that\'s quiet.'};
-  const dezGone=(typeof castGone==='function'&&castGone(st,'dez')) || (st.story.done.CR11 && !st.story.done.CR12); const lines=[(F.housing==='bunk'||!F.housing)&&dezGone?'A cot behind the parts shelves. It\'s too quiet without Dez snoring.':(H[F.housing]||H.bunk)];
+  const dezGone=(typeof castGone==='function'&&castGone(st,'dez')) || (st.story.done.CR11 && !st.story.done.CR12); const lines=[(typeof newLife==='function'&&newLife(st)&&(F.housing==='bunk'||!F.housing))?'One room and a ceiling fan, rented under a name that isn\'t yours.':(F.housing==='bunk'||!F.housing)&&dezGone?'A cot behind the parts shelves. It\'s too quiet without Dez snoring.':(H[F.housing]||H.bunk)];
   const c=crime(st); if(c.dirty>20000) lines.push('There is a gym bag of cash under the bed. You should do something about that.');
   if(st._loanCollected && st.day-st._loanCollected<7) lines.push('The dent in the hangar door is still there.');
   return `<section class="panel home-strip"><p class="label">Home</p><p>${lines.map(esc).join(' ')}</p></section>`; }
@@ -10400,7 +10415,7 @@ document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="s
    one during a network run brings questions you can't answer.
    ===================================================================== */
 function insOn(){ return !!(S.st && S.st.w && S.st.w.ins); }
-function insDaily(st){ const n=1+Object.keys(st.owned||{}).filter(k=>st.owned[k]).length+((st.company&&st.company.fleet)||[]).length; return 25*n; }   /* the planes you own, not the aircraft you have installed in MSFS */
+function insDaily(st){ const n=(onPayroll(st)?0:1)+Object.keys(st.owned||{}).filter(k=>st.owned[k]).length+((st.company&&st.company.fleet)||[]).length; return 25*n; }   /* the planes you own, not the aircraft you have installed in MSFS */
 DAY_HOOKS.push(st=>{ if(st.w && st.w.ins){ txn(st, -insDaily(st), 'Insurance', 'Hull insurance'); } });
 AFTER_RESULT.push(function accident(st, job, f, res){ if(!res.crash || job.practice) return; const o=st.last&&st.last.out; if(!o) return; const c=crime(st);
   const note=o.notes.find(n=>/^Accident investigation, insurance excess and repairs: /.test(n)); const cost=note ? Number(note.replace(/[^0-9]/g,'')) : 0;
@@ -10524,7 +10539,7 @@ html.calm-motion .confetti,html.calm-motion [class*="confetti"],html.calm-motion
 html.calm-motion .bt-timer i{animation-duration:var(--td,20s)!important}`; document.head.appendChild(s); })();
 
 /* 7. Reyes's interview can be reopened from her text if you closed it */
-AFTER_RENDER.push(function ivReopen(){ const st=S.st; if(!st) return; const c=crime(st), w=twW(); if(!w.ivDue || c.flags.interviewed) return; document.querySelectorAll('.ph-msg').forEach(li=>{ if(li.querySelector('[data-act="iv-open"]')) return; if(/come in and talk to me today/.test(li.textContent)) li.insertAdjacentHTML('beforeend',`<div class="ph-opts"><button class="btn sm" data-act="iv-open">Go see her</button></div>`); }); });
+AFTER_RENDER.push(function ivReopen(){ const st=S.st; if(!st) return; const c=crime(st), w=twW(); if(!w.ivDue || c.flags.interviewed || st.story.done.CR14 || c.ending) return; document.querySelectorAll('.ph-msg').forEach(li=>{ if(li.querySelector('[data-act="iv-open"]')) return; if(/come in and talk to me today/.test(li.textContent)) li.insertAdjacentHTML('beforeend',`<div class="ph-opts"><button class="btn sm" data-act="iv-open">Go see her</button></div>`); }); });
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="iv-open"]')||!S.st) return; const w=twW(); w.iv=w.iv||{i:0,res:{truth:0,lie:0,caught:0,heat:0}}; twSheet('Interview: Agent Reyes', interviewHTML(S.st), 'wide'); });
 
 /* 10. daily costs on the Money page include insurance and your property income */
@@ -10734,7 +10749,7 @@ R4_TXT.forEach(([id,from,need,not,text,a,b])=>PHONE_POOL.push({id, from, need, n
 /* ---- 11. a one-time tour of the Money page ---- */
 AFTER_RENDER.push(function moneyTour(){ const st=S.st; if(!st || S.view!=='money') return; st.ui=st.ui||{}; if(st.ui.moneyTour) return; st.ui.moneyTour=1; save();
   const step=(n,t,d)=>`<li style="margin:0 0 12px"><b>${n}. ${t}</b><p class="small muted" style="margin:2px 0 0">${d}</p></li>`;
-  twSheet('How money works', `<ol style="list-style:none;padding:0;margin:0">${crime(st).on ? step(1,'Clean money','What you earn from legit jobs. Banks, fuel and the bills are paid from here.')+step(2,'Dirty money','Pay from the network. You can\'t spend it until it\'s clean, and sitting on more than $25,000 of it raises Heat every day.')+step(3,'Cleaning it','Launder it on this page (through Dez at first). It\'s instant, but they take a cut, and some ways add Heat.')+step(4,'Daily costs','Once you own planes or hire crew, their upkeep comes out every morning.') : step(1,'Your pay','Coral Wing owns the planes and pays for the fuel, so it keeps a cut of every fare. The pay shown on a job is your share, and it lands here.')+step(2,'Bigger jobs, bigger share','Better grades and a higher reputation bring better-paying clients.')+step(3,'Savings and loans','Park spare cash in savings for interest, or borrow from the bank to buy a plane later.')+step(4,'Income statement','Everything you earn and spend shows up below, by week or by month.')}</ol><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Got it</button>`); });
+  twSheet('How money works', `<ol style="list-style:none;padding:0;margin:0">${crime(st).on ? step(1,'Clean money','What you earn from legit jobs. Savings, loans and anything you buy use this money.')+step(2,'Dirty money','Pay from the network. You can\'t spend it until it\'s clean, and sitting on more than $25,000 of it raises Heat every day.')+step(3,'Cleaning it','Launder it on this page (through Dez at first). It\'s instant, but they take a cut, and some ways add Heat.')+step(4,'Daily costs','Castillo pays for his aircraft and his crew. Only planes you buy yourself cost you upkeep every morning.') : step(1,'Your pay','Coral Wing owns the planes and pays for the fuel, so it keeps a cut of every fare. The pay shown on a job is your share, and it lands here. Your bunk, checkrides and repairs are on Coral Wing too.')+step(2,'Bigger jobs, bigger share','Better grades and a higher reputation bring better-paying clients.')+step(3,'Savings and loans','Park spare cash in savings for interest, or borrow from the bank to buy a plane later.')+step(4,'Income statement','Everything you earn and spend shows up below, by week or by month.')}</ol><button class="btn primary" data-act="sheet-close" onclick="twSheetClose()">Got it</button>`); });
 
 /* ---- 12. a short scene when a load is seized ---- */
 AFTER_RESULT.push(function seizedScene(st, job, f){ const o=st.last&&st.last.out; if(!o||!job.network) return; if(!o.notes.some(n=>/They found the load/.test(n))) return; const lt=(f&&f.landedAt)||job.to; const to=(typeof placeName==='function')?placeName(lt):lt, isl=to;   /* where you actually landed, if you diverted */
@@ -10853,7 +10868,7 @@ try{ _moodObs.observe(document.body,{childList:true,subtree:true,characterData:t
 AFTER_RESULT.push(function checkDebrief(st, job, f, res){ if(job.kind!=='check' || !job.rating) return; if(st.ratings[job.rating]) return; const o=st.last&&st.last.out; if(!o) return; const R=RATINGS[job.rating]||{}; const ex=(CAST[R.examiner]||{}).n||'The examiner';
   const why=[]; const missed=(job.tasks||[]).filter(t=>!((f&&f.tasks)||[]).includes(t)); if(missed.length) why.push(`you skipped ${missed.length===1?'one of the tasks':missed.length+' tasks'} (${missed.slice(0,2).map(t=>(typeof TASKS!=='undefined'&&TASKS[t]&&TASKS[t].n)||t).join(', ')})`);
   if(f&&f.landing==='hard') why.push(`the landing was hard${f.simFpm?` (${Math.round(f.simFpm)} fpm)`:''}: aim for under 300`); if(res.crash) why.push(`the airplane didn't survive it`); if(!why.length) why.push(`the score came in at ${Math.round(res.score||0)}: you need 70`);
-  o.notes.unshift(`${ex}'s debrief: "Not today. ${why.join('; ').replace(/^./,c=>c.toUpperCase())}. Fix that and come back. Half price next time."`); });
+  o.notes.unshift(`${ex}'s debrief: "Not today. ${why.join('; ').replace(/^./,c=>c.toUpperCase())}. Fix that and come back.${onPayroll(st)?'':' Half price next time.'}"`); });
 
 /* ---- 11. clients change their minds ---- */
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"]')) return; setTimeout(()=>{ const st=S.st, a=st&&st.active; if(!a || a.started || a.r5chg || a.job.kind!=='gen' || a.job.network) return; a.r5chg=1; const r=Math.random(), j=a.job;
@@ -11126,7 +11141,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="accept"
 GEN_JOB_STEPS.push(function favKind(st, L){ if(!L) return L; const R=r7(); const top=Object.entries(R.pick).sort((a,b)=>b[1]-a[1])[0]; if(!top||top[1]<3||L.some(j=>j.yourKind)) return L; const arch=ARCH.find(x=>x.id===top[0]); if(!arch||(typeof archOk==='function'&&!archOk(st,arch))) return L; const j=makeJob(st,arch,false); if(j&&j.title){ j.yourKind=1; L.push(j); } return L; });
 
 /* ---- 14. quick start: the first flight is already a 10-minute hop, so the option skips the long prologue instead ---- */
-function shortStartField(){ return `<label class="row small" style="gap:8px;margin:10px 0 0"><input type="checkbox" id="r7-short"> Quick start: skip the prologue scene and go straight to your first flight (you can watch it later from the Story page)</label>`; }
+function shortStartField(){ return ''; /* removed: every new career starts with the opening scene */ return `<label class="row small" style="gap:8px;margin:10px 0 0"><input type="checkbox" id="r7-short"> Quick start: skip the prologue scene and go straight to your first flight (you can watch it later from the Story page)</label>`; }
 function applyShortStart(st){ if(!(document.getElementById('r7-short')||{}).checked) return; st.ui=st.ui||{}; st.ui.quick=1; }
 (function(){ const o=coldOpenShots; coldOpenShots=function(){ return S.st&&S.st.ui&&S.st.ui.quick&&!S._coldAgain ? [] : o.apply(this,arguments); }; })();
 document.addEventListener('click', e=>{ if(e.target.closest('[data-act="cold-again"]')){ S._coldAgain=1; setTimeout(()=>{ S._coldAgain=0; }, 4000); } }, true);
@@ -11205,8 +11220,8 @@ AFTER_RESULT.push(function regDone(st, job, f, res){ if(!job.regular || res.cras
 /* ---- 3. recurrent checks (Expert only) ---- */
 function recurrentDue(st){ if(st.difficulty!=='expert') return []; st.r8rc=st.r8rc||{}; const ks=Object.keys(st.ratings||{}).filter(k=>st.ratings[k] && !['PPL','CO'].includes(k) && RATINGS[k]);   /* the airline certificate isn't a pilot rating: no recurrent check for it */ ks.forEach(k=>{ if(st.r8rc[k]==null) st.r8rc[k]=st.day; }); return ks.filter(k=>st.day-st.r8rc[k]>=180); }
 AFTER_RENDER.push(function recurrentUI(){ const st=S.st; if(!st || S.view!=='pilot' || document.querySelector('.r8-rc')) return; const due=recurrentDue(st); if(!due.length) return; const m=document.querySelector('main section.panel'); if(!m) return;
-  m.insertAdjacentHTML('afterend', `<section class="panel r8-rc"><p class="label">Expert: recurrent checks due</p>${due.map(k=>`<div class="row between" style="padding:6px 0"><span>${esc((RATINGS[k]||{}).n||k)} · jobs that need it pay 10% less</span><button class="btn sm" data-act="r8-rc" data-k="${k}">Recurrent · ${money(600)}</button></div>`).join('')}</section>`); });
-document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="r8-rc"]'); if(!b||!S.st) return; if(S.st.cash<600){ toast('Not enough cash.'); return; } txn(S.st,-600,'Training','Recurrent check'); S.st.r8rc[b.dataset.k]=S.st.day; S.st.jobsKey=''; save(); render(); toast('Recurrent check done. Good for another 180 days.'); });
+  m.insertAdjacentHTML('afterend', `<section class="panel r8-rc"><p class="label">Expert: recurrent checks due</p>${due.map(k=>`<div class="row between" style="padding:6px 0"><span>${esc((RATINGS[k]||{}).n||k)} · jobs that need it pay 10% less</span><button class="btn sm" data-act="r8-rc" data-k="${k}">Recurrent${onPayroll(st)?'':` · ${money(600)}`}</button></div>`).join('')}</section>`); });
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="r8-rc"]'); if(!b||!S.st) return; const rcFee=onPayroll(S.st)?0:600; if(S.st.cash<rcFee){ toast('Not enough cash.'); return; } if(rcFee) txn(S.st,-rcFee,'Training','Recurrent check'); S.st.r8rc[b.dataset.k]=S.st.day; S.st.jobsKey=''; save(); render(); toast('Recurrent check done. Good for another 180 days.'); });
 GEN_JOB_STEPS.push(function recurrentPay(st, L){ const due=recurrentDue(st); if(!L||!due.length) return L; for(const j of L){ const need=(AC[j.ac]||{}).req; if(need && [].concat(need).some(r=>due.includes(r)) && !j.rc){ j.rc=1; j.pay=Math.round(j.pay*0.9/10)*10; } } return L; });
 
 /* ---- 4. a real crosswind from MSFS counts ---- */
@@ -11280,7 +11295,7 @@ AFTER_RENDER.push(function achShare(){ const st=S.st; if(!st) return; document.q
 document.addEventListener('click', async e=>{ const b=e.target.closest('[data-act="r8-ash"]'); if(!b) return; const a=ACH.find(x=>x.id===b.dataset.id); if(!a) return; const t=`Calm Hands achievement: ${a.n}. ${a.d}`; let ok=false; try{ await navigator.clipboard.writeText(t); ok=true; }catch(_){} if(ok){ window.open(DISCORD_URL,'_blank','noopener'); toast('Copied. Paste it into Discord with Ctrl+V.'); } else { twSheet('Share this achievement', `<p class="small muted">Copy the line below and paste it wherever you like.</p><textarea readonly style="width:100%;min-height:70px" onclick="this.select()">${esc(t)}</textarea>`); } });   /* the clipboard can refuse (no permission, no focus): then show the text instead of claiming it was copied */
 
 /* ---- 20. an album of chapter cards and photos ---- */
-function albumAdd(kind, title, cv){ try{ const R=r8(); const c=document.createElement('canvas'); const w=320, h=Math.round(cv.height*320/cv.width); c.width=w; c.height=h; c.getContext('2d').drawImage(cv,0,0,w,h); R.album.unshift({k:kind, t:title, d:S.st.day, img:c.toDataURL('image/jpeg',0.7)}); if(R.album.length>18) R.album.length=18; save(); }catch(_){} }
+function albumAdd(kind, title, cv){ return; /* 0.99.235: the album is gone, so chapter cards are no longer stored as pictures in the save */ try{ const R=r8(); const c=document.createElement('canvas'); const w=320, h=Math.round(cv.height*320/cv.width); c.width=w; c.height=h; c.getContext('2d').drawImage(cv,0,0,w,h); R.album.unshift({k:kind, t:title, d:S.st.day, img:c.toDataURL('image/jpeg',0.7)}); if(R.album.length>18) R.album.length=18; save(); }catch(_){} }
 AFTER_RESULT.push(function albumChapter(st, job, f, res){ if(job.kind!=='story' || res.crash) return; setTimeout(()=>{ try{ const cv=drawChapterCard(st); if(cv) albumAdd('chapter', job.title, cv); }catch(_){} }, 300); });
 (function(){ if(typeof photoShot!=='function') return; const o=photoShot; photoShot=async function(){ await o.apply(this,arguments); const R=r8(); R.photos=(R.photos||0)+1; save(); }; })();
 function albumHTML(st){ return ''; /* 0.99.228: the photo album went with photo mode */ const R=r8(); if(!R.album.length && !R.photos) return ''; return `<section class="panel r8-album"><div class="section-title"><h2>Album</h2><span class="small muted">${R.album.length} card${R.album.length===1?'':'s'}${R.photos?` · ${R.photos} photo${R.photos===1?'':'s'} in your photos folder`:''}</span></div>${R.album.length?`<div class="r8-grid">${R.album.map(a=>`<figure><img src="${a.img}" alt="${esc(a.t)}" loading="lazy"><figcaption class="tiny muted">Day ${a.d} · ${esc(a.t)}</figcaption></figure>`).join('')}</div>`:''}${R.photos&&window.twNative&&window.twNative.openFolder?'<button class="btn sm ghost" data-act="photo-dir">Open photos folder</button>':''}</section>`; }
@@ -12345,7 +12360,7 @@ AFTER_RENDER.push(function wrongDepBanner(){ const a=S.st&&S.st.active; if(S.vie
    Watched flights are marked in the logbook and never count for The Market, the landing league or records.
    ===================================================================== */
 const WATCH={run:null};
-function watchOn(){ return true; } /* always offered on the flight page: Ryan tests without flying, and players can skip a flight */
+function watchOn(){ return devAids(); } /* automated tests only: players fly every flight in MSFS */
 function watchFlight(){ const st=S.st, a=st&&st.active; if(!a||WATCH.run||a.started) return; const job=a.job, from=AP[job.from], to=AP[job.local?job.from:job.to]; if(!from||!to) return;
   const local=!!job.local || job.from===to.code; const A=AC[job.ac]||{};
   const CR={ga:5500,stol:4500,bush:4500,amph:3500,hp:8500,twin:9500,turbo:14000,regional:21000,jet:33000,airliner:35000,widebody:37000};
@@ -12398,7 +12413,7 @@ document.addEventListener('click', e=>{
   else if(e.target.closest('[data-act="watch-tog"]')){ uiP().watch=!watchOn(); save(); toast(watchOn()?'Watch mode is on.':'Watch mode is off.'); S.keepScroll=true; render(); } });
 
 /* the offer on the flight page */
-AFTER_RENDER.push(function watchOffer(){ if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || WATCH.run) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
+AFTER_RENDER.push(function watchOffer(){ if(!watchOn()) return; if(S.view!=='flight' || !S.st || !S.st.active || S.st.active.started || S.showResult || WATCH.run) return; const m=document.querySelector('main'); if(!m||m.querySelector('.watch-card')) return;
   const pass=m.querySelector('section.pass'); if(!pass) return;
   const html = `<section class="watch-card wc-slim"><span class="small"><b>${S.simState==='live'?'Rather not fly this one?':'No simulator?'}</b> Watch the game fly it for you. It takes a minute or two.</span><button class="btn sm" data-act="watch-go">▶ Watch the flight</button></section>`;
   pass.insertAdjacentHTML('afterend', html);
@@ -12408,7 +12423,7 @@ AFTER_RENDER.push(function watchSetting(){ return; /* always on now: nothing to 
   p.insertAdjacentHTML('beforeend', `<div class="row between watch-row" style="margin-top:16px;gap:12px;flex-wrap:wrap"><div><b>Watch mode</b><p class="small muted" style="margin:2px 0 0">With no simulator connected, the flight page offers to fly a booked flight for you so you can follow the story. Watched flights are marked in your logbook and don't count in the landing league.</p></div><button class="btn sm" data-act="watch-tog">${watchOn()?'Turn off':'Turn on'}</button></div>`); });
 /* the first-flight setup screen: offer Watch mode when no sim is connected, and never pop up during a watched flight */
 (function(){ const base=tourHTML; tourHTML=function(st){ if(WATCH.run) return ''; return base(st); };
-  const wb=wizardHTML; wizardHTML=function(st){ const h=wb(st); if(S.simState==='live') return h;
+  const wb=wizardHTML; wizardHTML=function(st){ const h=wb(st); if(S.simState==='live' || !watchOn()) return h;
     const row=`<div class="row between" style="gap:10px;flex-wrap:wrap"><span class="small">No simulator here? <b>Watch mode</b> flies the story's flights for you.</span><button class="btn sm" data-act="watch-tog">${watchOn()?'✓ Watch mode on':'Turn on Watch mode'}</button></div>`;
     return h.replace('<div class="wiz-sec"><b>Voices</b>', '<div class="wiz-sec wiz-wsec">'+row+'</div><div class="wiz-sec"><b>Voices</b>'); };
 })();
@@ -12450,12 +12465,12 @@ const LOADS={
   cargo:[
     {k:'std', t:'As booked', d:'Just what the shipper booked. No surprises.', pay:1},
     {k:'fresh', t:'Fresh fish on ice', d:'The co-op has a few cold boxes going your way. Pays 20% more, but it has to arrive within ten minutes of the plan or the buyer knocks the price down.', pay:1.2, add:160, label:'fish on ice'},
-    {k:'fragile', t:'A crate of glass and electronics', d:'Pays 25% more. Land it softly: a firm landing costs you a claim, a hard one costs the whole bonus and more.', pay:1.25, add:120, label:'a fragile crate'},
+    {k:'fragile', t:'A crate of glass and electronics', d:'Pays 25% more. Land it softly: a firm landing costs part of the bonus, a hard one all of it.', pay:1.25, add:120, label:'a fragile crate'},
     {k:'heavy', t:'Fill the hold: machine parts', d:'Every pound you can carry, for 15% more. Heavier on takeoff, slower to climb, more fuel.', pay:1.15, heavy:true, label:'machine parts'},
     {k:'mail', t:'The island mail sack', d:'A small flat fee from the post office, and the island remembers who brought the mail.', flat:60, add:40, label:'the mail sack'} ],
   pax:[
     {k:'std', t:'Standard service', d:'Water bottles and a smile.', pay:1},
-    {k:'premium', t:'Champagne and island snacks', d:'Costs you $25 a passenger up front. A smooth ride earns it back in tips, and then some. A bumpy one doesn\'t.', cost:25, label:'champagne service'},
+    {k:'premium', t:'Champagne and island snacks', get d(){ return onPayroll(S.st) ? 'Coral Wing stocks it. A smooth ride brings tips. A bumpy one doesn\'t.' : 'Costs you $25 a passenger up front. A smooth ride earns it back in tips, and then some. A bumpy one doesn\'t.'; }, cost:25, label:'champagne service'},
     {k:'mail', t:'A mail sack in the back', d:'A small flat fee from the post office. Nobody minds.', flat:60, add:40, label:'the mail sack'} ],
   network:[
     {k:'std', t:'Exactly what was agreed', d:'You fly what you were paid to fly.', pay:1},
@@ -12479,7 +12494,7 @@ AFTER_RENDER.push(function loadSheet(){ const st=S.st, a=st&&st.active; if(S.vie
   const head = kind==='network' ? 'What goes in the hold' : kind==='cargo' ? 'Load sheet' : 'Cabin service';
   const sub = kind==='network' ? ((S.st.story.done||{}).CRB ? 'Your people are loading. You decide what you sign for.' : 'Castillo\'s people are loading. You decide what you sign for.') : kind==='cargo' ? 'The shipper has room for more. What do you take?' : 'Your passengers, your call.';
   pass.insertAdjacentHTML('afterend', `<section class="panel load-sheet" aria-label="${esc(head)}"><div class="row between" style="gap:10px;flex-wrap:wrap"><div><p class="label">${esc(head)}</p><p class="small muted" style="margin:2px 0 0">${esc(sub)}</p></div><span class="mono small">Pay ${money(a.job.pay)}</span></div>
-    <div class="ls-grid">${opts.map(o=>`<button class="ls-opt${o.k===cur?' on':''}" data-act="load-pick" data-k="${o.k}" aria-pressed="${o.k===cur}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span>${o.pay&&o.pay!==1?`<em>${o.pay>1?'+':''}${Math.round((o.pay-1)*100)}%</em>`:o.flat?`<em>+${money(o.flat)}</em>`:o.cost?`<em>−${money(o.cost*(a.job.pax||1))}</em>`:''}</button>`).join('')}</div></section>`); });
+    <div class="ls-grid">${opts.map(o=>`<button class="ls-opt${o.k===cur?' on':''}" data-act="load-pick" data-k="${o.k}" aria-pressed="${o.k===cur}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span>${o.pay&&o.pay!==1?`<em>${o.pay>1?'+':''}${Math.round((o.pay-1)*100)}%</em>`:o.flat?`<em>+${money(o.flat)}</em>`:(o.cost&&!onPayroll(S.st))?`<em>−${money(o.cost*(a.job.pax||1))}</em>`:''}</button>`).join('')}</div></section>`); });
 
 /* the printed waybill */
 AFTER_RENDER.push(function waybill(){ const st=S.st, a=st&&st.active; if(S.view!=='flight'||!a||a.started||S.showResult||S.debrief||!loadEligible(a.job)) return; const m=document.querySelector('main'); if(!m||m.querySelector('.waybill')) return; const ls=m.querySelector('.load-sheet'); if(!ls) return;
@@ -12512,12 +12527,12 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   if(st.log&&st.log[0]) st.log[0].load=o.label||o.t;
   if(res.crash){ return; }
   const land=f&&f.landing; const pay=job.pay||0, base=job.payBase||pay;
-  if(o.k==='fresh'){ const est=job.est||((typeof plan==='function')?(plan(job).est||0):0); const late=est && res.block && res.block>est+10; if(late){ const cut=Math.round(base*0.15/10)*10; txn(st,-cut,'Claims','Fish arrived warm'); say(`The fish arrived ${plu(res.block-est,'minute')} late and warm. The buyer knocked ${money(cut)} off.`); } else say('The fish arrived cold and on time. The chef was waiting at the fence with a cooler.'); }
-  if(o.k==='fragile'){ if(land==='hard'){ const cut=Math.round((pay-base)+base*0.2); txn(st,-cut,'Claims','Damaged crate'); say(`Hard landing: two screens in the crate cracked. The claim costs you ${money(cut)}.`); } else if(land==='firm'){ const cut=Math.round(base*0.08/10)*10; txn(st,-cut,'Claims','Crate claim'); say(`A firm landing and one cracked glass panel. The claim is ${money(cut)}.`); } else say('Not a scratch on the crate. The shipper asks for you by name next time.'); }
+  if(o.k==='fresh'){ const est=job.est||((typeof plan==='function')?(plan(job).est||0):0); const late=est && res.block && res.block>est+10; if(late){ const cut=Math.round(base*0.15/10)*10; txn(st,-cut,'Claims','Fish arrived warm'); if(out) out.pay=(out.pay||0)-cut; say(`The fish arrived ${plu(res.block-est,'minute')} late and warm. The buyer knocked ${money(cut)} off.`); } else say('The fish arrived cold and on time. The chef was waiting at the fence with a cooler.'); }
+  if(o.k==='fragile'){ if(land==='hard'){ const cut=Math.max(0,Math.round(pay-base)); if(cut){ txn(st,-cut,'Claims','Damaged crate'); if(out) out.pay=(out.pay||0)-cut; } say(`Hard landing: two screens in the crate cracked. The claim takes the whole ${money(cut)} bonus.`); } else if(land==='firm'){ const cut=Math.round(base*0.08/10)*10; txn(st,-cut,'Claims','Crate claim'); if(out) out.pay=(out.pay||0)-cut; say(`A firm landing and one cracked glass panel. The claim takes ${money(cut)} of the bonus.`); } else say('Not a scratch on the crate. The shipper asks for you by name next time.'); }
   if(o.k==='heavy') say(`You hauled ${Math.round((job.cargo||0)-(job.cargoBase||0)).toLocaleString()} lb of extra machine parts.`);
   if(o.k==='mail' && !job.local && ((f&&f.landedAt)||job.to)!==job.to){ say('The mail sack never reached its island, so the post office pays nothing for it.'); }
   else if(o.k==='mail'){ txn(st,o.flat,'Flight pay','Island mail'); if(out){ out.pay=(out.pay||0)+o.flat; if(out.base!=null) out.base+=o.flat; } say(`The post office paid ${money(o.flat)} for the mail sack.`); try{ islBump(islOf(job.local?job.from:job.to), 1); }catch(_){} }
-  if(o.k==='premium'){ const n=job.pax||1, cost=o.cost*n; txn(st,-cost,'Catering','Champagne service'); const smooth=f && f.smooth!==false && land!=='hard' && land!=='firm'; if(smooth){ const tip=Math.round(cost*1.9/5)*5; txn(st,tip,'Tips & bonuses','Champagne service tips'); say(`Champagne service cost ${money(cost)}. A smooth ride brought back ${money(tip)} in tips.`); } else say(`Champagne service cost ${money(cost)}. After that landing, nobody was in a tipping mood.`); }
+  if(o.k==='premium'){ const n=job.pax||1, emp=onPayroll(st), cost=emp?0:o.cost*n; if(cost){ txn(st,-cost,'Catering','Champagne service'); if(out) out.pay=(out.pay||0)-cost; } const smooth=f && f.smooth!==false && land!=='hard' && land!=='firm'; if(smooth){ const tip=Math.round(o.cost*n*(emp?0.9:1.9)/5)*5; txn(st,tip,'Tips & bonuses','Champagne service tips'); if(out) out.pay=(out.pay||0)+tip; say(emp?`A smooth ride with champagne brought ${money(tip)} in tips.`:`Champagne service cost ${money(cost)}. A smooth ride brought back ${money(tip)} in tips.`); } else say(emp?`After that landing, nobody was in a tipping mood.`:`Champagne service cost ${money(cost)}. After that landing, nobody was in a tipping mood.`); }
   if(o.heat){ const c=crime(st); crBump(c,'heat',o.heat); say(o.heat>0?`The extra package: Heat +${o.heat}.`:`A light load: Heat ${o.heat}.`); }
   /* the person at the other end texts you */
   const to=job.local?job.from:job.to, place=placeName(to); const T={
@@ -12668,7 +12683,7 @@ LOADS.pax.splice(1, 0, {k:'scenic', t:'The scenic way', d:'Your passengers ask f
 (function(){ const base=plan; plan=function(job){ const p=base(job); if(job && job.load==='scenic' && p){ p.est=(p.est||0)+12; } return p; }; })();
 (function(){ const pick=loadPick; loadPick=function(k){ const r=pick(k); const a=S.st&&S.st.active; const job=a&&a.job; if(job && !a.started){ try{ job.est=plan(job).est; }catch(_){} } return r; }; })();
 AFTER_RESULT.push(function scenicTips(st, job, f, res){ if(job.load!=='scenic'||res.crash) return; const N=st.last&&st.last.out&&st.last.out.notes; const smooth=f&&f.smooth!==false&&f.landing!=='hard'; const n=job.pax||1;
-  if(smooth){ const tip=Math.round((20+n*15)/5)*5; txn(st,tip,'Tips & bonuses','Scenic route tips'); N&&N.splice(1,0,`They loved the long way round: ${money(tip)} in tips, and about four hundred photos.`); } else N&&N.splice(1,0,'The scenic route was a bit too bumpy to enjoy. Nobody tipped.'); save(); });
+  if(smooth){ const tip=Math.round((20+n*15)/5)*5; txn(st,tip,'Tips & bonuses','Scenic route tips'); try{ const o=st.last&&st.last.out; if(o) o.pay=(o.pay||0)+tip; }catch(_){} N&&N.splice(1,0,`They loved the long way round: ${money(tip)} in tips, and about four hundred photos.`); } else N&&N.splice(1,0,'The scenic route was a bit too bumpy to enjoy. Nobody tipped.'); save(); });
 LOAD_AIR.scenic=[['self','You bank gently over the reef. Every phone in the cabin is pressed to a window.']];
 
 /* ---------- 5. old choices come back ---------- */
@@ -13259,7 +13274,7 @@ main select[data-act="log-kind"],main select[data-act="log-ac"]{width:auto!impor
 .ac-hero h1{font-size:44px!important}
 </style>`);
 /* testing shortcut and dev mode: Ctrl+Shift+D on the Settings page turns developer mode on or off */
-document.addEventListener('keydown', e=>{ if(!(e.ctrlKey&&e.shiftKey&&(e.key==='D'||e.key==='d'))) return; const on=localStorage.getItem('tw.dev')==='1'; if(on) localStorage.removeItem('tw.dev'); else localStorage.setItem('tw.dev','1'); toast(on?'Developer mode off.':'Developer mode on: testing options are in Settings.'); render(); });
+document.addEventListener('keydown', e=>{ if(!(e.ctrlKey&&e.shiftKey&&(e.key==='D'||e.key==='d'))) return; const on=localStorage.getItem('tw.dev')==='1'; if(on) localStorage.removeItem('tw.dev'); else localStorage.setItem('tw.dev','1'); toast(on?'Developer mode off.':'Developer mode on.'); render(); });
 /* title screen: a note in Mari's hand above the logo, and shade behind the menu */
 document.head.insertAdjacentHTML('beforeend', `<style id="hm3">
 .title-screen .ts-logo{position:relative}
@@ -13520,8 +13535,7 @@ const TOUR_STEPS = [
   {sel:'.pass', t:'Your ticket', b:'Where you fly from and to, the aircraft, how long it takes and what it pays. Load this exact aircraft at the departure airport in MSFS.'},
   {sel:'.fsetup', t:'Set up MSFS', b:'Match these five boxes in the MSFS world map before you load in: parking spot, fuel, time of day, runways and weather. The fuel box tells you how much to put in.'},
   {sel:'.tg-btn, .guide-card', t:'Help flying the plane', b:'New to this aircraft? The guide shows the speeds and steps. Once you fly, the step-by-step card tells you what to do next.'},
-  {sel:'.pass [data-act="start"]', t:'Start the flight', b:'With the game connected to MSFS, the flight starts by itself when the engine runs. Not connected? Press Start flight, fly it, then log the landing.'},
-  {sel:'.watch-card', t:'No simulator handy?', b:'Watch the game fly the chapter for you. Handy for trying the story first.'},
+  {sel:'.pass [data-act="start"]', t:'Start the flight', b:'With the game connected to MSFS, the flight starts by itself when the engine runs, and logs itself once you\'re parked. If it doesn\'t notice, press Start flight.'},
   {sel:'.flight-more', t:'Everything else', b:'Weights, fuel math, airport notices and the route. You never need it to play, but it is there if you like the detail.'},
   {sel:'.cb-phone', t:'Your phone', b:'Messages from Mari, Dez and others arrive here. A dot means something new.'}
 ];
@@ -13611,7 +13625,7 @@ AFTER_RENDER.push(function landToStory(){ return; /* 0.99.228: the result stays 
   S._landedTo=k; setTimeout(()=>{ if(S.view==='flight'){ S.view='story'; S.storyTab='chapter'; S.keepScroll=false; render(); try{ scrollTo(0,0); }catch(_){} } }, 0); });
 AFTER_RENDER.push(function storyLanded(){ if(S.view!=='story') return; const st=S.st, L=st&&st.last; const k=afterKeyNow(); if(!k) return; const m=document.querySelector('main'); if(!m || m.querySelector('.landed')) return;
   const c=crime(st);   /* 0.99.228: nothing plays until the player clicks Continue the story */
-  const seen=!!(c.afterSeen&&c.afterSeen[k]); const g=L.res&&L.res.grade, pay=L.out&&(L.out.pay-((L.job.story==='CR4'&&st.jetPaid)?Math.min(st.jetPaid,L.out.pay):0));   /* The Offer: Castillo's training money isn't flight pay */ const where=placeName(L.job.to);
+  const seen=!!(c.afterSeen&&c.afterSeen[k]); const g=L.res&&L.res.grade, pay=L.out&&L.out.pay;   /* Castillo pays the flight school directly (0.99.219), so CR4's pay is plain flight pay */ const where=placeName(L.job.to);
   const crashed=!!(L.res&&L.res.crash); const line=`<b>${esc(L.job.title)}</b> · ${crashed?'crashed at':'landed at'} ${esc(where)}${g?` · Grade ${esc(g)}`:''}${pay?` · ${money(pay)}`:''}`;
   m.insertAdjacentHTML('afterbegin', seen ? `<section class="panel landed done"><span class="small">Last flight: ${line}</span><button class="btn sm ghost" data-act="landed-details">Flight details</button></section>`
     : `<section class="panel landed"><p class="label">${crashed?'It went wrong':'You\'re on the ground'}</p><p style="margin:2px 0 12px">${line}</p><div class="row" style="gap:10px"><button class="btn primary" data-act="after-go">${crashed?'See what happens ▶':'Continue the story ▶'}</button><button class="btn sm ghost" data-act="landed-details">Flight details</button></div></section>`);
@@ -14019,8 +14033,8 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function goneInBriefs(
 /* journal entries don't show the faces of people who are gone */
 (function(){ const base=addJournal; addJournal=function(st, title, text, chars, kind, grade){ try{ if(Array.isArray(chars) && typeof castGone==='function') chars=chars.filter(k=>!castGone(st,k) && !(k==='dez' && st.story && st.story.done.CR11 && !st.story.done.CR12)); }catch(_){} return base.call(this, st, title, text, chars, kind, grade); }; })();
 /* metric units also cover what other screens add after the first pass (the cargo waybill, sheets, cards) */
-AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetric!=='function') return; const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const L=[]; while(w.nextNode()) L.push(w.currentNode); L.forEach(n=>{ const p=n.parentElement; if(p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) return; if(/\d(?:\s|-)?(lb|gal|pounds?|gallons?)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }); }catch(_){} });
-(function(){ const conv=n=>{ try{ if(!S.st || !uiP().metric || typeof toMetric!=='function') return; const p=n.parentElement; if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) return; if(/\d(?:\s|-)?(lb|gal|pounds?|gallons?)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }catch(_){} };
+AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetric!=='function') return; const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const L=[]; while(w.nextNode()) L.push(w.currentNode); L.forEach(n=>{ const p=n.parentElement; if(p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) return; if(/\d(?:\s|-)?(?:US\s)?(lb|gal|pounds?|gallons?)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }); }catch(_){} });
+(function(){ const conv=n=>{ try{ if(!S.st || !uiP().metric || typeof toMetric!=='function') return; const p=n.parentElement; if(!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) return; if(/\d(?:\s|-)?(?:US\s)?(lb|gal|pounds?|gallons?)\b/.test(n.nodeValue)) n.nodeValue=toMetric(n.nodeValue); }catch(_){} };
   try{ new MutationObserver(ms=>{ for(const m of ms){ m.addedNodes.forEach(nd=>{ if(nd.nodeType===3) conv(nd); else if(nd.nodeType===1){ const w=document.createTreeWalker(nd, NodeFilter.SHOW_TEXT); while(w.nextNode()) conv(w.currentNode); } }); if(m.type==='characterData') conv(m.target); } }).observe(document.body,{childList:true,subtree:true,characterData:true}); }catch(_){} })();
 /* after an ending, the People list says what the epilogue says ("Your handler. You wear her wire." stops once it's over) */
 (function(){ const base=personStatus; personStatus=function(st, k){ const s=base.apply(this, arguments); const c=crime(st), e=c.ending; if(!e) return s; const f=flagsOf(st), d=st.story.done||{};
@@ -14607,7 +14621,7 @@ AFTER_RENDER.push(function boardJobsFirst(){ try{ if(S.view!=='board') return; c
   let box=m.querySelector('.b2-after'); const movers=[...m.querySelectorAll(':scope > .r6-fw, :scope > .w-week, :scope > .r4-fc, :scope > .gazette')]; if(movers.length){ if(!box){ box=document.createElement('div'); box.className='b2-after'; const foot=m.querySelector(':scope > .b2-foot'); if(foot) foot.before(box); else m.appendChild(box); } movers.forEach(x=>box.appendChild(x)); }
   const stt=m.querySelector('.b2-status'); const st=S.st; if(stt && st && !stt.querySelector('.b2-season')){ const d=demandIndex(st); stt.insertAdjacentHTML('beforeend', `<span class="small muted b2-season" style="margin-left:14px">${esc(seasonName(st))} · charter demand ${d>=1?'+':''}${Math.round((d-1)*100)}%</span>`); }
 }catch(_){} });
-(function(){ const o=phPop; phPop=function(){ const r=o.apply(this,arguments); try{ clearTimeout(phPop._m2); phPop._m2=setTimeout(()=>{ const d=document.querySelector('.ph-pop'); if(d) d.classList.add('ph-mini'); }, 5000); }catch(_){} return r; }; })();
+(function(){ const o=phPop; phPop=function(){ const r=o.apply(this,arguments); try{ if(innerWidth<700){ const d=document.querySelector('.ph-pop'); if(d) d.classList.add('ph-mini'); return r; }   /* on a phone the full card covered the Play button: start as the small pill */ clearTimeout(phPop._m2); phPop._m2=setTimeout(()=>{ const d=document.querySelector('.ph-pop'); if(d) d.classList.add('ph-mini'); }, 5000); }catch(_){} return r; }; })();
 (function(){ const o=applyResult; applyResult=function(st){ let F=null, top=null; try{ F=fin(st); top=F.ledger[0]; }catch(_){} const r=o.apply(this,arguments);
   try{ if(F){ const fresh=[]; for(const e of F.ledger){ if(e===top) break; fresh.push(e); } if(fresh.length) setTimeout(()=>{ try{ fresh.forEach(e=>{ if(e.d===st.day && st.clock>e.t) e.t=st.clock; }); save(); }catch(_){} }, 0); } }catch(_){} return r; }; })();
 
@@ -14824,7 +14838,7 @@ html.day #tw-drag{background:#f3e9d3!important;color:#5a6663!important;border-bo
 /* Daylight pass: many panels were painted dark by hand (gradients, fixed colours) and the text on them is hard-coded light.
    In day mode, re-light anything dark in the page and darken any pale text, borders and accents that end up on paper.
    Scenes, portraits, the license card, buttons and anything marked .keep-dark are left alone. */
-(function(){ const SKIP='svg,img,canvas,video,.avatar,.portrait,.sv-av,.sc-avw,.pt,[style*="url("],.hd-scene,.art-scene,.sc-art,.scene,.lic,.lic-card,.license-card,.pc-card,.keep-dark,.cut,.btn.primary,.btn.action,.cb-nb,.cb-phone b,kbd';
+(function(){ const SKIP='svg,img,canvas,video,.avatar,.portrait,.sv-av,.sc-avw,.pt,[style*="url("],.hd-scene,.art-scene,.sc-art,.scene,.lic,.lic-card,.license-card,.pc-card,.keep-dark,.cut,.btn.primary,.btn.action,.cb-nb,.cb-phone b,kbd,i[style*="width"],span[style*="width"]';   /* bar fills (Heat, health, progress) keep their colour */
   const rgb=s=>{ const m=String(s).match(/rgba?\(([^)]+)\)/); if(!m) return null; const p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; };
   const lum=c=>(0.2126*c.r+0.7152*c.g+0.0722*c.b)/255;
   const darkGrad=s=>{ if(!/gradient/.test(s)) return false; const cs=String(s).match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}\b/gi)||[]; return cs.some(x=>{ let c=rgb(x); if(!c && x[0]==='#'){ const h=x.length===4?x.slice(1).split('').map(d=>d+d).join(''):x.slice(1,7); c={r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:1}; } return c && c.a>0.4 && lum(c)<0.35; }); };
@@ -14886,7 +14900,7 @@ html:not(.day) main .ph-explain:not(#q#q),html:not(.day)[data-v] main .ph-explai
    and a skipped flight lands you where a real one does: the story plays on for chapters, ordinary jobs go back to Jobs. */
 (function(){ const base=testSkip; testSkip=function(){ const a=S.st&&S.st.active, j=a&&a.job; const plain=j && !(j.kind==='story'||j.kind==='check'||j.network||j.net); base.apply(this, arguments);
   if(plain){ S.showResult=false; S.view='board'; render(); toast('Flight skipped and logged.'); } }; })();
-AFTER_RENDER.push(function skipSwitch(){ if(S.view!=='hangar' && S.view!=='settings') return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-k="testSkip"]')) return;
+AFTER_RENDER.push(function skipSwitch(){ return; /* removed: players fly every flight */ if(S.view!=='hangar' && S.view!=='settings') return; const m=document.querySelector('main'); if(!m || m.querySelector('[data-k="testSkip"]')) return;
   const hc=[...m.querySelectorAll('label')].find(l=>/High contrast/.test(l.textContent)); const anchor=hc||[...m.querySelectorAll('label.row')].pop(); if(!anchor) return; const u=uiP();
   anchor.insertAdjacentHTML('afterend', `<label class="row"><input type="checkbox" data-act="ui-tog2" data-k="testSkip" ${u.testSkip?'checked':''}> Testing: show a "Skip flight" button that finishes any flight as a perfect A</label>`); });
 
@@ -14896,9 +14910,9 @@ document.addEventListener('click', e=>{ const g=e.target.closest && e.target.clo
 document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-act="debrief"]'); if(!b || !S.st || !S.st.active) return;
   if(S.simState==='live'){ if(typeof autoReady==='function' && autoReady(S.st.active)) return; if(S.sim && S.sim.position) return; e.stopImmediatePropagation(); e.preventDefault(); toast('Waiting for position data from MSFS. Once you\'re parked, the flight logs itself.'); return; }
   if(typeof autoReady==='function' && autoReady(S.st.active)) return; e.stopImmediatePropagation(); e.preventDefault();
-  if(typeof watchFlight!=='function' || typeof WATCH==='undefined'){ toast('Connect MSFS to fly this one, or use Watch the flight.'); return; } if(WATCH.run) return;
+  if(typeof watchFlight!=='function' || typeof WATCH==='undefined' || !watchOn()){ toast('Connect MSFS to finish this flight. It logs itself once you\'re parked.'); return; } if(WATCH.run) return;
   S.st.active.started=0; watchFlight(); toast('No simulator connected, so the game will fly the rest for you.'); }, true);
-AFTER_RENDER.push(function inflightWatch(){ if(S.view!=='flight' || !S.st || !S.st.active || !S.st.active.started || S.simState==='live' || (typeof WATCH!=='undefined'&&WATCH.run)) return; const m=document.querySelector('main.inflight'); if(!m || m.querySelector('.if-watch')) return;
+AFTER_RENDER.push(function inflightWatch(){ if(typeof watchOn!=='function' || !watchOn()) return; if(S.view!=='flight' || !S.st || !S.st.active || !S.st.active.started || S.simState==='live' || (typeof WATCH!=='undefined'&&WATCH.run)) return; const m=document.querySelector('main.inflight'); if(!m || m.querySelector('.if-watch')) return;
   const anchor=m.querySelector('.fm-bar'); if(!anchor) return; anchor.insertAdjacentHTML('afterend', `<section class="watch-card wc-slim if-watch"><span class="small"><b>No simulator connected.</b> The game can fly the rest of this one for you.</span><button class="btn sm" data-act="debrief">▶ Watch the rest</button></section>`); });
 /* cutscene speaker names were drawn in each character's own (often dark) colour and vanished over night scenes */
 document.head.insertAdjacentHTML('beforeend', `<style>.cut .cut-who b:not(#q#q){color:#f6ecdf!important;text-shadow:0 1px 6px rgba(0,0,0,.7)}.cut .cut-role:not(#q#q){color:#d9cfc2!important;text-shadow:0 1px 6px rgba(0,0,0,.7)}</style>`);
@@ -14964,6 +14978,28 @@ AFTER_RENDER.push(function watchEndsAtResult(){ try{ if(S.showResult && typeof W
 /* 0.99.233: on a 320px phone the empty-board card ran 26px past the screen edge */
 document.head.insertAdjacentHTML('beforeend', `<style id="emp233">main .empty{max-width:100%;box-sizing:border-box;min-width:0}@media (max-width:600px){main .jgrid{grid-template-columns:minmax(0,1fr)!important}}main .empty h3,main .empty p{overflow-wrap:break-word}</style>`);
 
+/* 0.99.235: flights are flown in MSFS. Without a connection, Start flight led to an in-flight page with no way to finish. */
+document.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('[data-act="start"]'); if(!b || !S.st || !S.st.active || S.st.active.started) return; if(S.simState==='live' || (typeof devAids==='function' && devAids())) return; e.stopImmediatePropagation(); e.preventDefault(); toast('Connect MSFS first. The flight starts by itself once the engine is running.'); }, true);
+
+/* 0.99.235: saves still carried up to 18 hidden chapter-card pictures from the removed album. Drop them once. */
+AFTER_RENDER.push(function dropAlbum(){ try{ if(!localStorage.getItem('tw.albumGone')){ for(const k of Object.keys(localStorage).filter(k=>/^tw\.backups/.test(k))){ try{ const a=JSON.parse(localStorage.getItem(k)||'[]'); if(Array.isArray(a)){ let ch=false; a.forEach(b=>{ const r=b&&b.st&&b.st.w&&b.st.w.r8; if(r&&r.album&&r.album.length){ r.album=[]; ch=true; } }); if(ch) localStorage.setItem(k, JSON.stringify(a)); } }catch(_){} } localStorage.setItem('tw.albumGone','1'); } }catch(_){} try{ const st=S.st, w=st&&st.w; if(w && w.r8 && Array.isArray(w.r8.album) && w.r8.album.length){ w.r8.album=[]; save(); } }catch(_){} });
+/* 0.99.235: on the light theme the "New message" pop-up's sender name inherited the page's dark ink and vanished on the navy card */
+document.head.insertAdjacentHTML('beforeend', `<style id="pp235">.ph-pop .ph-pop-who{color:#f4f1ea!important}.ph-pop .ph-pop-k{color:#f39a84!important}</style>`);
+/* 0.99.235: the Story card's "Power 25 · Heat 36" sat on the bright window of the scene art in muted grey and could barely be read */
+document.head.insertAdjacentHTML('beforeend', `<style id="scm235">.story-card .sc-m{background:rgba(10,16,22,.72);padding:4px 10px;border-radius:6px;color:#d9dee2}.story-card .sc-m b{color:#fff}.story-card .sc-m b.hot{color:#ff7a63}</style>`);
+/* 0.99.235: on the Pilot page the per-rating "Book checkride" buttons were coral text on the cream page with no fill (about 2.5:1), easy to miss */
+document.head.insertAdjacentHTML('beforeend', `<style id="bk235">html.day body main .rung .row .btn.action[data-act="book-check"]:not(#q):not(#q){background:#a8501f!important;color:#fff!important;border-color:#a8501f!important}html:not(.day) body main .rung .row .btn.action[data-act="book-check"]:not(#q):not(#q){background:#e8765c!important;color:#1c0c06!important;border-color:#e8765c!important}</style>`);
+/* 0.99.235: in the day theme, filled primary buttons ("7 days", the best laundering option, sheet buttons) had near-black text on burnt orange (about 3:1); the day theme's filled buttons are all burnt orange with white text now (about 5.7:1) */
+document.head.insertAdjacentHTML('beforeend', `<style id="pr235">html.day body .btn.primary:not(.jc-go):not(.ghost):not(#q),html.day body .btn.action:not(.ghost):not(#q){background:#a8501f!important;border-color:#a8501f!important;color:#fff!important}</style>`);
+/* 0.99.235: the phone's unread badge was white on coral (about 3:1) */
+document.head.insertAdjacentHTML('beforeend', `<style id="pb235">.cb-phone > b:not(#q){background:#c0392b!important;color:#fff!important}</style>`);
+/* 0.99.235: on 320 px phones the top bar (day, cash, Heat, dirty cash, phone, settings) ran 15-25 px past the screen once you held dirty cash, so every page scrolled sideways; the dirty-cash chip (also on the Money page) steps aside there */
+document.head.insertAdjacentHTML('beforeend', `<style id="hud235">@media (max-width:359px){.cb-hud .dirty-chip{display:none!important}}</style>`);
+/* 0.99.235: earned ratings on the Pilot page were 20 px wider than their list on the narrowest phones */
+document.head.insertAdjacentHTML('beforeend', `<style id="rung235">@media (max-width:420px){main .ladder .rung{max-width:100%!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}main .ladder .rung>div{min-width:0}}</style>`);
+/* 0.99.235: on a phone the title menu's grey sub-lines ("Sound, units, cutscenes", the Continue summary) sat over the white Cessna and could not be read */
+document.head.insertAdjacentHTML('beforeend', `<style id="ts235">.title-screen .ts-menu button span{color:#d2ccc0!important;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}.title-screen .ts-menu button b,.title-screen .ts-menu button strong{text-shadow:0 1px 4px rgba(0,0,0,.8)}</style>`);
+
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
@@ -14974,7 +15010,9 @@ boot();
 const DEMO = { buyUrl:'', price:'$14.99', flights:25,
   cut:['CR5','CR6','CR7','CR8','CR9','CR10','CRM','CR11','CR12','CR13','CR14','CR15','CRB','CR16','CRT','CR17','VJ2','VJ3','VJ4','VJ5','VJ6','VJ7','VJ8','SX1'] };
 function demoOver(st){ return !!(st && st.story && st.story.done.CR4); }
-function demoSideCap(st){ return !!(st && !demoOver(st) && (st.flights||0) >= DEMO.flights); }
+/* side jobs only: story chapters and checkrides don't use up the demo's 25 */
+function demoSideFlown(st){ const L=(st&&st.log)||[]; return L.filter(l=>l && !l.story && l.kind!=='story' && l.kind!=='check').length; }
+function demoSideCap(st){ return !!(st && !demoOver(st) && demoSideFlown(st) >= DEMO.flights); }
 /* no paywall, no license checks and no store config from the web: the demo is free and complete in itself */
 try{ storeCfg=function(){ return Object.assign({}, STORE_DEFAULT, {paywall:false}); }; storeRefresh=async function(){}; }catch(_){}
 /* a side story that follows a cut chapter stays out (an unknown chapter would otherwise count as done) */
@@ -15000,7 +15038,7 @@ AFTER_RENDER.push(function demoClear(){ const st=S.st; if(!st || !demoOver(st) |
 /* the demo holds only the first four chapters, so to the game "every chapter is done" after Chapter 4. It isn't the
    end of the story: no "Story complete", no "Ending: The end", no After-the-story ladder or challenges, no credits */
 try{ storyDone=function(){ return false; }; }catch(_){}
-(function(){ const RW=[[/^Story complete$/,'Free demo complete'],[/^Ending: The end$/,'To be continued'],[/^Side jobs (and|are still)[^.]*\.$/,'Chapter 5 and the rest of the story are in the full game.'],[/^Story complete · /,'Free demo complete · ']];
+(function(){ const RW=[[/^Story complete$/,'Free demo complete'],[/^Ending: The end$/,'To be continued'],[/^Side jobs (and|are still)[^.]*\.$/,'Chapter 5 and the rest of the story are in the full game.'],[/^Story complete · /,'Free demo complete · '],[/ · Story complete( · |$)/,' · Free demo complete$1']];
   const fix=root=>{ try{ const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ const v=n.nodeValue.trim(); for(const [re,to] of RW){ if(re.test(v)){ n.nodeValue=v.replace(re,to); break; } } } }catch(_){} };
   AFTER_RENDER.push(function demoNotTheEnd(){ const st=S.st; if(!st || !demoOver(st)) return; const m=document.querySelector('main'); if(!m) return; fix(m);
     m.querySelectorAll('section.panel').forEach(s=>{ const l=s.querySelector('.label'); if(l && /^After the story$/.test(l.textContent.trim())) s.remove(); }); const sa=m.querySelector('.sc-act'); if(sa && /^Act \d+: /.test(sa.textContent) && typeof CRIME_ACTS!=='undefined' && CRIME_ACTS[1]){ sa.textContent=`Act 2: ${CRIME_ACTS[1].arc}`; const card=sa.closest('.story-card'); if(card) card.style.setProperty('--arc', CRIME_ACTS[1].col); } if(S.view==='board'){ const e=m.querySelector('.empty'); if(e){ e.innerHTML='<h3>That\'s all the flying in the demo</h3><p>The jobs, the rest of the story and every airport are waiting in the full game.</p>'; } m.querySelectorAll('.b2-hint').forEach(x=>x.remove()); } m.querySelectorAll('[data-act="r7-credits"]').forEach(b=>{ const p=b.closest('p'); (p||b).remove(); }); });
@@ -15030,6 +15068,20 @@ AFTER_RENDER.push(function demoRecapTrim(){ if(!S.st || !demoOver(S.st)) return;
 
 try{ for(const a of (typeof CRIME_ACTS!=='undefined'?CRIME_ACTS:[])) if(a && typeof a.recap==='string') a.recap=a.recap.replace(' Whatever you told him, he paid for the training anyway.',''); }catch(_){}
 try{ for(const m of STORY) if(m && typeof m.recap==='string') m.recap=m.recap.replace(' Whatever you told him, he paid for the training anyway.',''); }catch(_){}
+
+/* the first render happens before this file's hooks exist: run them once so a finished demo never opens on "Story complete" */
+try{ setTimeout(()=>{ try{ if(S.st && demoOver(S.st) && typeof render==='function' && !document.querySelector('.cut')) render(); }catch(_){} }, 0); }catch(_){}
+/* the header's "Right now" button and the search list said "Story complete · Side jobs" after Chapter 4 */
+try{ const base=rightNowBase; rightNowBase=function(st){ const r=base.apply(this, arguments); if(r && st && !st.active && demoOver(st)) return {t:'Free demo complete', b:'Story', act:'nav', v:'story'}; return r; }; }catch(_){}
+/* urgent dispatch calls skipped the board's limits: one could still pop up after Chapter 4 or after the 25 side jobs */
+try{ const base=spawnUrgent; spawnUrgent=function(){ const st=S.st; if(st && (demoOver(st)||demoSideCap(st))) return null; return base.apply(this, arguments); }; }catch(_){}
+AFTER_RENDER.push(function demoNoUrgent(){ const st=S.st; if(st && st.urgent && !st.active && (demoOver(st)||demoSideCap(st))){ st.urgent=null; try{ save(); }catch(_){} } });
+/* the Careers list said "Chapter 4/4", as if the demo were the whole story */
+try{ const base=slotSummary; slotSummary=function(st){ const r=base.apply(this, arguments); if(r && r.of===4) r.of=20; return r; }; }catch(_){}
+/* the Case file counted the demo as the whole story: "Chapters 4/4", "4 of 4 big decisions made", "4 of 4 chapters" */
+AFTER_RENDER.push(function demoCounts(){ if(S.view!=='story') return; const m=document.querySelector('main'); if(!m) return;
+  m.querySelectorAll('.sh-stats small').forEach(e=>{ if(e.textContent==='/4') e.textContent='/20'; });
+  m.querySelectorAll('.pm .small.muted, .sh-acts-d summary .small.muted').forEach(e=>{ e.textContent=e.textContent.replace(/^(\d+) of 4 big decisions made$/,'$1 of 19 big decisions made').replace(/^(\d+) of 4 chapters$/,'$1 of 20 chapters'); }); });
 
 </script><script>/* Standalone tweaks applied after the game script loads */
 (function(){
