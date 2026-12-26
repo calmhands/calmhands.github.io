@@ -3749,7 +3749,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.232';
+const TW_VERSION = '0.99.233';
 
 /* ---------- live map ---------- */
 
@@ -6742,6 +6742,7 @@ button.on small{color:inherit!important}
 @media (max-width:900px){.setup2 .s2-grid{display:flex;flex-direction:column;align-items:stretch}.setup2 .setup-copy{display:contents}.setup2 .s2-side{order:2}.setup2 .s2-feats{order:3}}
 .ac-hero{background:radial-gradient(120% 120% at 100% 0%,rgba(124,191,111,.18),transparent 55%),linear-gradient(135deg,#101413,#0b0b0d)!important;border:1px solid #23302b}
 .cup-hero{background:radial-gradient(120% 120% at 0% 0%,rgba(224,178,74,.22),transparent 55%),linear-gradient(135deg,#17130c,#0b0b0d)!important;border:1px solid #3a2f18}`; document.head.appendChild(s); })();
+
 
 
 
@@ -14959,6 +14960,8 @@ GEN_JOB_STEPS.push(function noVipTrainer(st, L){ if(!Array.isArray(L)) return L;
 backstoryField=function(){ return ''; };
 /* 0.99.232: once the flight's result is on screen, Watch mode is over: no "Parked at the gate · Stop" bar over the result */
 AFTER_RENDER.push(function watchEndsAtResult(){ try{ if(S.showResult && typeof WATCH!=='undefined' && WATCH.run) watchStop(true); }catch(_){} });
+/* 0.99.233: on a 320px phone the empty-board card ran 26px past the screen edge */
+document.head.insertAdjacentHTML('beforeend', `<style id="emp233">main .empty{max-width:100%;box-sizing:border-box;min-width:0}@media (max-width:600px){main .jgrid{grid-template-columns:minmax(0,1fr)!important}}main .empty h3,main .empty p{overflow-wrap:break-word}</style>`);
 
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
@@ -15021,6 +15024,11 @@ AFTER_RENDER.push(function demoNoCheckrides(){ const st=S.st; if(!st || !demoOve
 AFTER_RENDER.push(function demoSideCapNote(){ const st=S.st; if(!st || !demoSideCap(st) || S.showResult || S.view!=='board') return; const m=document.querySelector('main'); if(!m || m.querySelector('.demo-cap')) return;
   if((st.jobs||[]).some(j=>!j.story) && !st.active){ st.jobs=st.jobs.filter(j=>j.story); try{ save(); }catch(_){} }
   m.insertAdjacentHTML('afterbegin', `<section class="panel demo-cap"><p class="label">Free demo</p><h2>That's the demo's 25 side jobs</h2><p>The story isn't finished: the next chapter is waiting on the Story page.</p><div class="row" style="margin-top:10px"><button class="btn action" data-act="nav" data-v="story">Go to the story</button></div></section>`); });
+/* the "Previously" line after the demo describes chapter 5 (Castillo paying for the jet training): demo players haven't seen that */
+AFTER_RENDER.push(function demoRecapTrim(){ if(!S.st || !demoOver(S.st)) return; const m=document.querySelector('main'); if(!m) return; const w=document.createTreeWalker(m, NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(n.nodeValue.includes('Whatever you told him, he paid for the training anyway.')) n.nodeValue=n.nodeValue.replace(' Whatever you told him, he paid for the training anyway.','').replace('Whatever you told him, he paid for the training anyway. ','').replace('Whatever you told him, he paid for the training anyway.',''); } });
+
+try{ for(const a of (typeof CRIME_ACTS!=='undefined'?CRIME_ACTS:[])) if(a && typeof a.recap==='string') a.recap=a.recap.replace(' Whatever you told him, he paid for the training anyway.',''); }catch(_){}
+try{ for(const m of STORY) if(m && typeof m.recap==='string') m.recap=m.recap.replace(' Whatever you told him, he paid for the training anyway.',''); }catch(_){}
 
 </script><script>/* Standalone tweaks applied after the game script loads */
 (function(){
