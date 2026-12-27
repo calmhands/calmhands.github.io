@@ -2200,7 +2200,7 @@ async function connect(){
 
 /* ---------- helpers ---------- */
 function topRating(st){ const order=['ATP','JET','TURB','IR','COMM','PPL']; for(const r of order) if(st.ratings[r]) return RATINGS[r]; return RATINGS.PPL; }
-function syncTextBase(){ return {account:'Saved to your account', device:'Saved in this browser', full:'Account storage full: saving in this browser'}[S.sync]; }
+function syncTextBase(){ return {account:'Saved to your account', device:(window.twNative?'Saved on this PC':'Saved in this browser'), full:'Account storage full: saving in this browser'}[S.sync]; }
 function renderSync(){ const el=document.getElementById('sync'); if(el) el.textContent=syncText(); }
 
 
@@ -2231,7 +2231,7 @@ function autoTeach(st, job, p){
   const da = densityAlt(from.el, job.wx.t, job.wx.qnh); if(!from.water && da > from.el + 1200) out.push(`Density altitude at ${job.from} is about ${da.toLocaleString()} ft at ${job.wx.t} °C. The airplane performs as if the airport were that high, so expect a longer takeoff roll and a weaker climb.`);
   if(!job.local && ZONE(from.c)!==ZONE(to.c)) out.push(job.network ? `Crossing a border: ${COUNTRY[from.c]} to ${COUNTRY[to.c]}. On a run like this you don't file a flight plan, and you hope customs doesn't walk out to meet you.` : `International flight: ${COUNTRY[from.c]} to ${COUNTRY[to.c]}. File a flight plan, carry your passport${job.pax>0?` and the passengers' details`:` and the cargo paperwork`}, and clear customs and immigration on arrival.`);
   if(isUS(job.to) && !isUS(job.from)) out.push(`Arriving in US airspace: altimeter settings are in inches of mercury and visibility in statute miles. ${job.to==='KFLL'||job.to==='KMIA'||job.to==='KPBI'?'File eAPIS and enter the Florida ADIZ on a flight plan with a transponder code.':''}`);
-  if(job.wx.ifr) out.push(`Instrument conditions at the destination: file IFR, brief the approach and the missed approach before you start down, and know your alternate (${p.altCode||'n/a'}).`);
+  if(job.wx.ifr) out.push(`Instrument conditions at the destination: file IFR, brief the approach and the missed approach before you start down, ${p.altCode?`and know your alternate (${p.altCode}).`:'and know where you would go if the weather closes in.'}`);
   if(isNight(job.dep) && !job.wx.ifr) out.push(job.drop ? `Night drop. The strip has no runway lights tonight, only two trucks' headlights at the far end. Over dark water there's no horizon: trust your attitude indicator, fly a long, stabilized final and use your landing light.` : `Night flight. Over water at night there's no horizon, so trust your attitude indicator and fly a stabilized approach to a lit runway.`);
   if(!st.types[job.ac]) out.push(`First flight in the ${a.n}. ${a.note} Speeds: ${a.v}.`);
   if(p.over===0 && p.total > p.useful*0.92) out.push(`You're within ${Number(Math.round(p.useful - p.total)).toLocaleString()} lb of max takeoff weight. Taking off heavy means a longer roll and a slower climb.`);
@@ -3076,12 +3076,12 @@ function coachSummary(job, C){
 function calloutHTML(){ const a=S.st&&S.st.active; const c=a&&a.cab&&a.cab.callout; if(!c || Date.now()-c.t > 20000) return ''; return `<div class="callout"><span class="who">${esc(c.who)}</span><p>${esc(c.text)}</p></div>`; }
 function cabinInner(){
   const a=S.st && S.st.active; if(!a) return '';
-  const C=a.cab; const pax=a.job.pax>0; const live=S.simState==='live'; const coach=shortName(coachFor(a.job));
+  const C=a.cab; const pax=a.job.pax>0 && !(a.job.checkout||a.job.arch==='checkout'||a.job.lesson||a.job.kind==='check');   /* the instructor in the right seat isn't a passenger */ const live=S.simState==='live'; const coach=shortName(coachFor(a.job));
   const meter = pax ? `<div class="row between small"><span>Passenger comfort</span><b class="mono">${C?Math.round(C.comfort):100}/100</b></div><div class="meter ${C&&C.comfort<50?'bad':C&&C.comfort<80?'warn':''}"><i style="width:${C?C.comfort:100}%"></i></div>` : '';
   const feed = C && C.log.length ? `<ol class="feed">${C.log.slice(0,4).map(m=>`<li class="${m.kind||''}"><span class="who">${esc(m.who)}</span><span>${esc(m.text)}</span><time class="mono">${new Date(m.t).toTimeString().slice(0,5)}</time></li>`).join('')}</ol>`
     : `<p class="small muted">${live ? `${esc(coach)} is listening on the radio. Passengers, ATC and ${esc(coach)} react here as you taxi, take off, hit turbulence and land.` : `With MSFS connected (desktop app), the cabin comes alive: ${esc(coach)} coaches you live, and passengers and ATC react to what you actually do.`}</p>`;
   const voice = window.speechSynthesis ? `<button class="btn sm ghost voice-btn" data-act="sfx-toggle">${sfxOn()?'Sound on':'Sound off'}</button><button class="btn sm ghost voice-btn" data-act="voice">${voiceOn()?'Voices on':'Voices off'}</button>` : '';
-  return `<div class="row between"><h3>Cabin</h3><span class="chip ${live?'sea':''}">${live?'● Live':'Offline'}</span></div><p class="tiny muted">${(a.job.kind==='story' ? (typeof coachAboard!=='function' || coachAboard(a.job)) : (a.job.arch==='checkout' || !!a.job.lesson))?`${esc(coach)} is riding along today.`:`${esc(coach)} is on the radio today.`}</p>${liveWxLine()}${meter}${feed}${pax?`<p class="tiny muted">Smooth flying keeps passengers happy. 90+ comfort earns a bonus tip.</p>`:''}`;
+  return `<div class="row between"><h3>Cabin</h3><span class="chip ${live?'sea':''}">${live?'● Live':'Offline'}</span></div><p class="tiny muted">${(a.job.kind==='story' ? (typeof coachAboard!=='function' || coachAboard(a.job)) : (a.job.arch==='checkout' || !!a.job.lesson || a.job.kind==='check'))?`${esc(coach)} is riding along today.`:`${esc(coach)} is on the radio today.`}</p>${liveWxLine()}${meter}${feed}${pax?`<p class="tiny muted">Smooth flying keeps passengers happy. 90+ comfort earns a bonus tip.</p>`:''}`;
 }
 /* keep a reference to the cabin on the job so the debrief can read it after the flight closes */
 
@@ -3756,7 +3756,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.235';
+const TW_VERSION = '0.99.236';
 
 /* ---------- live map ---------- */
 
@@ -7037,6 +7037,7 @@ button.on small{color:inherit!important}
 
 
 
+
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7162,6 +7163,7 @@ function score(job, f){
       return p; });
     retotal(r); }
   /* with no passengers on board, the last line is about the cargo */
+  if(job && (job.checkout||job.arch==='checkout'||job.lesson||job.kind==='check') && r.parts){ r.parts=r.parts.map(p=>/^Passenger experience/.test(p[0]) ? [job.kind==='check'?'Smooth handling (examiner aboard)':'Smooth handling (instructor aboard)', p[1], p[2]] : p); }
   if(job && !job.pax && r.parts){ r.parts=r.parts.map(p=>/^Passenger experience/.test(p[0]) ? ['Cargo care', f.landing==='hard'?6:10, 10] : p); retotal(r); }
   /* Expert: skipping the checklist costs 10 points (applied last, so the recounts above can't undo it) */
   if(diff()==='expert' && S.st.active && !checklistDone(S.st.active) && !r.crash){ r.parts.push(['Expert: checklist not completed', -10, 0]); retotal(r); }
@@ -7897,7 +7899,7 @@ function coachTick(){ return noGearCheck(coachTickBody)(); }
 function copilotSay(text, key){
   const g=S.sim&&S.sim.ext&&S.sim.ext.gear; if(/gear/i.test(String(text)) && g && !g.retractable) text=String(text).replace(/\s*Check gear!?/i,' stable.').replace(/Five hundred\.\s+stable\./,'Five hundred, stable.');   // fixed gear: no gear call
   const m=String(text).match(/(\d{4,}) feet per minute/); if(m && Number(m[1])>1500) text='Down and safe.';   // a bad sensor reading is never read out
-  if(CP.said[key]) return; CP.said[key]=1; S.copilotLast={text, t:Date.now()}; const a=S.st&&S.st.active; if(a && a.cab && a.cab.log){ const t=Date.now(); a.cab.log.unshift({t, who:'Copilot', text, kind:'copilot'}); a.cab.log=a.cab.log.slice(0,14); try{ VQ.lastT=Math.max(VQ.lastT,t); }catch(_){} }
+  if(CP.said[key]) return; CP.said[key]=1; S.copilotLast={text, t:Date.now()}; const a=S.st&&S.st.active; if(a && a.cab && a.cab.log){ const t=Date.now(); const cls=(AC[a.job.ac]||{}).cls; a.cab.log.unshift({t, who:['airliner','widebody','regional'].includes(cls)?'Copilot':'Callout', text, kind:'copilot'});   /* a Cessna or a Cub has no copilot, just the panel's callouts */ a.cab.log=a.cab.log.slice(0,14); try{ VQ.lastT=Math.max(VQ.lastT,t); }catch(_){} }
   if(!(typeof voiceOn==='function' && voiceOn()) || !window.speechSynthesis) return; try{ const u=new SpeechSynthesisUtterance(text); const v=pickVoice(false,2)||pickVoice(false,0); if(v) u.voice=v; u.rate=1.08; u.pitch=0.95; u.volume=voiceVol(); speechSynthesis.speak(u); }catch(_){}
 }
 
@@ -8134,7 +8136,7 @@ function resultView(){
       </div></div>${crimeChips?`<div class="row" style="gap: 6px; margin-top: 8px; flex-wrap: wrap;">${crimeChips}</div>`:''}</section>
     ${resultDeltas(st)}${resultHeatWarning(st)}${resultNextBar(st)}
     ${choice}${betaFeedbackHTML(st)}
-    <details class="calm-more res-more"><summary>Flight details: score, passengers, notes and share card</summary><div class="calm-more-in">
+    <details class="calm-more res-more"><summary>Flight details: score, ${(L.job&&L.job.pax>0&&!(L.job.checkout||L.job.arch==='checkout'||L.job.lesson))?'passengers, ':''}notes and share card</summary><div class="calm-more-in">
       <div class="row" style="justify-content:flex-end">${NOTE_BTN}</div>
       ${debriefSummary(L)}
       ${replaySection(st)||''}
@@ -9015,7 +9017,7 @@ function playAftermath(){
   splitOut(L.out.story).forEach(t=>shots.push([here, null, t]));
   const nextCard=()=>{ const nx=MC.find(x=>!st.story.done[x.id]); const cc=crime(st); const out=[];
     if(cc.ending){ epilogue(st).forEach(t=>out.push(['Years later', null, t])); out.push({card:true, kicker:'The end', title:{kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[cc.ending]||'The end', sub:`<p>Thank you for playing the main story. ${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}${(typeof afterStoryLine==='function')?afterStoryLine(S.st):'Side jobs and the Starling story are still out there.'}</p>`}); return out; }
-    if(m.id==='CR4' && st.jetPaid) out.push([`Text message`, 'castillo', (st.jetPaidIR?`Your instrument and jet training is taken care of. `:`Your jet training is taken care of. `)+`I paid the school directly, so don't go looking for it in your account. Book the checkride${st.jetPaidIR?'s':''}. I don't like waiting.`]);
+    if(m.id==='CR4' && st.jetPaid) out.push([`Text message`, 'castillo', (st.jetPaidIR?`Your instrument and jet training is taken care of. `:`Your jet training is taken care of. `)+`I paid the school directly, so don't go looking for it in your account. We'll talk.`]);
     if(m.id==='CR4') out.push({card:true, kicker:'New: you work for Castillo', title:'Power, Heat and dirty cash', sub:`<p><b>Power</b> grows with every chapter and hard choice, and unlocks rewards.</p><p><b>Heat</b> is how close the law is. Network runs raise it, legit jobs cool it. At ${(typeof customsFloor==='function')?customsFloor(crime(st)):60} customs starts searching your plane; at 80 the feds are watching and the story waits until you cool off. It's always shown at the top of the screen.</p><p><b>Dirty cash</b> from network runs has to be laundered on the Money page before you can spend it.</p>`});
     out.push({card:true, kicker:'Chapter complete', title:m.title, sub:`${cc.on?`<p class="cut-meters"><span>Power ${cc.power}</span><span>Heat ${cc.heat}</span><span>${esc(crimeRank(cc))}</span></p>`:''}${nx?`<p>Next: <b>${esc(nx.title)}</b> · ${esc(nx.hook||'')}</p>`:''}`}); return out; };
   if(m.choice && c.choice[m.id]==null && !L.res.crash){
@@ -9856,7 +9858,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="gui
 function liveScoreRows(a){ const C=a.cab||{}, comfort=C.comfort, t=C.tally||{}, p=plan(a.job), rec=simRecFor(a)||{};
   const elapsed=rec.blockMinutes!=null?Math.round(rec.blockMinutes):0, est=p.est||60;
   const warn=(t.stall||0)+(t.overspeed||0)+(t.flapOver||0)+(t.gearOver||0);
-  const hasPax=(a.job.pax||0)>0 && !a.job.network;   /* 0.99.228: no passengers, no comfort row (Dez riding along on chapter 1 is crew, not a passenger) */
+  const hasPax=(a.job.pax||0)>0 && !a.job.network && !(a.job.checkout||a.job.arch==='checkout'||a.job.lesson||a.job.kind==='check');   /* 0.99.228: no passengers, no comfort row (Dez riding along on chapter 1 is crew, not a passenger) */
   const rows=[
     ['Smooth flying', comfort==null||comfort>=75, comfort==null?'Waiting for takeoff':`Passenger comfort ${Math.round(comfort)}%${comfort<75?' (under 75 costs 5 points)':''}`],
     ['No warnings', !warn, warn?`${warn} warning${warn>1?'s':''} so far (stall, overspeed, flaps or gear)`:'None so far'],
@@ -9947,7 +9949,7 @@ document.addEventListener('visibilitychange', ambSync);
    ===================================================================== */
 function notamsFor(job){ const r=fevHash(job.id+'|notam'); const to=job.local?job.from:job.to; const c=crime(S.st); const L=[];
   const pool=[`${to}: bird activity reported near the runway at dawn and dusk.`,`${to}: taxiway B closed for resurfacing. Expect a long taxi.`,`${to}: PAPI out of service.`,`${to}: runway edge lights out of service after 22:00 local.`,`${job.from}: fuel available by phone only. Allow 30 minutes.`,`${to}: tower closes at 19:00. Uncontrolled after.`,`${to}: goats on the airfield perimeter. Really.`,`${to}: military exercise in the area 14:00–16:00. Expect vectors.`];
-  { const ap=AP[to]; const longest=ap&&ap.rw&&ap.rw.length?Math.max(...ap.rw.map(x=>x[1])):0; if(ap && (ap.water || longest<4500)){ for(let i=pool.length-1;i>=0;i--) if(/taxiway B|PAPI|edge lights|tower closes|Expect vectors/.test(pool[i])) pool.splice(i,1); } pool.push(`${to}: windsock unserviceable. Check the wind on the way in.`); }   /* small strips and water have no taxiway B, PAPI, lights or tower to report, and nobody gives vectors to a grass-length strip */
+  { const ap=AP[to]; const longest=ap&&ap.rw&&ap.rw.length?Math.max(...ap.rw.map(x=>x[1])):0; if(ap && (ap.water || longest<4500)){ for(let i=pool.length-1;i>=0;i--) if(/taxiway B|PAPI|edge lights|tower closes|Expect vectors/.test(pool[i])) pool.splice(i,1); pool.push(`${to}: windsock unserviceable. Check the wind on the way in.`); } }   /* small strips and water have no taxiway B, PAPI, lights or tower to report, and nobody gives vectors to a grass-length strip */
   { const big=k=>{ const ap=AP[k]; const longest=ap&&ap.rw&&ap.rw.length?Math.max(...ap.rw.map(x=>x[1])):0; return longest>=10000 || /^[KEL]/.test(k); }; for(let i=pool.length-1;i>=0;i--){ if(big(to) && /tower closes|goats/.test(pool[i])) pool.splice(i,1); else if((big(job.from) || job.from==='TNCS' || (AP[job.from]&&AP[job.from].water)) && /fuel available by phone/.test(pool[i])) pool.splice(i,1); } }   /* and Saba or a lagoon sells no fuel at all */   /* a 24-hour hub doesn't close its tower at 7 p.m., keep goats on the fence, or sell fuel by phone */
   L.push(pool[Math.floor(r*pool.length)]); L.push(pool[Math.floor(fevHash(job.id+'n2')*pool.length)]);
   if(c.on && (job.network||job.kind==='story')){ const hot=c.hot&&c.hot[to]; const hints=[`${to}: customs staffing reduced this week.`,`${to}: increased customs presence. Ramp checks likely.`,`${to}: DEA liaison visiting the airport.`,`${to}: customs computer system down until further notice.`];
@@ -12479,7 +12481,7 @@ const LOADS={
 function loadKind(job){ return job.network ? 'network' : (job.cat==='cargo' || (!job.pax && job.cargo)) ? 'cargo' : 'pax'; }
 function loadEligible(job){ return job && job.kind!=='story' && job.kind!=='check' && !job.practice && !job.company && !job.airline && !job.request && !job.scen && !job.lesson && job.arch!=='checkout' && !job.lend && job.arch!=='ferry'; }   /* a ferry flight delivers the airplane itself, empty */   /* not on someone else's airplane: Vivienne's Starling flies her trips, not your side freight */
 function loadOpts(job){ const A=AC[job.ac]||{}; const L=LOADS[loadKind(job)]||[];
-  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef','turtle'].includes(job.arch))) return false; if(o.k==='premium' && job.arch==='rig') return false; if(o.k==='mail' && job.arch==='medevac_jet') return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; if(o.k==='scenic' && (job.urgent || job.local || (job.dep!=null && typeof isNight==='function' && isNight(job.dep)))) return false; return true; }); }
+  return L.filter(o=>{ if(o.heavy){ const free=(A.useful||0)-(job.pax||0)*200-(job.cargoBase!=null?job.cargoBase:(job.cargo||0)); return free>350; } if(o.k==='fresh' && (job.local || ['catch','chef','turtle'].includes(job.arch))) return false; if(o.k==='premium' && job.arch==='rig') return false; if(o.k==='mail' && job.arch==='medevac_jet') return false; if(o.k==='premium' && ['medevac_jet','school','medical','relief','priest','vet','funeral'].includes(job.arch)) return false; if(o.k==='scenic' && ['medevac_jet','medical','relief','vet','funeral','organ'].includes(job.arch)) return false; if(o.k==='mail' && job.arch==='mail') return false; if(o.k==='scenic' && (job.urgent || job.local || (job.dep!=null && typeof isNight==='function' && isNight(job.dep)))) return false; return true; }); }
 function loadOf(a){ const job=a&&a.job; if(!job||!job.load) return null; return (LOADS[loadKind(job)]||[]).find(o=>o.k===job.load)||null; }
 function loadPick(k){ const a=S.st&&S.st.active; if(!a||a.started||!loadEligible(a.job)) return; const job=a.job; const o=loadOpts(job).find(x=>x.k===k); if(!o) return;
   if(job.payBase==null) job.payBase=job.pay; if(job.cargoBase==null) job.cargoBase=job.cargo||0;
@@ -12587,10 +12589,12 @@ const MISSION_THEMES={
   cargo:{n:'Freight', line:'Pallets, paperwork and a ramp agent who wants it yesterday.', a:'#d9a441', g:'rgba(217,164,65,.08)'},
   trade:{n:'Island charter', line:'Another island, another job. Fly it well.', a:'#3fb0a0', g:'rgba(63,176,160,.09)'},
   dayrun:{n:'Network run', line:'Dirty cargo in broad daylight. Look ordinary.', a:'#c94f4f', g:'rgba(201,79,79,.08)'},
-  training:{n:'Type checkout', line:'An instructor in the right seat. Fly it to their standard.', a:'#6aa0d8', g:'rgba(106,160,216,.09)'} };
+  training:{n:'Type checkout', line:'An instructor in the right seat. Fly it to their standard.', a:'#6aa0d8', g:'rgba(106,160,216,.09)'},
+  check:{n:'Checkride', line:'An examiner in the right seat and a list on a clipboard. No pay, just the rating.', a:'#6aa0d8', g:'rgba(106,160,216,.09)'} };
 function missionTheme(job){ if(!job) return null; const st=S.st;
   if(job.kind==='story'||job.story){ const m=mainChapters().find(x=>x.id===job.story); const i=m?CRIME_ACTS.findIndex(a=>a.arc===m.arc):-1; return i>=0?'act'+(i+1):null; }
   if(job.network) return (job.night===false || (job.dep!=null && !isNight(job.dep%1440))) ? 'dayrun' : 'night';
+  if(job.kind==='check') return 'check';   /* a checkride was themed by the weather ("Storm money for anyone willing to fly", on a flight that pays nothing) */
   if(job.arch==='checkout' || job.checkride || job.lesson) return 'training';
   if(/medical|medevac|doctor|relief/.test(job.arch||'')) return 'medical';
   if((job.vip && (job.pax||0)>0) || /vip|celeb|honeymoon|wedding|proposal|band|film/.test(job.arch||'')) return 'luxe';   /* an empty repositioning leg has nobody to pour champagne for */
@@ -14138,7 +14142,7 @@ if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noteCodes(st){ 
 (function(){ if(typeof addJournal!=='function') return; const base=addJournal; addJournal=function(st, title, text, ...rest){ const t=x=>typeof x==='string'?placeTidyText(codeTidy(x)):x; return base.call(this, st, t(title), t(text), ...rest); }; })();
 /* a checkout or one of Mari's lessons carries Mari, not a paying stranger: no manifest, no comfort score */
 (function(){ if(typeof makeManifest!=='function') return; const base=makeManifest; makeManifest=function(job){ if(job && (job.arch==='checkout' || job.checkout || job.lesson)) return null; return base.apply(this, arguments); }; })();
-if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMari(st, job){ if(!job || !(job.arch==='checkout' || job.checkout || job.lesson)) return; const o=st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.filter(n=>!/^Passenger comfort:|^Bonus objective (met|missed): Keep the cabin happy/.test(n)); });
+if(typeof AFTER_RESULT!=='undefined') AFTER_RESULT.push(function noComfortForMari(st, job){ if(!job || !(job.arch==='checkout' || job.checkout || job.lesson || job.kind==='check')) return; const o=st.last&&st.last.out; if(o && Array.isArray(o.notes)) o.notes=o.notes.filter(n=>!/^Passenger comfort:|^Bonus objective (met|missed): Keep the cabin happy/.test(n)); });
 (function(){ if(typeof phonePush!=='function') return; const base=phonePush; phonePush=function(m){ if(m && typeof m.text==='string') m=Object.assign({}, m, {text:placeTidyText(codeTidy(m.text))}); return base.apply(this, [m, ...[].slice.call(arguments,1)]); }; })();
 /* the airliner chapters say "737" and Keys to the Jet teaches the Vision Jet: when you fly them in an A320/A321 or the CJ4,
    the words follow the airplane you're actually in */
@@ -14999,6 +15003,8 @@ document.head.insertAdjacentHTML('beforeend', `<style id="hud235">@media (max-wi
 document.head.insertAdjacentHTML('beforeend', `<style id="rung235">@media (max-width:420px){main .ladder .rung{max-width:100%!important;box-sizing:border-box;margin-left:0!important;margin-right:0!important}main .ladder .rung>div{min-width:0}}</style>`);
 /* 0.99.235: on a phone the title menu's grey sub-lines ("Sound, units, cutscenes", the Continue summary) sat over the white Cessna and could not be read */
 document.head.insertAdjacentHTML('beforeend', `<style id="ts235">.title-screen .ts-menu button span{color:#d2ccc0!important;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.6)}.title-screen .ts-menu button b,.title-screen .ts-menu button strong{text-shadow:0 1px 4px rgba(0,0,0,.8)}</style>`);
+/* 0.99.236: in the day theme the BUTTER / HARD stamp's see-through dark backing turned into flat grey on the cream page, with the yellow letters barely readable */
+document.head.insertAdjacentHTML('beforeend', `<style id="stamp236">html.day .fx-stamp.butter,html.day .fx-stamp.bad{background:rgba(8,23,28,.88)!important}</style>`);
 
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
@@ -15082,6 +15088,14 @@ try{ const base=slotSummary; slotSummary=function(st){ const r=base.apply(this, 
 AFTER_RENDER.push(function demoCounts(){ if(S.view!=='story') return; const m=document.querySelector('main'); if(!m) return;
   m.querySelectorAll('.sh-stats small').forEach(e=>{ if(e.textContent==='/4') e.textContent='/20'; });
   m.querySelectorAll('.pm .small.muted, .sh-acts-d summary .small.muted').forEach(e=>{ e.textContent=e.textContent.replace(/^(\d+) of 4 big decisions made$/,'$1 of 19 big decisions made').replace(/^(\d+) of 4 chapters$/,'$1 of 20 chapters'); }); });
+/* things the demo can't deliver: a jet rating, jet-only regions, and a job board after the end */
+AFTER_RENDER.push(function demoNoPromises(){ const m=document.querySelector('main'); if(!m || !S.st) return; const st=S.st;
+  m.querySelectorAll('.fleet p, .fleet .small').forEach(e=>{ if(/is yours to fly once you have your jet rating\./.test(e.textContent)) e.textContent=e.textContent.replace(/is yours to fly once you have your jet rating\./,'is waiting in the full game.'); });
+  m.querySelectorAll('p.small.muted').forEach(e=>{ const t=e.textContent; if(/^Off this map: more destinations unlock with your /.test(t)){ const r=t.replace(/,? and Jet Type Rating\.$/,'.').replace(/ and Jet Type Rating\.$/,'.').replace(/^Off this map: more destinations unlock with your Jet Type Rating\.$/,'Off this map: more destinations are in the full game.'); if(r!==t) e.textContent=r.replace(/your ([^,]+), ([^.]+)\.$/,'your $1 and $2.'); } });
+  if(S.view==='flight' && (demoOver(st)||demoSideCap(st))) m.querySelectorAll('[data-act="nav"][data-v="board"]').forEach(b=>{ if(/Go to the job board/.test(b.textContent)) b.closest('p')?.remove(); });
+});
+/* after Chapter 4 the story card was headed "Act 2: Fast Money", as if you were in it */
+AFTER_RENDER.push(function demoActLabel(){ const st=S.st; if(!st || S.view!=='story' || !demoOver(st)) return; const e=document.querySelector('main .sc-act'); if(e && /^Act 2: /.test(e.textContent)) e.textContent='Next, in the full game: '+e.textContent.replace(/^Act 2: /,'Act 2, '); });
 
 </script><script>/* Standalone tweaks applied after the game script loads */
 (function(){
