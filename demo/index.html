@@ -1636,7 +1636,8 @@ async function simPoll(manual){
   if(S.simState !== 'nobridge'){ const fast = S.st && (S.st.active || (S.st.academy && S.st.academy.cur) || (S.st.cup && S.st.cup.cur)); S.simTimer = setTimeout(simPoll, fast ? ((S.view==='flight'||S.view==='cockpit'||S.view==='academy'||S.view==='cup') ? 2500 : 4000) : 15000); }
 }
 
-function nearestAirport(lat, lon){ let best=null, bd=1e9; for(const k in AP){ const d=distNm({lat,lon},AP[k]); if(d<bd){bd=d;best=k;} } return {code:best, d:bd}; }
+/* land:true leaves out the seaplane bases: Simpson Bay Lagoon is a mile from Juliana's runway, and MSFS has no airport there */
+function nearestAirport(lat, lon, land){ let best=null, bd=1e9; for(const k in AP){ if(land && AP[k].water) continue; const d=distNm({lat,lon},AP[k]); if(d<bd){bd=d;best=k;} } return {code:best, d:bd}; }
 function acMatches(title, acId){
   if(!title) return null; const t = title.toLowerCase(); const n = AC[acId].n.toLowerCase();
   const keys = n.match(/[a-z]*\d+[a-z0-9-]*|caravan|beaver|goose|otter|porter|cub|savage|bonanza|citation|king air|vision|skyhawk|icon|pilatus|tbm|dc-3|airbus|boeing|heart/g) || [];
@@ -2365,7 +2366,7 @@ document.addEventListener('click', e=>{
     case 'copy-save': { const ta=document.getElementById('save-text'); const t=ta.value; if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>toast('Copied.')).catch(()=>{ ta.select(); toast('Press Ctrl+C to copy.'); }); } else { ta.select(); toast('Press Ctrl+C to copy.'); } return; }
     case 'import-save': { const txt=(document.getElementById('save-text')||{}).value||''; let ok=false; try{ const o=JSON.parse(txt); ok=!!(o&&o.pilot&&o.ratings); }catch(_){} if(!ok){ toast(`That text isn't a valid save.`); return; } loadCareerText(txt); return; }   /* same path as a career file: the career you're playing is shelved first, not overwritten */
     case 'reset': S.confirm='reset'; S.keepScroll=true; render(); return;
-    case 'reset-yes': { try{ if(S.st && typeof backupLabeled==='function') backupLabeled(S.st,'Before erasing the career'); }catch(_){} S.st=null; S.confirm=null; try{ localStorage.removeItem(KEY); }catch(e){} if(S.db){ S.db.doc(DB_DOC).delete().catch(()=>{}); } render(); return; }
+    case 'reset-yes': { try{ if(S.st && typeof backupLabeled==='function') backupLabeled(S.st,'Before erasing the career'); }catch(_){} S.st=null; S.confirm=null; try{ localStorage.removeItem(KEY); }catch(e){} clearCareerFile(); if(S.db){ S.db.doc(DB_DOC).delete().catch(()=>{}); } render(); return; }
   }
 });
 document.addEventListener('change', e=>{
@@ -3297,7 +3298,7 @@ const WEEKLY = [
   {id:'short', n:`Short-field week`, d:`Land twice on runways under 3,000 ft.`, goal:2, cash:700, test:(c)=>AP[c.to] && !AP[c.to].water && longestRwy(AP[c.to])<3000},
   {id:'record', n:`On the record`, d:`Fly 4 flights recorded by MSFS.`, goal:4, cash:500, test:(c)=>c.f.verified && !c.f.watched},
   {id:'night', n:`After dark`, d:`Fly 2 flights that depart at night.`, goal:2, cash:500, test:(c)=>isNight(c.job.dep)},
-  {id:'chapter', n:`Chapter week`, d:`Fly a story chapter.`, goal:1, cash:400, test:(c)=>c.job.kind==='story'},
+  {id:'chapter', n:`Chapter week`, d:`Fly a story chapter.`, goal:1, cash:400, test:(c)=>c.job.kind==='story' && !c.res.crash && (c.job.local || c.to===c.job.to)},
   {id:'intl', n:`Passport stamps`, d:`Fly 3 international flights.`, goal:3, cash:500, test:(c)=>AP[c.to] && AP[c.job.from] && ZONE(AP[c.to].c)!==ZONE(AP[c.job.from].c)},
   {id:'grades', n:`Straight A's`, d:`Earn 3 A grades.`, goal:3, cash:600, test:(c)=>c.res.grade==='A'},
   {id:'weather', n:`All-weather pilot`, d:`Earn a live-weather bonus twice.`, goal:2, cash:800, test:(c)=>c.out.notes.some(n=>/weather bonus/.test(n))}
@@ -3366,13 +3367,17 @@ async function importCareer(){
   inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; f.text().then(t=>loadCareerText(t)); }; inp.click();
 }
 /* the desktop app picks up CalmHands-save.json (or an older TradeWinds-save.json) from Downloads automatically on first launch */
-(async function(){ if(!window.twNative || !twNative.autoSave) return; try{ if(S.st && S.st.flights>0) return; const t = await twNative.autoSave(); if(!t) return; let o=null; try{ o=JSON.parse(t); }catch(_){ return; } if(!S.st || (S.st.flights===0 && o.flights>0)) loadCareerText(t, 'from your Downloads folder'); }catch(_){} })();
+/* only on the very first launch: an old export left in Downloads must never replace a new career, or the one in Documents */
+function clearCareerFile(){ try{ if(window.twNative && twNative.writeSave) twNative.writeSave('{}'); }catch(_){} }
+(async function(){ if(!window.twNative || !twNative.autoSave) return; try{ const seen=localStorage.getItem('tw.launched'); localStorage.setItem('tw.launched','1'); if(seen || S.st) return; if(twNative.readSave && await twNative.readSave()) return; const t = await twNative.autoSave(); if(!t) return; let o=null; try{ o=JSON.parse(t); }catch(_){ return; } if(!S.st) loadCareerText(t, 'from your Downloads folder'); }catch(_){} })();
 
 /* ===================== FRESH RECORDING PER FLIGHT + SPOKEN COCKPIT ===================== */
 /* Only trust a recording that belongs to this flight: armed for it, or started after it began. */
 function simRecFor(active){
   const s=S.sim; if(!s || !s.recorder || !active) return null; const r=s.recorder;
-  if(active.recId) return r.id===active.recId ? r : null;
+  if(active.recId && r.id===active.recId) return r;
+  /* the app was closed and reopened in flight: its recorder started again, so follow the new one */
+  if(active.recId) return active.started && active.track && active.track.air>0 && r.armedAt > active.started ? Object.assign({}, r, {resumed:true}) : null;
   if(active.started && r.armedAt && r.armedAt >= active.started - 120000) return r;
   return null;
 }
@@ -3758,7 +3763,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.237';
+const TW_VERSION = '0.99.238';
 
 /* ---------- live map ---------- */
 
@@ -5178,7 +5183,7 @@ function simRelevant(a){ const s=S.sim; if(!a || !a.started || S.simState!=='liv
 function autoReady(a){ if(!a || !a.started) return null; const rec=simRecFor(a); if(!rec || !rec.touchdown || !rec.takeoff) return null; const j=a.job;
   /* passenger requests, bonuses and checkride tasks are judged from the flight itself (autoFinish) */
   if(rec.takeoff.t < a.started - 120000) return null;
-  if(rec.takeoff.lat!=null && distNm({lat:rec.takeoff.lat, lon:rec.takeoff.lon}, AP[j.from]) > 8) return null;
+  if(!rec.resumed && rec.takeoff.lat!=null && distNm({lat:rec.takeoff.lat, lon:rec.takeoff.lon}, AP[j.from]) > 8) return null;
   const near=nearestAirport(rec.touchdown.lat, rec.touchdown.lon); if(near.d > 6) return null;
   if(rec.touchdown.t - rec.takeoff.t < 90000) return null;
   return rec; }
@@ -5874,7 +5879,7 @@ function finishOrder(a, result){ const o=a.order; o.state=result; const out=o[re
   if(out.flag) c.flags[out.flag]=1; if(out.heat) crBump(c,'heat',out.heat); if(out.power) crBump(c,'power',out.power); if(out.cash) txn(S.st,out.cash,'Story',a.job.title);
   a.orders=(a.orders||[]).concat([{label:o.label, result}]); save();
   if(out.text){ try{ showBeatBase(a, {who:o.who||'self', text:out.text}, 'order'); }catch(_){ toast(out.text); } }
-  toast(`${result==='ok'?'Done':'Missed'}: ${o.label}${out.power?` · Power ${out.power>0?'+':''}${out.power}`:''}${out.heat?` · Heat ${out.heat>0?'+':''}${out.heat}`:''}`);
+  toast(`${result==='ok'?'Done':'Missed'}: ${o.label}${out.power?` · Power ${out.power>0?'+':''}${out.power}`:''}${out.heat?` · Heat ${out.heat>0?'+':''}${out.heat}`:''}${out.cash?` · ${out.cash>0?'+':'−'}${money(Math.abs(out.cash))}`:''}`);
   try{ if(result==='ok'){ typeof chimeUp==='function' ? chimeUp() : twSfx('switch'); } else twSfx('stamp'); }catch(_){}
   renderOrderChip(); }
 
@@ -6361,7 +6366,7 @@ function showTitle(){ if(document.querySelector('.title-screen')) return; const 
     const close=after=>{ el.classList.remove('on'); setTimeout(()=>{ el.remove(); document.removeEventListener('keydown',key,true); S._title=false; try{ MUSIC&&MUSIC.stop(); }catch(_){} after&&after(); }, 500); };
     if(a==='continue') close(()=>{ S.view = S.st.active ? 'flight' : 'story'; render(); setTimeout(playRecapNow, 300); });
     if(a==='settings') close(()=>{ S.view='hangar'; S.hangarTab='settings'; render(); });
-    if(a==='new') close(()=>{ if(S.st){ let kept=false; try{ backupLabeled(S.st,'Before starting a new game'); kept=slotPut(S.st); }catch(_){} if(!kept){ toast('Couldn\'t shelve your current career, so it\'s still loaded. Export it to a file, or delete a career under Careers.'); S.view='story'; render(); return; } } S.st=null; try{ localStorage.removeItem(KEY); }catch(_){} S.view='board'; render(); }); }); }
+    if(a==='new') close(()=>{ if(S.st){ let kept=false; try{ backupLabeled(S.st,'Before starting a new game'); kept=slotPut(S.st); }catch(_){} if(!kept){ toast('Couldn\'t shelve your current career, so it\'s still loaded. Export it to a file, or delete a career under Careers.'); S.view='story'; render(); return; } } S.st=null; try{ localStorage.removeItem(KEY); }catch(_){} clearCareerFile(); S.view='board'; render(); }); }); }
 /* "Previously on": only when you've been away 3+ hours */
 function markSeen(){ try{ localStorage.setItem('tw.lastSeen', String(Date.now())); }catch(_){} }
 setInterval(markSeen, 60000); window.addEventListener('beforeunload', markSeen);
@@ -6569,7 +6574,8 @@ document.addEventListener('click', e=>{ const s=e.target.closest('.cut-skip'); i
 
 
 /* 12. the sidebar says where your career is really saved */
-function syncText(){ if(window.twNative) return 'Saved to Documents\\Calm Hands'; return syncTextBase(); }
+let SAVE_DIR=''; try{ if(window.twNative && twNative.saveDir) twNative.saveDir().then(d=>{ SAVE_DIR=String(d||'').split(/[\\/]+/).filter(Boolean).slice(-2).join('\\'); renderSync(); }).catch(()=>{}); }catch(_){}
+function syncText(){ if(window.twNative) return SAVE_DIR ? 'Saved to '+SAVE_DIR : 'Saved on this PC'; return syncTextBase(); }
 
 
 
@@ -7041,6 +7047,7 @@ button.on small{color:inherit!important}
 
 
 
+
 /* ===================== RECORDED VOICE LINES =====================
    Story lines can be played from recorded audio instead of computer speech. Each spoken line has a stable id made
    from its words (voKey). Put recordings in art/voice/<id>.mp3 and list the ids in art/voice/index.json:
@@ -7103,7 +7110,7 @@ function band(){
     <div class="cb-sub">
       <span class="cb-pilot"><b>${esc(st.pilot.name)}</b><span>${rankLine}</span><span class="cb-xp" title="${rk.next?`Next rank: ${rk.next} at ${rk.nextH} h`:'Top rank'}"><i style="width:${rk.pct.toFixed(0)}%"></i></span><small class="mono">${fmtH(st.minutes)}${rk.next?` / ${rk.nextH}&nbsp;h`:''}</small></span>
       ${a?`<button class="cb-booked" data-act="nav" data-v="flight"><small>Booked</small><b class="mono">${esc(a.job.from)} → ${esc(a.job.local?a.job.from:a.job.to)}</b></button>`:''}
-      ${nowHTML(st)}<span id="sync" class="cb-sync">${syncText()}</span>
+      ${nowHTML(st)}<span id="sync" class="cb-sync">${esc(syncText())}</span>
     </div>
   ${urgent?`<div class="urgent-host">${urgent}</div>`:''}</header>${S.view==='board' && !S.showResult ? callHTML(st) : ''}`;
 }
@@ -7223,7 +7230,7 @@ function settleFlight(st, job, f, res){
     const pass = !res.crash && res.score>=70 && done/n>=0.8 && f.landing!=='hard';
     out.pass = pass;
     if(pass){ st.ratings[job.rating]=true; out.notes.push(`Passed. You now hold the ${RATINGS[job.rating].n}.`); addJournal(st,`Earned: ${RATINGS[job.rating].n}`, `${CAST[job.chars[0]].n} signs the logbook. ${RATINGS[job.rating].unlocks}`, job.chars, 'milestone'); st.rep[job.chars[0]] = clamp(st.rep[job.chars[0]]+5,0,100); }
-    else { st.cooldown[job.rating] = st.day+1; out.notes.push(`Not this time. You need a score of 70 or more, at least 80% of the tasks done, and no hard landing. You can retest after a day's rest.`); }
+    else { st.cooldown[job.rating] = st.day+1; out.notes.push(`Not this time. You need a score of 70 or more${f.auto?'':', at least 80% of the tasks done, and no hard landing'}. You can retest after a day's rest.`); }
   } else {
     let gross = Math.round(job.pay*factor);
     if(job.company){ const rev = Math.round(gross*2.6); const cb = companyFlightCost(st, job, res.block); const cost = cb.total; out.pay = rev; out.costs = cost; out.costBreak = cb; txn(st, rev, 'Company revenue', job.title); txn(st, -cb.fuel, 'Fuel', job.title); txn(st, -cb.maint, 'Maintenance', job.title); txn(st, -cb.fees, 'Landing & handling fees', job.title); const f2 = st.company.fleet.find(x=>x.ac===job.ac && !x.hired); if(f2){ f2.cond = Math.max(30, f2.cond - (f.landing==='hard'?6:f.landing==='firm'?1.2:0.6)); f2.flights=(f2.flights||0)+1; } }
@@ -7402,7 +7409,7 @@ function weeklyAndRecords(st, job, f, res, out){
   if(!W.champ && weekPicks(W.key, st).every(ch=>W.done[ch.id])){ W.champ=true; txn(st, 1000, 'Gifts & windfalls', 'Weekly champion'); out.pay+=1000; out.gift=(out.gift||0)+1000; out.notes.push(`All three weekly challenges done. Weekly champion bonus: ${money(1000)}.`); st.weeksWon=(st.weeksWon||0)+1; }
   const R = st.records = st.records || {};
   const nm = plan(job).dist;
-  if(f.verified && !f.watched && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
+  if(f.verified && !f.watched && !f.tdEstimated && f.landing!=='hard' && f.landing!=='crash' && (R.fpm==null || f.simFpm < R.fpm.v)) { const had=R.fpm!=null; R.fpm={v:f.simFpm, at:`${job.from}→${to}`, day:st.day}; if(had) out.notes.push(`New personal record: softest landing, ${f.simFpm} fpm.`); }
   if(!job.local && (R.long==null || nm > R.long.v)) R.long={v:nm, at:`${job.from}→${to}`, day:st.day};
   if(R.score==null || res.score > R.score.v) R.score={v:res.score, at:`${job.from}→${to}`, day:st.day};
   if(job.pax && typeof job.comfort==='number' && (R.comfort==null || job.comfort > R.comfort.v)) R.comfort={v:job.comfort, at:`${job.from}→${to}`, day:st.day};
@@ -7449,7 +7456,7 @@ function afterFlight(st, job, f, res, out){
     else if(job.comfort<50){ st.reputation = clamp(st.reputation-2,0,100); out.notes.push(`A rough ride. Word gets around: reputation −2.`); }
   }
   // the instructor's summary
-  { const line = coachSummary(job, cabin); if(line) out.notes.push(line); }
+  { let line = coachSummary(job, cabin); if(line && (res.crash || f.landing==='hard' || f.landing==='crash')) line = res.crash || f.landing==='crash' ? null : line.replace('clean flight, stable approach. Keep flying like that.','stable approach, but the landing was hard. Keep a little power on until the flare.'); if(line) out.notes.push(line); }
   // flying in real MSFS weather pays a bonus
   { const W=job._wx; if(W && !res.crash && !job.company){ const rough = W.maxWind>=25 || W.minVis<3 || W.cloud;
       if(rough){ const b=Math.max(25, Math.round(job.pay*0.15/10)*10); txn(st, b, 'Tips & bonuses', 'Weather bonus'); out.pay += b; out.notes.push(`You flew real MSFS weather (${W.maxWind} kt max wind${W.minVis<3?`, ${W.minVis} sm visibility`:''}${W.cloud?', in cloud':''}): ${money(b)} weather bonus.`); } }
@@ -7808,8 +7815,10 @@ const SIM_TICK = [
   /* engine running at the departure airport: the flight starts by itself */
   function startWhenEngineRuns(){ const a=S.st&&S.st.active, s=S.sim; if(!a || a.started || S.simState!=='live' || !s || !s.motion || !s.systems) return;
     if(!(s.systems.engineRunning || !s.motion.onGround) || !atDeparture(a.job)) return;
+    /* flew over here from another airport to pick the job up: that hop isn't this flight, so wait for the landing and record afresh */
+    const r=s.recorder, hop=r && r.takeoff; if(hop && !s.motion.onGround && distNm(hop, AP[a.job.from])>3) return; if(hop && s.motion.onGround && s.motion.gs>40) return;
     if(diff()==='expert' && !checklistDone(a)){ if(!a._ckNag){ a._ckNag=true; toast('Expert: finish the Before start and Start & taxi checklists to start the flight.'); } return; }
-    a.started=Date.now(); save(); if(!a.recId) simArm(); toast('Engine running: flight started.'); S.keepScroll=true; render(); },
+    a.started=Date.now(); if(hop && s.motion.onGround) a.recId=null; save(); if(!a.recId) autoArm(); toast('Engine running: flight started.'); S.keepScroll=true; render(); },
   function adoptAircraftSpecs(){ adoptSpec(); },
   function connectionCard(){ if(S.view==='board'){ const el=document.querySelector('.conn-card'); if(el){ const t=tpl(connCard(S.st)); el.replaceWith(t.content.firstElementChild); } } },
   /* a flight that just started opens the Flight page */
@@ -7934,7 +7943,7 @@ function autoFinish(rec, how){
   { const a=S.st&&S.st.active; if(a && a.cab && a.cab.comfort!=null) a.cab.comfort=Math.max(25, a.cab.comfort); }   // comfort never reads below 25
   if(rec && rec.touchdown){ rec = Object.assign({}, rec, {touchdown: saneTouchdown(rec.touchdown)}); }
   const st=S.st, a=st&&st.active; if(!a || a._autoDone || !rec || !rec.touchdown) return; const job=a.job; a._autoDone=true;
-  const near = nearestAirport(rec.touchdown.lat, rec.touchdown.lon);
+  const near = nearestAirport(rec.touchdown.lat, rec.touchdown.lon, !waterDest(a));
   const landedAt = near.d < 6 ? near.code : (job.local ? job.from : job.to);
   let landing = landingClass(rec.touchdown.fpm); if(rec.bounces>1 && landing==='butter') landing='smooth'; if(rec.bounces>2 && landing==='smooth') landing='firm';
   /* a touchdown no airframe survives counts as a crash (MSFS often resets before reporting one) */
@@ -8141,7 +8150,7 @@ function resultView(){
         <p class="label">Flight complete · score ${res.score}/100</p>
         <h1 style="font-size:28px">${esc(job.title)}</h1>
         <p class="muted">${esc(job.from)} → ${esc(st.log[0]?.to||job.to)} · ${esc(AC[job.ac].n)} · ${durTxt(res.block)}</p>
-        <div class="row">${f && f.verified?(f.watched?`<span class="chip" title="The game flew this one for you">Watched · ${f.simFpm} fpm</span>`:`<span class="chip sea">Verified by MSFS · ${f.simFpm} fpm</span>`):''}${passFail}${out.pay?`<span class="chip ${out.pay>0?'good':'bad'}" title="Everything this flight paid">${out.pay>0?'+'+money(out.pay):'−'+money(-out.pay)}</span>${L.job&&L.job.pay&&out.pay-L.job.pay>=20?`<span class="small muted pay-split">${paySplit(out.base!=null?out.base:L.job.pay, out.pay, out.gift||0)}</span>`:''}`:''}${out.costs?`<span class="chip bad">−${money(out.costs)}</span>`:''}<span class="chip">Reputation ${st.reputation}/100</span></div>
+        <div class="row">${f && f.verified?(f.watched?`<span class="chip" title="The game flew this one for you">Watched · ${f.simFpm} fpm</span>`:f.tdEstimated?`<span class="chip" title="MSFS missed the exact touchdown">Touchdown estimated · ${f.simFpm} fpm</span>`:`<span class="chip sea">Verified by MSFS · ${f.simFpm} fpm</span>`):''}${passFail}${out.pay?`<span class="chip ${out.pay>0?'good':'bad'}" title="Everything this flight paid">${out.pay>0?'+'+money(out.pay):'−'+money(-out.pay)}</span>${L.job&&L.job.pay&&out.pay-L.job.pay>=20?`<span class="small muted pay-split">${paySplit(out.base!=null?out.base:L.job.pay, out.pay, out.gift||0)}</span>`:''}`:''}${out.costs?`<span class="chip bad">−${money(out.costs)}</span>`:''}<span class="chip">Reputation ${st.reputation}/100</span></div>
       </div></div>${crimeChips?`<div class="row" style="gap: 6px; margin-top: 8px; flex-wrap: wrap;">${crimeChips}</div>`:''}</section>
     ${resultDeltas(st)}${resultHeatWarning(st)}${resultNextBar(st)}
     ${choice}${betaFeedbackHTML(st)}
@@ -10412,7 +10421,10 @@ let crashT=0; function crashCopy(){ if(Date.now()-crashT<60000) return; crashT=D
 AFTER_RENDER.push(function syncFolder(){ if(S.view!=='hangar'||S.hangarTab!=='settings'||!window.twNative||!twNative.chooseSyncDir) return; const box=document.querySelector('.ui3-set'); if(!box||box.querySelector('[data-act="sync-dir"]')) return;
   box.insertAdjacentHTML('beforeend', `<div style="margin-top:12px"><p class="small muted">Keep your career in a synced folder (OneDrive, Dropbox, iCloud Drive) and it follows you to another PC.</p><button class="btn sm" data-act="sync-dir">Choose save folder</button> <span class="small muted" id="sync-dir-now"></span></div>`);
   try{ twNative.saveDir && twNative.saveDir().then(d=>{ const el=document.getElementById('sync-dir-now'); if(el) el.textContent=d||''; }); }catch(_){} });
-document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="sync-dir"]')) return; try{ const d=await twNative.chooseSyncDir(); if(d){ toast(`Saving to ${d} from now on.`); save(); const el=document.getElementById('sync-dir-now'); if(el) el.textContent=d; } }catch(_){ toast('Couldn\'t change the save folder.'); } });
+document.addEventListener('click', async e=>{ if(!e.target.closest('[data-act="sync-dir"]')) return; try{ const d=await twNative.chooseSyncDir(); if(d){ let o=null, t=null; try{ t=await twNative.readSave(); o=JSON.parse(t); }catch(_){}
+    /* the folder already holds a career from another PC: play that one, unless it's an older copy of this one */
+    const other=o && o.pilot && (!S.st || o.cid!==S.st.cid || (o.flights!==S.st.flights ? o.flights>S.st.flights : (o.savedAt||0)>(S.st.savedAt||0)));
+    if(other){ if(!loadCareerText(t, 'from that folder')) return; } else { toast(`Saving to ${d} from now on.`); save(); } const el=document.getElementById('sync-dir-now'); if(el) el.textContent=d; } }catch(_){ toast('Couldn\'t change the save folder.'); } });
 
 (function(){ const s=document.createElement('style'); s.textContent=`
 .ach-secret{opacity:.7}.ach-secret b{letter-spacing:.2em}
@@ -10879,7 +10891,7 @@ try{ _moodObs.observe(document.body,{childList:true,subtree:true,characterData:t
 
 /* ---- 10. a failed checkride comes with the examiner's debrief ---- */
 AFTER_RESULT.push(function checkDebrief(st, job, f, res){ if(job.kind!=='check' || !job.rating) return; if(st.ratings[job.rating]) return; const o=st.last&&st.last.out; if(!o) return; const R=RATINGS[job.rating]||{}; const ex=(CAST[R.examiner]||{}).n||'The examiner';
-  const why=[]; const missed=(job.tasks||[]).filter(t=>!((f&&f.tasks)||[]).includes(t)); if(missed.length) why.push(`you skipped ${missed.length===1?'one of the tasks':missed.length+' tasks'} (${missed.slice(0,2).map(t=>(typeof TASKS!=='undefined'&&TASKS[t]&&TASKS[t].n)||t).join(', ')})`);
+  const why=[]; const missed=(f&&f.auto)?[]:(job.tasks||[]).filter(t=>!((f&&f.tasks)||[]).includes(t)); if(missed.length) why.push(`you skipped ${missed.length===1?'one of the tasks':missed.length+' tasks'} (${missed.slice(0,2).map(t=>(typeof TASKS!=='undefined'&&TASKS[t]&&TASKS[t].n)||t).join(', ')})`);
   if(f&&f.landing==='hard') why.push(`the landing was hard${f.simFpm?` (${Math.round(f.simFpm)} fpm)`:''}: aim for under 300`); if(res.crash) why.push(`the airplane didn't survive it`); if(!why.length) why.push(`the score came in at ${Math.round(res.score||0)}: you need 70`);
   o.notes.unshift(`${ex}'s debrief: "Not today. ${why.join('; ').replace(/^./,c=>c.toUpperCase())}. Fix that and come back.${onPayroll(st)?'':' Half price next time.'}"`); });
 
@@ -11886,10 +11898,10 @@ document.head.insertAdjacentHTML('beforeend', `<style id="pad">html.pad .pad-foc
 /* ---- checkpoints: MSFS dropping out mid-air puts the flight on hold instead of ending it ---- */
 setInterval(function holdWatch(){ const st=S.st, a=st&&st.active; if(!a||!a.started||S.showResult) return; const live=S.simState==='live'; const m=S.sim&&S.sim.motion, p=S.sim&&S.sim.position;
   if(live && m && p){ if(m.onGround && a._lastAir && S.sim.recorder && S.sim.recorder.touchdown) a._landedAt=Date.now(); if(!m.onGround) a._lastAir={t:Date.now(), lat:p.lat, lon:p.lon, alt:Math.round(p.altFt||0), hdg:Math.round(m.hdg||p.hdg||0), ias:Math.round(m.ias||0)}; if(a.hold && !m.onGround){ delete a.hold; save(); toast('Back in the air. Your flight carries on.'); render(); } return; }
-  if(!live && !a.hold && a._lastAir && Date.now()-a._lastAir.t<30000 && !(a._landedAt && a._landedAt>=a._lastAir.t)){ a.hold=a._lastAir; save(); toast('MSFS stopped responding. Your flight is on hold.'); render(); } }, 2000);
-function nearestAp(lat,lon){ let best=null,bd=1e9; for(const k in AP){ const d=distNm({lat,lon},AP[k]); if(d<bd){ bd=d; best=k; } } return [best,bd]; }
+  if(!live && !a.hold && a._lastAir && Date.now()-a._lastAir.t<30000 && !(a._landedAt && a._landedAt>=a._lastAir.t)){ a.hold=a._lastAir; save(); toast(S.simState==='waiting'?'MSFS is paused. Your flight is on hold.':'MSFS stopped responding. Your flight is on hold.'); render(); } }, 2000);
+function nearestAp(lat,lon){ let best=null,bd=1e9; for(const k in AP){ if(AP[k].water) continue; const d=distNm({lat,lon},AP[k]); if(d<bd){ bd=d; best=k; } } return [best,bd]; }
 AFTER_RENDER.push(function holdBanner(){ const a=S.st&&S.st.active; if(S.view!=='flight'||!a||!a.hold||S.showResult) return; const m=document.querySelector('main'); if(!m||m.querySelector('.hold')) return; const h=a.hold; const [ap,d]=nearestAp(h.lat,h.lon);
-  m.insertAdjacentHTML('afterbegin', `<section class="panel hold"><p class="label">Flight on hold</p><h2>MSFS dropped out. Nothing is lost.</h2><p>Your last position: <b class="mono">${h.lat.toFixed(3)}, ${h.lon.toFixed(3)}</b>, about ${Number(Math.round(d)).toLocaleString()} nm from ${esc(ap)}, at ${h.alt.toLocaleString()} ft, heading ${String(h.hdg).padStart(3,'0')}°, ${h.ias} kt.</p><p class="small muted">Restart MSFS, start a free flight at ${esc(ap)} (or set that position on the world map), take off and fly on to ${esc(a.job.local?a.job.from:a.job.to)}. The flight picks up again as soon as you're airborne.</p><div class="row" style="gap:8px"><button class="btn sm" data-act="hold-copy">Copy position</button><button class="btn sm ghost" data-act="hold-end">End this flight, no penalty</button></div></section>`); });
+  m.insertAdjacentHTML('afterbegin', `<section class="panel hold"><p class="label">Flight on hold</p><h2>${S.simState==='waiting'?'MSFS is paused. Nothing is lost.':'MSFS dropped out. Nothing is lost.'}</h2><p>Your last position: <b class="mono">${h.lat.toFixed(3)}, ${h.lon.toFixed(3)}</b>, about ${Number(Math.round(d)).toLocaleString()} nm from ${esc(ap)}, at ${h.alt.toLocaleString()} ft, heading ${String(h.hdg).padStart(3,'0')}°, ${h.ias} kt.</p><p class="small muted">${S.simState==='waiting'?'Unpause and fly on. If you left the flight, start':'Restart MSFS, start'} a free flight at ${esc(ap)} (or set that position on the world map), take off and fly on to ${esc(a.job.local?a.job.from:a.job.to)}. The flight picks up again as soon as you're airborne.</p><div class="row" style="gap:8px"><button class="btn sm" data-act="hold-copy">Copy position</button><button class="btn sm ghost" data-act="hold-end">End this flight, no penalty</button></div></section>`); });
 document.addEventListener('click', async e=>{ const a=S.st&&S.st.active; if(!a||!a.hold) return; if(e.target.closest('[data-act="hold-copy"]')){ try{ await navigator.clipboard.writeText(`${a.hold.lat.toFixed(5)}, ${a.hold.lon.toFixed(5)}`); toast('Position copied.'); }catch(_){} }
   if(e.target.closest('[data-act="hold-end"]')){ const b=e.target.closest('[data-act="hold-end"]'); if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Click again to end it'; return; } S.st.active=null; save(); S.view=a.job.kind==='story'?'story':'board'; render(); toast('Flight ended. No pay, no penalty. You can fly it again any time.'); } });
 
@@ -13390,14 +13402,16 @@ html:root body main .ring .grade{color:currentColor!important;font-family:"TW Si
 html:root body main td .chip.sea{background:transparent!important;color:#7fd0c4!important;border:0!important;padding:0!important;font-size:11px!important;opacity:.8}
 </style>`);
 /* the header never runs off the screen: on narrow windows or with large text, the least important readouts step aside */
-(function(){ const fit=()=>{ const t=document.querySelector('.topbar'); if(!t) return; const row=t.querySelector('.cb-row')||t; t.classList.remove('tb1','tb2','tb3','tb4');
-  for(const k of ['tb1','tb2','tb3','tb4']){ if(document.documentElement.scrollWidth<=innerWidth+1 && row.scrollWidth<=row.clientWidth+1) break; t.classList.add(k); } };
+(function(){ const fit=()=>{ const t=document.querySelector('.topbar'); if(!t) return; const row=t.querySelector('.cb-row')||t; t.classList.remove('tb1','tb2','tb3','tb4','tb5','tb6');
+  for(const k of ['tb1','tb2','tb3','tb4','tb5','tb6']){ if(document.documentElement.scrollWidth<=innerWidth+1 && row.scrollWidth<=row.clientWidth+1) break; t.classList.add(k); } };
   AFTER_RENDER.push(fit); addEventListener('resize', ()=>{ clearTimeout(fit._t); fit._t=setTimeout(fit,80); }); })();
 document.head.insertAdjacentHTML('beforeend', `<style id="tbfit">
 .topbar.tb1 .cb-hud > .cb-ro:first-child{display:none!important}
 .topbar.tb2 .cb-hud .cb-sim{display:none!important}
 .topbar.tb3 .cb-tabs a,.topbar.tb3 .cb-tabs button{padding-left:7px!important;padding-right:7px!important;letter-spacing:.04em!important}
 .topbar.tb4 .cb-hud .dirty-chip small,.topbar.tb4 .cb-hud .cb-ro small{display:none!important}
+.topbar.tb5 .cb-hud .dirty-chip{display:none!important}
+.topbar.tb6 .cb-hud .cb-ro:not(.cash){display:none!important}
 </style>`);
 /* "click again to confirm" buttons survive a re-render: the armed state lives in S, not on the button */
 (function(){ const SEL='[data-act="ng-start"],[data-act="slot-del"],[data-act="bk-restore"],[data-act="lic-off"],[data-act="hold-end"],[data-act="w-sell"],[data-ts="new"]';
@@ -14641,6 +14655,8 @@ AFTER_RENDER.push(function boardJobsFirst(){ try{ if(S.view!=='board') return; c
   try{ if(F){ const fresh=[]; for(const e of F.ledger){ if(e===top) break; fresh.push(e); }
     /* achievement and plot-twist money was in your cash and on the Money page, but not in the result's total or the logbook */
     const o=st.last&&st.last.out; if(o) fresh.filter(e=>/^(Achievement rewards?: |Plot twist$)/.test(e.m||'')).forEach(e=>{ o.pay+=e.a; o.gift=(o.gift||0)+e.a; if(st.log[0]) st.log[0].pay+=e.a; if(e.m!=='Plot twist') o.notes.push(`${e.m}. +${money(e.a)}.`); });
+    /* a customs payoff or lawyers' bill at the end of a flight is one of its costs */
+    if(o){ const po=fresh.filter(e=>e.c==='Payoffs').reduce((n,e)=>n+e.a,0); if(po<0) o.costs=(o.costs||0)-po; }
     if(fresh.length) setTimeout(()=>{ try{ fresh.forEach(e=>{ if(e.d===st.day && st.clock>e.t) e.t=st.clock; }); save(); }catch(_){} }, 0); } }catch(_){} return r; }; })();
 
 // 0.99.204 bug sweep
@@ -15166,5 +15182,6 @@ AFTER_RENDER.push(function demoActLabel(){ const st=S.st; if(!st || S.view!=='st
 })();
 
 /* game update downloaded in the background: offer a quick reload */
-(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} if(document.querySelector('.title-screen') && !(S.st&&S.st.active&&S.st.active.started)){ Promise.resolve(twNative.restartGame()).catch(()=>{}); setTimeout(()=>location.reload(), 2500); return; }   /* 0.99.226: still on the title screen, so open the new version straight away instead of leaving an old one running */ const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Calm Hands ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} d.querySelector('button').textContent='Reloading…'; Promise.resolve(twNative.restartGame()).catch(()=>{}); setTimeout(()=>location.reload(), 2500); }; document.body.appendChild(d); }); })();
+(function(){ if(!window.twNative || !twNative.onGameUpdated) return; twNative.onGameUpdated(v=>{ try{ save(); }catch(_){} const typing=[...document.querySelectorAll('.title-screen input,.title-screen textarea,main.setup2 input[type=text],#pname')].some(i=>i===document.activeElement||(/^(text|)$/.test(i.type||'')&&i.value));   /* never while someone is filling in their name */
+  if(!typing && document.querySelector('.title-screen') && !(S.st&&S.st.active&&S.st.active.started)){ Promise.resolve(twNative.restartGame()).catch(()=>{}); setTimeout(()=>location.reload(), 2500); return; }   /* 0.99.226: still on the title screen, so open the new version straight away instead of leaving an old one running */ const d=document.createElement('div'); d.className='upd-bar'; d.innerHTML=`<b>Calm Hands ${v} is ready.</b> <span>Your career is saved.</span><button class="btn sm primary">Reload now</button>`; d.querySelector('button').onclick=()=>{ try{ save(); }catch(_){} d.querySelector('button').textContent='Reloading…'; Promise.resolve(twNative.restartGame()).catch(()=>{}); setTimeout(()=>location.reload(), 2500); }; document.body.appendChild(d); }); })();
 </script></body></html>
