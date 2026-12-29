@@ -1021,7 +1021,7 @@ const REGIONS = {
   LONG:{name:`Long haul: US Northeast, Midwest & Europe`, unlock:'JET'}
 };
 const COUNTRY = {
-  SXM:`Sint Maarten (NL)`,MAF:`Saint-Martin (FR)`,BLM:`St. Barthélemy (FR)`,AIA:`Anguilla (UK)`,BES:`Caribbean Netherlands`,KNA:`St Kitts & Nevis`,ATG:`Antigua & Barbuda`,MSR:`Montserrat (UK)`,GLP:`Guadeloupe (FR)`,DMA:`Dominica`,MTQ:`Martinique (FR)`,LCA:`St Lucia`,BRB:`Barbados`,VCT:`St Vincent & the Grenadines`,GRD:`Grenada`,TTO:`Trinidad & Tobago`,ABW:`Aruba (NL)`,CUW:`Curaçao (NL)`,PRI:`Puerto Rico (US)`,VIR:`US Virgin Islands`,VGB:`British Virgin Islands`,DOM:`Dominican Republic`,JAM:`Jamaica`,CYM:`Cayman Islands (UK)`,TCA:`Turks & Caicos (UK)`,BHS:`The Bahamas`,USA:`United States`,MEX:`Mexico`,BLZ:`Belize`,CRI:`Costa Rica`,PAN:`Panama`,GBR:`United Kingdom`,FRA:`France`,NLD:`Netherlands`,ESP:`Spain`
+  SXM:`Sint Maarten (NL)`,MAF:`Saint-Martin (FR)`,BLM:`St. Barthélemy (FR)`,AIA:`Anguilla (UK)`,BES:`Caribbean Netherlands`,KNA:`St. Kitts & Nevis`,ATG:`Antigua & Barbuda`,MSR:`Montserrat (UK)`,GLP:`Guadeloupe (FR)`,DMA:`Dominica`,MTQ:`Martinique (FR)`,LCA:`St. Lucia`,BRB:`Barbados`,VCT:`St. Vincent & the Grenadines`,GRD:`Grenada`,TTO:`Trinidad & Tobago`,ABW:`Aruba (NL)`,CUW:`Curaçao (NL)`,PRI:`Puerto Rico (US)`,VIR:`US Virgin Islands`,VGB:`British Virgin Islands`,DOM:`Dominican Republic`,JAM:`Jamaica`,CYM:`Cayman Islands (UK)`,TCA:`Turks & Caicos (UK)`,BHS:`The Bahamas`,USA:`United States`,MEX:`Mexico`,BLZ:`Belize`,CRI:`Costa Rica`,PAN:`Panama`,GBR:`United Kingdom`,FRA:`France`,NLD:`Netherlands`,ESP:`Spain`
 };
 // Customs zones: flights inside one zone need no customs stop in this game.
 const ZONE = c => ({PRI:'US',VIR:'US',USA:'US',MAF:'FR',BLM:'FR',GLP:'FR',MTQ:'FR',FRA:'FR'}[c] || c);
@@ -1033,7 +1033,7 @@ const AP = {
   TQPF:{n:`Clayton J. Lloyd Intl`,isl:`Anguilla`,c:'AIA',r:'LEE',lat:18.2048,lon:-63.0551,el:127,rw:[['10/28',5462]],note:`Low, flat coral island ringed with shoals in every shade of turquoise. Only ten miles from St. Martin.`},
   TNCS:{n:`Juancho E. Yrausquin`,isl:`Saba`,c:'BES',r:'LEE',lat:17.6450,lon:-63.2200,el:60,rw:[['12/30',1312]],q:'Q_SABA',note:`The shortest commercial runway in the world: 1,312 ft with cliffs dropping into the sea at both ends. STOL aircraft and the Saba qualification only.`},
   TNCE:{n:`F.D. Roosevelt`,isl:`Sint Eustatius`,c:'BES',r:'LEE',lat:17.4965,lon:-62.9794,el:129,rw:[['06/24',4265]],note:`Quiet strip beside The Quill, a dormant volcano that stirs up mechanical turbulence when the trades blow.`},
-  TKPK:{n:`Robert L. Bradshaw`,isl:`St Kitts`,c:'KNA',r:'LEE',lat:17.3112,lon:-62.7187,el:170,rw:[['07/25',8002]],note:`Mount Liamuiga's cloud cap often drifts across the island. Long runway, easy arrival.`},
+  TKPK:{n:`Robert L. Bradshaw`,isl:`St. Kitts`,c:'KNA',r:'LEE',lat:17.3112,lon:-62.7187,el:170,rw:[['07/25',8002]],note:`Mount Liamuiga's cloud cap often drifts across the island. Long runway, easy arrival.`},
   TKPN:{n:`Vance W. Amory`,isl:`Nevis`,c:'KNA',r:'LEE',lat:17.2057,lon:-62.5899,el:14,rw:[['10/28',4003]],note:`Nevis Peak towers to the right of the approach to 10. Small, friendly and popular with private jets.`},
   TAPA:{n:`V.C. Bird Intl`,isl:`Antigua`,c:'ATG',r:'LEE',lat:17.1367,lon:-61.7927,el:62,rw:[['07/25',9003]],note:`Regional hub and the old home of LIAT. Good fuel, maintenance and customs.`},
   TAPH:{n:`Codrington`,isl:`Barbuda`,c:'ATG',r:'LEE',lat:17.6356,lon:-61.8286,el:15,rw:[['11/29',3000]],note:`Flat, remote and pink-sand beautiful. Often gusty, with nothing to break the trade winds.`},
@@ -1041,10 +1041,10 @@ const AP = {
   TFFR:{n:`Pointe-à-Pitre`,isl:`Guadeloupe`,c:'GLP',r:'LEE',lat:16.2653,lon:-61.5318,el:36,rw:[['12/30',11499]],note:`French international airport with a very long runway. French ATC; arrivals from outside the EU clear customs here.`},
   TDPD:{n:`Douglas-Charles`,isl:`Dominica`,c:'DMA',r:'WIN',lat:15.5470,lon:-61.3000,el:73,rw:[['09/27',6200]],note:`On the rugged windward coast of the "Nature Isle". Rainforest showers build fast over the mountains.`},
   TFFF:{n:`Aimé Césaire`,isl:`Martinique`,c:'MTQ',r:'WIN',lat:14.5910,lon:-61.0032,el:16,rw:[['10/28',10827]],note:`Mont Pelée dominates the north of the island. French ATC and EU customs.`},
-  TLPC:{n:`George F. L. Charles`,isl:`St Lucia (Castries)`,c:'LCA',r:'WIN',lat:14.0202,lon:-60.9929,el:22,rw:[['09/27',5700]],note:`Downtown Castries strip squeezed between hills and the sea. Popular with island-hoppers.`},
-  TLPL:{n:`Hewanorra Intl`,isl:`St Lucia (Vieux Fort)`,c:'LCA',r:'WIN',lat:13.7332,lon:-60.9526,el:14,rw:[['10/28',9000]],note:`Southern tip of St Lucia. The twin Pitons are a short sightseeing hop up the coast.`},
+  TLPC:{n:`George F. L. Charles`,isl:`St. Lucia (Castries)`,c:'LCA',r:'WIN',lat:14.0202,lon:-60.9929,el:22,rw:[['09/27',5700]],note:`Downtown Castries strip squeezed between hills and the sea. Popular with island-hoppers.`},
+  TLPL:{n:`Hewanorra Intl`,isl:`St. Lucia (Vieux Fort)`,c:'LCA',r:'WIN',lat:13.7332,lon:-60.9526,el:14,rw:[['10/28',9000]],note:`Southern tip of St. Lucia. The twin Pitons are a short sightseeing hop up the coast.`},
   TBPB:{n:`Grantley Adams Intl`,isl:`Barbados`,c:'BRB',r:'WIN',lat:13.0746,lon:-59.4925,el:169,rw:[['09/27',11000]],note:`The easternmost island, with the trades blowing almost straight down runway 09. British Airways' Concorde once flew here from London.`},
-  TVSA:{n:`Argyle Intl`,isl:`St Vincent`,c:'VCT',r:'WIN',lat:13.1567,lon:-61.1499,el:136,rw:[['03/21',9000]],note:`St Vincent's newer international airport on the windward coast.`},
+  TVSA:{n:`Argyle Intl`,isl:`St. Vincent`,c:'VCT',r:'WIN',lat:13.1567,lon:-61.1499,el:136,rw:[['03/21',9000]],note:`St. Vincent's newer international airport on the windward coast.`},
   TVSB:{n:`J.F. Mitchell`,isl:`Bequia`,c:'VCT',r:'WIN',lat:12.9884,lon:-61.2620,el:15,rw:[['12/30',3609]],note:`Built partly on reclaimed land with water at both ends. A Grenadines classic.`},
   TVSM:{n:`Mustique`,isl:`Mustique`,c:'VCT',r:'WIN',lat:12.8879,lon:-61.1802,el:8,rw:[['09/27',3300]],note:`A private island for the very wealthy. Short runway with a hill on the approach. Landing permission must be arranged in advance.`},
   TVSC:{n:`Canouan`,isl:`Canouan`,c:'VCT',r:'WIN',lat:12.6990,lon:-61.3424,el:11,rw:[['03/21',5900]],note:`Resort island with a long runway for its size, popular with private jets.`},
@@ -1105,7 +1105,7 @@ const AP = {
   WJVD:{n:`White Bay (water)`,isl:`Jost Van Dyke, BVI`,c:'VGB',r:'VI',lat:18.4440,lon:-64.7560,el:0,water:true,note:`Calm anchorage off the beach bars. Land well clear of moored boats and swimmers.`},
   WSTN:{n:`Big Major Cay (water)`,isl:`Exumas, Bahamas`,c:'BHS',r:'BAH',lat:24.1830,lon:-76.4570,el:0,water:true,note:`Pig Beach. Shallow, gin-clear water. Watch for sandbars and curious pigs.`},
   WLAC:{n:`Lac Bay (water)`,isl:`Bonaire`,c:'BES',r:'ABC',lat:12.1050,lon:-68.2310,el:0,water:true,note:`Shallow lagoon behind a reef on Bonaire's windward side. Windsurfers everywhere, so stay alert.`},
-  WTOB:{n:`Tobago Cays (water)`,isl:`St Vincent & the Grenadines`,c:'VCT',r:'WIN',lat:12.6320,lon:-61.3560,el:0,water:true,note:`Protected marine park inside Horseshoe Reef. Land in open water, away from boats and turtles.`}
+  WTOB:{n:`Tobago Cays (water)`,isl:`St. Vincent & the Grenadines`,c:'VCT',r:'WIN',lat:12.6320,lon:-61.3560,el:0,water:true,note:`Protected marine park inside Horseshoe Reef. Land in open water, away from boats and turtles.`}
 };
 // Aircraft (MSFS 2024 default fleet). Numbers are approximate, for planning in this game. Check each aircraft's own EFB.
 // cls drives pay & ops costs. fuel: avgas | jeta | elec. burn in lb/hr.
@@ -1124,13 +1124,13 @@ const AC = {
   C208:{n:`Cessna 208B Grand Caravan EX`,cls:'turbo',req:['COMM','TURB'],pax:9,useful:3500,cruise:170,burn:390,fuel:'jeta',range:900,rwy:2500,xw:20,price:2600000,op:650,v:`Vr 70 · Vy 104 · Cruise 170 · Approach 85 KIAS`,note:`Rugged single turboprop. The king of island cargo and commuter work.`},
   DA62:{n:`Diamond DA62`,cls:'twin',req:['COMM','ME'],pax:6,useful:1500,cruise:170,burn:96,fuel:'jeta',range:1200,rwy:2500,xw:25,price:1400000,op:380,v:`Vr 80 · Vmc 76 · Vyse 85 · Cruise 170 · Approach 85 KIAS`,note:`Modern diesel twin and your multi-engine classroom. Learn "dead foot, dead engine" here.`},
   DHC6:{n:`de Havilland Canada DHC-6 Twin Otter`,cls:'turbo',req:['COMM','TURB','ME'],pax:19,useful:4500,cruise:150,burn:600,fuel:'jeta',range:750,rwy:1300,xw:20,price:6500000,op:900,v:`Vr 75 · Cruise 150 · Approach 75 KIAS`,note:`STOL twin turboprop. Island airlines fly these into Saba and St. Barth every day.`},
-  PC12:{n:`Pilatus PC-12 NGX`,cls:'turbo',req:['TURB','IR'],pax:8,useful:4000,cruise:270,burn:400,fuel:'jeta',range:1800,rwy:2700,xw:25,price:5200000,op:800,v:`Vr 87 · Vy 120 · Cruise 280 · Approach 100 KIAS`,note:`Pressurized single turboprop with jet-like comfort. The VIP island shuttle.`},
-  TBM:{n:`Daher TBM 930`,cls:'turbo',req:['TURB','IR'],pax:5,useful:2700,cruise:300,burn:400,fuel:'jeta',range:1700,rwy:2400,xw:25,price:4400000,op:850,v:`Vr 90 · Vy 124 · Cruise 320 · Approach 85 KIAS`,note:`One of the fastest single turboprops anywhere. Respect the torque on the takeoff roll.`},
-  KA350:{n:`Beechcraft King Air 350i`,cls:'turbo',req:['TURB','ME','IR'],pax:9,useful:5000,cruise:300,burn:650,fuel:'jeta',range:1800,rwy:3300,xw:25,price:8500000,op:1300,v:`Vr ~100 · Cruise 300 · Vref ~105 KIAS`,note:`Corporate twin turboprop. One pilot up front, airliner comfort in the back.`},
-  DC3:{n:`Douglas DC-3`,cls:'twin',req:['ME','IR'],pax:21,useful:7000,cruise:150,burn:600,fuel:'avgas',range:1000,rwy:3500,xw:15,price:1200000,op:2400,v:`Lift-off ~85 · Cruise 150 · Approach 85 KIAS`,note:`1930s airliner with a tailwheel and radial engines. Vintage charters love it.`},
-  SF50:{n:`Cirrus Vision Jet G2`,cls:'jet',req:['JET'],pax:4,useful:2400,cruise:300,burn:400,fuel:'jeta',range:1200,rwy:3500,xw:16,price:3200000,op:900,v:`Vr ~85 · Cruise 305 · Approach ~90 KIAS`,note:`Single-engine personal jet with a whole-airframe parachute.`},
-  CJ4:{n:`Cessna Citation CJ4`,cls:'jet',req:['JET'],pax:7,useful:5800,cruise:440,burn:1000,fuel:'jeta',range:2100,rwy:3500,xw:25,price:10500000,op:1900,v:`Vr ~105 · Cruise 430 · Vref ~110 KIAS`,note:`A serious business jet: FMS, VNAV and the flight levels.`},
-  ES30:{n:`Heart Aerospace ES-30`,cls:'regional',req:['ATP'],pax:30,useful:7500,cruise:200,burn:0,fuel:'elec',range:216,rwy:3000,xw:25,price:0,op:1000,v:`Cruise ~200 · Approach ~105 KIAS (estimates)`,note:`Experimental electric-hybrid regional airliner. Short range, quiet, and perhaps the future of island hops.`},
+  PC12:{n:`Pilatus PC-12 NGX`,cls:'turbo',req:['TURB','IR'],pax:8,useful:4000,cruise:270,burn:400,fuel:'jeta',range:1800,rwy:2700,xw:25,price:5200000,op:800,v:`Vr 87 · Vy 120 · Cruise 280 KTAS · Approach 100 KIAS`,note:`Pressurized single turboprop with jet-like comfort. The VIP island shuttle.`},
+  TBM:{n:`Daher TBM 930`,cls:'turbo',req:['TURB','IR'],pax:5,useful:2700,cruise:300,burn:400,fuel:'jeta',range:1700,rwy:2400,xw:25,price:4400000,op:850,v:`Vr 90 · Vy 124 · Cruise 320 KTAS · Approach 85 KIAS`,note:`One of the fastest single turboprops anywhere. Respect the torque on the takeoff roll.`},
+  KA350:{n:`Beechcraft King Air 350i`,cls:'turbo',req:['TURB','ME','IR'],pax:9,useful:5000,cruise:300,burn:650,fuel:'jeta',range:1800,rwy:3300,xw:25,price:8500000,op:1300,v:`Vr ~100 · Cruise 300 KTAS · Vref ~105 KIAS`,note:`Corporate twin turboprop. One pilot up front, airliner comfort in the back.`},
+  DC3:{n:`Douglas DC-3`,cls:'twin',req:['ME','IR'],pax:21,useful:7000,cruise:150,burn:600,fuel:'avgas',range:1000,rwy:3500,xw:15,price:1200000,op:2400,v:`Lift-off ~85 · Cruise 150 KTAS · Approach 85 KIAS`,note:`1930s airliner with a tailwheel and radial engines. Vintage charters love it.`},
+  SF50:{n:`Cirrus Vision Jet G2`,cls:'jet',req:['JET'],pax:4,useful:2400,cruise:300,burn:400,fuel:'jeta',range:1200,rwy:3500,xw:16,price:3200000,op:900,v:`Vr ~85 · Cruise 305 KTAS · Approach ~90 KIAS`,note:`Single-engine personal jet with a whole-airframe parachute.`},
+  CJ4:{n:`Cessna Citation CJ4`,cls:'jet',req:['JET'],pax:7,useful:5800,cruise:440,burn:1000,fuel:'jeta',range:2100,rwy:3500,xw:25,price:10500000,op:1900,v:`Vr ~105 · Cruise 430 KTAS · Vref ~110 KIAS`,note:`A serious business jet: FMS, VNAV and the flight levels.`},
+  ES30:{n:`Heart Aerospace ES-30`,cls:'regional',req:['ATP'],pax:30,useful:7500,cruise:200,burn:0,fuel:'elec',range:216,rwy:3000,xw:25,price:0,op:1000,v:`Cruise ~200 KTAS · Approach ~105 KIAS (estimates)`,note:`Experimental electric-hybrid regional airliner. Short range, quiet, and perhaps the future of island hops.`},
   A320:{n:`Airbus A320neo`,cls:'airliner',req:['ATP'],pax:180,useful:74000,cruise:450,burn:5300,fuel:'jeta',range:3400,rwy:6500,xw:38,price:0,op:6000,v:`Vr ~140 · Cruise M0.78 · Vapp ~135 KIAS`,note:`Fly-by-wire workhorse of Caribbean holiday routes.`},
   B38M:{n:`Boeing 737 MAX 8`,cls:'airliner',req:['ATP'],pax:172,useful:80000,cruise:450,burn:5500,fuel:'jeta',range:3500,rwy:7000,xw:33,price:0,op:6200,v:`Vr ~145 · Cruise M0.79 · Vref ~140 KIAS`,note:`The narrowbody you'll see at every island gate.`},
   A321:{n:`Airbus A321LR`,cls:'airliner',req:['ATP'],pax:200,useful:100000,cruise:450,burn:6000,fuel:'jeta',range:4000,rwy:7500,xw:38,price:0,op:6800,v:`Vr ~150 · Cruise M0.78 · Vapp ~140 KIAS`,note:`Long-range single aisle, able to cross the Atlantic.`},
@@ -1404,6 +1404,7 @@ const toR = Math.PI/180;
 function distNm(a,b){ const R=3440.065; const dLat=(b.lat-a.lat)*toR, dLon=(b.lon-a.lon)*toR; const h=Math.sin(dLat/2)**2+Math.cos(a.lat*toR)*Math.cos(b.lat*toR)*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 function bearing(a,b){ const y=Math.sin((b.lon-a.lon)*toR)*Math.cos(b.lat*toR); const x=Math.cos(a.lat*toR)*Math.sin(b.lat*toR)-Math.sin(a.lat*toR)*Math.cos(b.lat*toR)*Math.cos((b.lon-a.lon)*toR); return (Math.atan2(y,x)/toR+360)%360; }
 function dateOf(day){ const d=new Date(DAY0+(day-1)*864e5); return d; }
+function dayAt(day, min){ return (Number(day)||0)+Math.max(0, Math.floor((Number(min)||0)/1440)); }   /* a clock that has run past midnight (1470 = 12:30 AM) is already the next day */
 function dateTxt(day){ const d=dateOf(day); return d.toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}); }
 function monthOf(day){ return dateOf(day).getUTCMonth(); } // 0-11
 function wpickArr(arr){ const tot=arr.reduce((s,a)=>s+(a.w||1),0); let r=Math.random()*tot; for(const a of arr){ r-=(a.w||1); if(r<=0) return a; } return arr[arr.length-1]; }
@@ -1727,7 +1728,7 @@ function rankOf(st){ const h=st.minutes/60; let r=RANKS[0]; for(const x of RANKS
 
 /* ---------- festivals (career calendar starts 1 June 2026) ---------- */
 const FESTIVALS = [
-  {n:`St Kitts Music Festival`,ap:'TKPK',from:[5,25],to:[5,28],blurb:`Three nights of soca, reggae and R&B in Basseterre. Every hotel is full and every charter is booked.`},
+  {n:`St. Kitts Music Festival`,ap:'TKPK',from:[5,25],to:[5,28],blurb:`Three nights of soca, reggae and R&B in Basseterre. Every hotel is full and every charter is booked.`},
   {n:`Antigua Carnival`,ap:'TAPA',from:[6,24],to:[7,4],blurb:`Ten days of mas bands, steel pan and J'ouvert at dawn. Visitors pour in from the whole region.`},
   {n:`Crop Over: Grand Kadooment`,ap:'TBPB',from:[7,1],to:[7,4],blurb:`Barbados's harvest festival ends with costumed bands dancing down the Spring Garden Highway.`},
   {n:`Carriacou Regatta`,ap:'TGPZ',from:[7,1],to:[7,4],blurb:`Wooden sloops race around the island, and the tiny airstrip sees more traffic than all year.`},
@@ -2791,7 +2792,7 @@ function flightNoBase(job){ let h=0; for(const ch of job.id) h=(h*31+ch.charCode
 function planLinks(job){
   if(job.local || AP[job.to].water || (AP[job.from]&&AP[job.from].water)) return '';   /* a water landing area has no real ICAO code for SimBrief or SkyVector */
   const t = ICAO_TYPE[job.ac]; const sb = `https://dispatch.simbrief.com/options/custom?orig=${job.from}&dest=${job.to}${t?`&type=${t}`:''}`; const sv = `https://skyvector.com/?fpl=${job.from}%20${job.to}`;
-  return `<div class="row small"><a class="btn sm ghost" href="${sb}" target="_blank" rel="noopener">Plan in SimBrief ↗</a><a class="btn sm ghost" href="${sv}" target="_blank" rel="noopener">View on SkyVector ↗</a></div>`;
+  return `<div class="row small" style="margin-top:8px"><a class="btn sm ghost" href="${sb}" target="_blank" rel="noopener">Plan in SimBrief ↗</a><a class="btn sm ghost" href="${sv}" target="_blank" rel="noopener">View on SkyVector ↗</a></div>`;
 }
 
 /* ---------- score ring ---------- */
@@ -3119,7 +3120,7 @@ function flightCardBase(st){
   stats.forEach((s,i)=>{ const x=76+i*155, y=430; g.fillStyle='rgba(255,255,255,.08)'; roundRect(g,x,y,140,86,14); g.fill();
     g.fillStyle='rgba(255,255,255,.6)'; g.font=`700 12px ${body}`; g.fillText(s[0].toUpperCase(),x+14,y+28);
     g.fillStyle='#fff'; g.font=`600 ${s[1].length>9?18:22}px ${mono}`; g.fillText(s[1],x+14,y+62); });
-  g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 17px ${body}`; { const tail=` · ${AC[job.ac].n} · ${dateTxt(st.day)}`; let nm=String(st.pilot.name||''); while(nm.length>1 && g.measureText(nm+tail).width>590) nm=nm.slice(0,-1); if(nm!==String(st.pilot.name||'')) nm=nm.replace(/\s+$/,'')+'…'; g.fillText(nm+tail,76,560); }   /* shorten the name, never the date */
+  g.fillStyle='rgba(255,255,255,.75)'; g.font=`500 17px ${body}`; { const tail=` · ${AC[job.ac].n} · ${dateTxt(dayAt(st.day,job.dep))}`; let nm=String(st.pilot.name||''); while(nm.length>1 && g.measureText(nm+tail).width>590) nm=nm.slice(0,-1); if(nm!==String(st.pilot.name||'')) nm=nm.replace(/\s+$/,'')+'…'; g.fillText(nm+tail,76,560); }   /* shorten the name, never the date */
   // grade ring
   const cx=960, cy=190, r=110; g.lineWidth=18; g.strokeStyle='rgba(255,255,255,.18)'; g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.stroke();
   const gc={A:'#43d17f',B:'#43b8ad',C:'#f2b14a',D:'#ff7a55',F:'#ff5b4b'}[res.grade]||'#fff';
@@ -3767,7 +3768,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.239';
+const TW_VERSION = '0.99.240';
 
 /* ---------- live map ---------- */
 
@@ -3815,11 +3816,13 @@ window.addEventListener('error', e=>logErr(`${e.message} @ ${(e.filename||'').sp
 window.addEventListener('unhandledrejection', e=>logErr(`Promise: ${e.reason && (e.reason.message||e.reason.code||e.reason)}`));
 /* a short trail of what happened before a crash: toasts, page changes, errors */
 const TW_TRAIL=[]; function trail(k,v){ TW_TRAIL.push([new Date().toISOString().slice(11,19), k, String(v).slice(0,160)]); if(TW_TRAIL.length>50) TW_TRAIL.shift(); }
+/* reports can end up on the public issue tracker: the pilot's name stays out of everything but the player's own note */
+function reportSafe(k,v){ if(k==='note' || typeof v!=='string') return v; const n=((S.st||{}).pilot||{}).name; return n ? v.split(n).join('(pilot)') : v; }
 function buildReport(note){ const st=S.st||{}; return JSON.stringify({ app:'Calm Hands', version:TW_VERSION, standalone:!!window.TW_STANDALONE, at:new Date().toISOString(), note,
   sim:{state:S.simState, bridge:S.sim&&S.sim.version, connected:S.sim&&S.sim.connected, aircraft:S.sim&&S.sim.aircraft&&S.sim.aircraft.title},
   feedback:(st.feedback||[]).slice(-30),
   career:{day:st.day, loc:st.loc, flights:st.flights, minutes:st.minutes, difficulty:st.difficulty, active:st.active?{title:st.active.job.title, ac:st.active.job.ac, from:st.active.job.from, to:st.active.job.to}:null},
-  errors:errLog(), screen:`${innerWidth}x${innerHeight}`, ua:navigator.userAgent, trail:TW_TRAIL.slice() }, null, 2); }
+  errors:errLog(), screen:`${innerWidth}x${innerHeight}`, ua:navigator.userAgent, trail:TW_TRAIL.slice() }, reportSafe, 2); }
 /* the beta's feedback channel: a prefilled issue on the public repo (issue forms take field values from the URL) */
 const TW_ISSUES='https://github.com/calmhands/calmhands.github.io/issues/new';
 function issueUrl(note, rep){ const first=(note||'').trim().split('\n')[0].slice(0,80);
@@ -4158,7 +4161,7 @@ function profileView(){
     <div class="pf-tiles">${tile('Hours',(Math.floor(P.hours*10+1e-9)/10).toFixed(1))}${tile('Flights',P.flights)}${tile('Distance',P.nm.toLocaleString(),'nm')}${tile('Airports',`${P.visited.length}/${P.apTotal}`)}${tile('Avg touchdown',P.avgFpm!=null?P.avgFpm:'—','fpm, MSFS-verified')}${tile('Best landing',P.best!=null?P.best:'—','fpm')}${tile('Grade A',P.aPct+'%','of flights')}${tile('Achievements',`${P.ach}/${P.achTotal}`)}${tile('Story',`${P.chapters}/${P.chTotal}`,'chapters')}${tile('Earned',money(P.earned))}</div>
     <div class="grid-2">
       <section class="panel stack"><h3>Islands you've landed on</h3>${visitedMap(st)}<p class="tiny muted">${P.visited.length?P.visited.map(k=>esc(AP[k].isl.replace(/\s*\(.*\)/,''))).filter((v,i,a)=>a.indexOf(v)===i).join(' · '):'Your first landing goes here.'}</p></section>
-      <div class="stack"><section class="panel stack"><h3>Hours by aircraft</h3>${acRows.length?acRows.map(k=>`<div class="pf-bar"><span>${esc(AC[k].n)}</span><div><i style="width:${(P.byAc[k]/maxM*100).toFixed(0)}%"></i></div><b class="mono">${(P.byAc[k]/60).toFixed(1)} h</b></div>`).join(''):'<p class="small muted">Fly a few jobs to fill this in.</p>'}</section>
+      <div class="stack"><section class="panel stack"><h3>Hours by aircraft</h3>${acRows.length?acRows.map(k=>`<div class="pf-bar"><span>${esc(AC[k].n)}</span><div><i style="width:${(P.byAc[k]/maxM*100).toFixed(0)}%"></i></div><b class="mono">${(Math.floor(P.byAc[k]/6)/10).toFixed(1)} h</b></div>`).join(''):'<p class="small muted">Fly a few jobs to fill this in.</p>'}</section>
         <section class="panel stack"><h3>Landings</h3>${lands.map(([k,v])=>`<div class="pf-bar"><span>${esc((LANDING[k]&&LANDING[k].n||k).split(' (')[0])}</span><div><i class="l-${k}" style="width:${(v/lmax*100).toFixed(0)}%"></i></div><b class="mono">${v}</b></div>`).join('')}</section></div>
     </div>
     ${safeHTML(()=>weeklyPanel(st))}
@@ -4481,7 +4484,7 @@ ARCH.push(
  {id:'surveyor',label:`Survey flight`,kind:'pax',w:3,cls:['ga','hp','stol','twin','turbo'],need:'COMM',pax:[1,2],cargo:[80,250],local:true,
   story:c=>({title:`Coastline survey off ${c.from.isl}`,client:`${P_(NAMES.first)} ${P_(NAMES.last)}, coastal engineer`,paras:[`The government is mapping beach erosion on ${c.from.isl} after last season's swells. A coastal engineer needs the shoreline photographed in straight, level passes at exactly the same altitude.`,`It's a precision job: hold altitude within 100 ft and heading within 5° on each pass, and you'll save them a second trip. Wander, and they'll politely ask you to fly the whole coast again.`]})},
  {id:'sail',label:`Sailing crew change`,kind:'pax',w:4,cls:['ga','hp','twin','turbo','amph','bush'],need:'PPL',pax:[2,4],cargo:[100,260],
-  story:c=>({title:`Crew change for a yacht in ${c.to.isl}`,client:`Skipper ${P_(NAMES.first)} ${P_(NAMES.last)}`,paras:[`A delivery yacht is leaving ${c.to.isl} for the Panama Canal at dawn, and half the crew is still on ${c.from.isl} with their sea bags. Sea bags are soft, heavy and wet.`,`The skipper wants them aboard by sunset. Weigh the bags: sailors always underestimate.`]})},
+  story:c=>({title:`Crew change for a yacht off ${c.to.isl}`,client:`Skipper ${P_(NAMES.first)} ${P_(NAMES.last)}`,paras:[`A delivery yacht is leaving ${c.to.isl} for the Panama Canal at dawn, and half the crew is still on ${c.from.isl} with their sea bags. Sea bags are soft, heavy and wet.`,`The skipper wants them aboard by sunset. Weigh the bags: sailors always underestimate.`]})},
  {id:'chef',label:`Chef's market run`,kind:'cargo',w:4,cls:['ga','stol','hp','bush','turbo'],need:'PPL',pax:[0,1],cargo:[120,420],
   story:c=>{const ch=`Chef ${P_(NAMES.first)}`; return{title:`Fresh catch for ${c.to.isl}`,client:`${ch}, ${P_(['Le Bleu','Salt & Coral','The Driftwood','Casa Marea'])}`,paras:[`${ch} runs the hardest table to book on ${c.to.isl}, and tonight's menu depends on a cooler of snapper, lobster and wahoo from the ${c.from.isl} fish market.`,`Ice melts and fish don't wait. The chef says if it arrives cold, there's a table for you any night this season.`]}}},
  {id:'priest',label:`Sunday service`,kind:'pax',w:2,cls:['ga','stol','hp','bush'],need:'PPL',pax:[1,2],cargo:[20,60],
@@ -4516,7 +4519,7 @@ function jobPerHour(j){ const est=j.est||plan(j).est; return j.pay / Math.max(0.
 document.addEventListener('change', e=>{ const s=e.target.closest('[data-act="bp"]'); if(!s) return; const p=boardPrefs(); p[s.dataset.k]=s.value; setBoardPrefs(p); S.keepScroll=true; render(); });
 
 /* ---- difficulty with teeth ---- */
-DIFF.casual.d = 'Forgiving: landings up to 450 fpm count as firm, rough rides cost less, fewer surprises.';
+DIFF.casual.d = 'Forgiving: landings under 600 fpm count as firm, rough rides cost less, fewer surprises.';
 DIFF.standard.d = 'The career as designed.';
 DIFF.expert.d = 'Stricter landing grades, the right fuel and aircraft loaded before you start, fines for landing below legal reserve, more in-flight surprises, and 15% extra pay.';
 
@@ -4792,7 +4795,7 @@ document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="gui
 const WEEKEND = [
   {id:'flyin', n:'Anguilla Fly-In', ap:'TQPF', d:'Pilots from across the islands park wingtip to wingtip on the ramp. Barbecue, bad jokes and a spot-landing contest.'},
   {id:'regatta', n:'Antigua Sailing Week', ap:'TAPA', d:'Hundreds of yachts, thousands of sailors, and every one of them needs to get to English Harbour.'},
-  {id:'jazz', n:'St Lucia Jazz Weekend', ap:'TLPL', d:'Musicians, fans and a lot of instrument cases. Charters into Hewanorra are booked solid.'},
+  {id:'jazz', n:'St. Lucia Jazz Weekend', ap:'TLPL', d:'Musicians, fans and a lot of instrument cases. Charters into Hewanorra are booked solid.'},
   {id:'bonefish', n:'Bahamas Bonefish Classic', ap:'MYAM', d:'Anglers from Florida want the flats at dawn. Rods are long; tempers are short.'},
   {id:'carnival', n:'Carnival in Trinidad', ap:'TTPP', d:'Costumes, steel pans and the biggest party in the Caribbean. Everyone is flying to Port of Spain.'},
   {id:'airshow', n:'San Juan Air Show', ap:'TJSJ', d:'Warbirds, aerobatic teams and a crowd on the beach. Spectators and performers both need lifts.'},
@@ -4883,7 +4886,7 @@ const ATC_WHO = /^(Ground|Radio|ATC|Approach|Tower|Center|Departure)$/i;
 /* ---- 5 + 6 + 7. load the plane, suggested parking and the sim clock, also once the flight has started ---- */
 const PARK_PREF = { ga:['ramp_ga_small','ramp_ga','ramp_ga_medium'], stol:['ramp_ga_small','ramp_ga','ramp_ga_medium'], amph:['ramp_ga_small','ramp_ga','dock_ga'], hp:['ramp_ga_small','ramp_ga','ramp_ga_medium'], bush:['ramp_ga_medium','ramp_ga','ramp_ga_small'],
   twin:['ramp_ga_medium','ramp_ga','ramp_ga_large'], turbo:['ramp_ga_medium','ramp_ga_large','ramp_ga'], jet:['ramp_ga_large','ramp_ga_medium','gate_small'], regional:['gate_small','gate_medium','ramp_ga_large'], airliner:['gate_medium','gate_heavy'], widebody:['gate_heavy','gate_medium'] };
-const PARK_LABEL = { ramp_ga:'GA ramp', ramp_ga_small:'GA ramp, small', ramp_ga_medium:'GA ramp, medium', ramp_ga_large:'GA ramp, large', ramp_cargo:'cargo ramp', gate_small:'small gate', gate_medium:'medium gate', gate_heavy:'heavy gate', dock_ga:'seaplane dock', ramp_ga_extra:'GA ramp', gate_extra:'gate' };
+const PARK_LABEL = { ramp_ga:'GA ramp', ramp_ga_small:'GA ramp, small', ramp_ga_medium:'GA ramp, medium', ramp_ga_large:'GA ramp, large', ramp_cargo:'Cargo ramp', gate_small:'Small gate', gate_medium:'Medium gate', gate_heavy:'Heavy gate', dock_ga:'Seaplane dock', ramp_ga_extra:'GA ramp', gate_extra:'gate' };
 S.park = S.park || {};
 function depRunway(job){ try{ const r=rwyAnalysis(job.from, job.wx, job.ac); const e=rwyEnds(job.from).find(x=>x.id===r.rw) || rwyEnds(job.from)[0]; return e||null; }catch(_){ return null; } }
 function suggestParking(job){ const P=S.park[job.from]; const cls=AC[job.ac].cls; const pref=(job.cat==='cargo' && !['ga','stol','amph'].includes(cls)) ? ['ramp_cargo', ...(PARK_PREF[cls]||[])] : (PARK_PREF[cls]||PARK_PREF.ga);
@@ -6267,7 +6270,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="map-back
 
 /* ---- 10. a smooth landing on the story page: the next chapter card glows when it's ready to play ---- */
 (function(){ const s=document.createElement('style'); s.textContent=`
-.hud-brg{position:relative}.hud-brg i{position:absolute;right:12px;top:12px;font-style:normal;font-size:22px;color:#c8962a;transition:transform .6s}
+.hud-brg{position:relative}.hud-brg span{padding-right:26px}.hud-brg i{position:absolute;right:12px;top:12px;font-style:normal;font-size:22px;color:#c8962a;transition:transform .6s}
 .hud-rw b{color:#7cbf6f}.hud-goal{margin:12px 0 0;font-size:14px;color:var(--ink)}.hud-goal span{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#c8962a;margin-right:8px}
 .fhud-cells{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important}
 .deltas{display:grid;gap:10px}.dbar{display:grid;grid-template-columns:60px 1fr 80px;gap:12px;align-items:center;font-size:13px}.db-t{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden;display:flex}.db-t i{display:block;height:100%}.db-new{animation:dbIn 1s ease .3s both}@keyframes dbIn{from{width:0!important}}
@@ -7105,7 +7108,7 @@ function band(){
       <button class="cb-brand" data-act="nav" data-v="story" aria-label="Calm Hands: Story">${LOGO}<b>Calm Hands</b></button>
       <nav class="cb-tabs" aria-label="Main menu">${NAV5.map(tab).join('')}</nav>
       <div class="hud cb-hud">
-        <button class="cb-ro" data-act="nav" data-v="map" title="Open the map"><small>Loc</small><b class="mono">${esc(st.loc)}</b></button>${ro('Day '+st.day,`<span class="cb-date">${dateTxt(st.day)} </span>${hhmm(st.clock)}`,'cb-time')}<button class="cb-ro cash" data-act="nav" data-v="money" title="Open Money"><small>Cash</small><b class="mono">${money(st.cash)}</b></button>
+        <button class="cb-ro" data-act="nav" data-v="map" title="Open the map"><small>Loc</small><b class="mono">${esc(st.loc)}</b></button>${ro('Day '+dayAt(st.day,st.clock),`<span class="cb-date">${dateTxt(dayAt(st.day,st.clock))} </span>${hhmm(st.clock)}`,'cb-time')}<button class="cb-ro cash" data-act="nav" data-v="money" title="Open Money"><small>Cash</small><b class="mono">${money(st.cash)}</b></button>
         ${c.on?`<button class="cb-ro heat-chip ${c.heat>=80?'hot':c.heat>=customsFloor(c)?'warm':'cool'}" data-act="nav" data-v="story" title="${esc(CX_TIPS.Heat)}"><small>Heat</small><b class="mono">${c.heat}</b></button>`:''}
         ${c.dirty>0?`<button class="cb-ro dirty-chip" data-act="nav" data-v="money" title="Cash from network runs that you can't spend openly yet. Launder it on the Money page."><small>Dirty</small><b class="mono">${money(c.dirty)}</b></button>`:''}
         <span class="cb-ro cb-sim ${live?'on':''}" title="${live?'MSFS is connected':'MSFS is not connected'}"><small>Sim</small><b class="mono"><i class="simdot ${live?'on':''}"></i><span id="sim-band">${live?'MSFS live':'Not connected'}</span></b></span>
@@ -7500,7 +7503,7 @@ function rest(st){
   // Heat: Boss rank cools it; hot airports cool off after 3 days
   try{ const c=crime(st); if(c.power>=85) crBump(c,'heat',-2); for(const k in (c.hot||{})) if(st.day-c.hot[k]>3) delete c.hot[k]; }catch(_){}
   // fleet upkeep and crew wages; a safehouse cools Heat
-  try{ const c=crime(st); const L=dailyCosts(st).filter(x=>x[0]!=='Hull insurance'); const tot=L.reduce((s,x)=>s+x[1],0);   /* insurance is billed on its own line each morning (feat-meta); it's in the daily-costs list only so the Money page shows it */ if(tot){ txn(st,-tot,'Operation','Fleet upkeep and crew wages'); const changed=st._lastCosts!==tot; st._lastCosts=tot; if(changed) setTimeout(()=>toast(`Your daily upkeep and wages are now ${money(tot)}.`),400); }   /* told only when the amount changes */
+  try{ const c=crime(st); const L=dailyCosts(st).filter(x=>x[0]!=='Hull insurance'); const tot=L.reduce((s,x)=>s+x[1],0);   /* insurance is billed on its own line each morning (feat-meta); it's in the daily-costs list only so the Money page shows it */ const own=L.every(x=>/^Your /.test(x[0]));   /* only planes of your own: no fleet, no crew */ if(tot){ txn(st,-tot,own?'Hangar & parking':'Operation',own?(L.length===1?L[0][0]:'Hangar and upkeep for your aircraft'):'Fleet upkeep and crew wages'); const changed=st._lastCosts!==tot; st._lastCosts=tot; if(changed) setTimeout(()=>toast(own?`Hangar and upkeep for your aircraft: ${money(tot)} a day.`:`Your daily upkeep and wages are now ${money(tot)}.`),400); }   /* told only when the amount changes */
     const lv=safeLevel(st); if(lv>=0) crBump(c,'heat',-(lv+1)); }catch(_){}
   // lying low while the feds watch cools Heat faster
   try{ if(fedsWatching(st)) crBump(crime(st),'heat',-4); }catch(_){}
@@ -7760,9 +7763,9 @@ function migrate(st){
 
 /* a network run is its own job: no honeymooners or mail sacks from the job it was made from */
 function netBrief(st, j){ const d=st.story.done||{}; const own=(d.CRB && !!(crime(st).flags||{}).war) || !!d.CRT || crime(st).ending==='kingpin'; const to=String(placeName(j.to)).split(',')[0]; const lb=(j.cargo||0).toLocaleString('en-US');
-  j.pax=0; j.cat='cargo'; j.manifest=null; j.arch='network'; j.cargoLabel='taped bundles';
-  const A=own ? [`Your dispatcher texts a tail number and a time. ${lb} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence who already knows your name.`, `This one is yours now, not Castillo's. Keep it quiet, keep it on time, and nobody at ${to} will look twice.`]
-    : [`Castillo's dispatcher texts a tail number and a time. ${lb} lb of taped bundles, no paperwork, delivered to a man at the ${to} fence.`, `Fly it like any other job. Customs is more likely to look at night and when your Heat is high.`];
+  j.pax=0; j.cat='cargo'; j.manifest=null; j.arch='network'; const what=(/ for the network$/.test(j.title||'')?String(j.title).replace(/^For [^:]+: /,'').replace(/ for the network$/,''):'Taped bundles').replace(/^("?)([A-Z])/,(m,q,c)=>q+c.toLowerCase()); j.cargoLabel=what;   /* "Cash bags for the network" used to be briefed as taped bundles */
+  const A=own ? [`Your dispatcher texts a tail number and a time. ${lb} lb of ${what}, no paperwork, delivered to a man at the ${to} fence who already knows your name.`, `This one is yours now, not Castillo's. Keep it quiet, keep it on time, and nobody at ${to} will look twice.`]
+    : [`Castillo's dispatcher texts a tail number and a time. ${lb} lb of ${what}, no paperwork, delivered to a man at the ${to} fence.`, `Fly it like any other job. Customs is more likely to look at night and when your Heat is high.`];
   j.paras=A; j.brief=A; j.desc=A[0]; j.blurb=A[0]; }
 
 /* ===================== LIVE SIM =====================
@@ -8156,7 +8159,7 @@ function resultView(){
         <p class="label">Flight complete · score ${res.score}/100</p>
         <h1 style="font-size:28px">${esc(job.title)}</h1>
         <p class="muted">${esc(job.from)} → ${esc(st.log[0]?.to||job.to)} · ${esc(AC[job.ac].n)} · ${durTxt(res.block)}</p>
-        <div class="row">${f && f.verified?(f.watched?`<span class="chip" title="The game flew this one for you">Watched · ${f.simFpm} fpm</span>`:f.tdEstimated?`<span class="chip" title="MSFS missed the exact touchdown">Touchdown estimated · ${f.simFpm} fpm</span>`:`<span class="chip sea">Verified by MSFS · ${f.simFpm} fpm</span>`):''}${passFail}${out.pay?`<span class="chip ${out.pay>0?'good':'bad'}" title="Everything this flight paid">${out.pay>0?'+'+money(out.pay):'−'+money(-out.pay)}</span>${L.job&&L.job.pay&&out.pay-L.job.pay>=20?`<span class="small muted pay-split">${paySplit(out.base!=null?out.base:L.job.pay, out.pay, out.gift||0)}</span>`:''}`:''}${out.costs?`<span class="chip bad">−${money(out.costs)}</span>`:''}<span class="chip">Reputation ${st.reputation}/100</span></div>
+        <div class="row">${f && f.verified?(f.watched?`<span class="chip" title="The game flew this one for you">Watched · ${f.simFpm} fpm</span>`:f.tdEstimated?`<span class="chip" title="MSFS missed the exact touchdown">Touchdown estimated · ${f.simFpm} fpm</span>`:`<span class="chip sea">Verified by MSFS · ${f.simFpm} fpm</span>`):''}${passFail}${out.pay?`<span class="chip ${out.pay>0?'good':'bad'}" title="Everything this flight paid">${out.pay>0?'+'+money(out.pay):'−'+money(-out.pay)}</span>${L.job&&L.job.pay&&out.pay-L.job.pay>=20?`<span class="small muted pay-split">${paySplit(out.base!=null?out.base:L.job.pay, out.pay, out.gift||0)}</span>`:''}`:''}${out.costs?`<span class="chip bad" title="What this flight cost you. The notes under Flight details say why.">−${money(out.costs)}</span>`:''}<span class="chip">Reputation ${st.reputation}/100</span></div>
       </div></div>${crimeChips?`<div class="row" style="gap: 6px; margin-top: 8px; flex-wrap: wrap;">${crimeChips}</div>`:''}</section>
     ${resultDeltas(st)}${resultHeatWarning(st)}${resultNextBar(st)}
     ${choice}${betaFeedbackHTML(st)}
@@ -8269,7 +8272,7 @@ function boardingPass(st, job, p, a, started, mins, ai){
     <div class="pass-stub" aria-hidden="true">
       <span class="label">Pilot in command</span><b>${esc(st.pilot.name)}</b>
       <span class="label">Seat</span><b>Left</b>
-      <span class="label">Date</span><b class="mono">${dateTxt(st.day)}</b>
+      <span class="label">Date</span><b class="mono">${dateTxt(dayAt(st.day,job.dep))}</b>
       <div class="barcode"></div>
     </div>
   </section>`;
@@ -8281,7 +8284,7 @@ function preflightHTML(job){
   const moving = live && s && s.motion && (!s.motion.onGround || s.motion.gs>2);
   if(started && moving) return `<div class="row between"><div><p class="label">Flight setup</p><h3>Done. You're on your way.</h3></div></div><p class="small muted">Fuel and weights are locked once you're moving.</p>`;
   const C = preflightChecks(job); const get=k=>C.find(c=>c.k===k); const p=plan(job); const R=runwayPlan(job); const wx=job.wx;
-  const fuelGal=(()=>{ const want=Math.max(p.gal*1.3, p.gal+5); const A=AC[job.ac]||{}, dens=p.density||6.7; let cap=Infinity; if(A.burn && A.range && A.cruise) cap=Math.min(cap, A.burn*(A.range/A.cruise+0.75)/dens); if(A.useful) cap=Math.min(cap, (A.useful-(p.payload||0)-(job.contraband||0))/dens); return Math.ceil(Math.max(p.gal, Math.min(want, cap))); })(),   /* the extra 30% is capped by the tanks and by what the aircraft can lift */ payload=Math.max(0,p.payload-170)+(job.contraband||0); const fuel=get('fuel'), time=get('time'), wxc=get('wx'); const park=suggestParking(job);
+  const fuelGal=(()=>{ const want=Math.max(p.gal*1.3, p.gal+5); const A=AC[job.ac]||{}, dens=p.density||6.7; let cap=Infinity; if(A.burn && A.range && A.cruise) cap=Math.min(cap, A.burn*(A.range/A.cruise+0.75)/dens); if(A.useful) cap=Math.min(cap, (A.useful-(p.payload||0)-(job.contraband||0))/dens); return Math.max(Math.ceil(p.gal), Math.min(Math.ceil(want), Math.floor(cap))); })(),   /* the extra 30% is capped by the tanks and by what the aircraft can lift */ payload=Math.max(0,p.payload-170)+(job.contraband||0); const fuel=get('fuel'), time=get('time'), wxc=get('wx'); const park=suggestParking(job);
   if(live) fetchParking(job.from);
   const tile=(cls, icon, title, body, action)=>`<div class="su-tile ${cls}"><div class="su-ic" aria-hidden="true">${icon}</div><div class="su-b"><p class="label">${title}</p>${body}</div>${action?`<div class="su-a">${action}</div>`:''}</div>`;
   /* the airline checkride lands on the ILS runway */
@@ -8293,7 +8296,7 @@ function preflightHTML(job){
     (AC[job.ac]&&AC[job.ac].fuel==='elec') ? tile('todo','🔋','2. Battery &amp; weight', `<b>Battery at 100%</b><p class="tiny">Charge to full before you load in. Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.</p>`, '') : tile(fuel&&fuel.ok?'ok':'todo','⛽','2. Fuel &amp; weight', `<b>${Number(fuelGal).toLocaleString()} gal of fuel</b><p class="tiny">${fuel?esc(fuel.t):'At least '+Number(p.gal).toLocaleString()+' gal: the trip plus a '+(p.reserveMin||30)+'-minute reserve'}. ${payload?`Aboard: ${payload.toLocaleString()} lb of passengers, bags and cargo, plus you.`:'Nobody and nothing aboard but you.'}</p>`, live?`<button class="btn primary" data-act="pf-load" ${S.loading?'disabled':''}>${S.loading?'Loading…':'Load into MSFS'}</button>`:`<span class="tiny muted">Set in the MSFS fuel &amp; payload menu</span>`),
     tile(time? (time.ok?'ok':'todo') : '', '🕙','3. Time of day', `<b>${hhmm(job.dep)} local</b><p class="tiny">${time?esc(time.t):'Set this time in MSFS before you load in.'}</p>`, time&&!time.ok&&time.act?`<button class="btn primary" data-act="${time.act}">${esc(time.actLabel)}</button>`:''),
     tile('rw','🛫','4. Runways', `${rwBig}<p class="tiny">Wind ${pad3(wx.dir)}° at ${wx.spd}${wx.gust?'G'+wx.gust:''} kt · ${R.arr&&R.dep&&!R.dep.water&&!R.arr.water&&R.arr.rw?`takeoff ${esc(R.dep.rw)}: ${esc(windTxt(R.dep))} · landing ${esc(R.arr.rw)}: ${esc(windTxt(R.arr))}`:esc(windTxt(R.dep))}${(R.dep&&R.dep.over)||(R.arr&&R.arr.over)?' · <b class="bad-t">over this aircraft\'s crosswind limit</b>':''}</p>${ils?`<p class="small" style="margin-top:6px"><b>Approach: ILS ${ils}</b>, RNAV ${ils} as backup</p>`:''}`, ''),
-    tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'Add-ons can\'t change the weather in MSFS. Use Live weather in MSFS and the briefing matches it.'):'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
+    tile(wxc&&wxc.ok?'ok':'', '☁','5. Weather', `<b>${esc(wx.n)}</b><p class="tiny">${wxc?esc(wxc.ok?wxc.t:'Add-ons can\'t change the weather in MSFS. Use Live weather in MSFS and the briefing matches it.'):wx.key==='live'?'Read from MSFS at the departure airport.':'Generated for this flight.'}</p>`, wxc&&wxc.act?`<button class="btn" data-act="${wxc.act}">${esc(wxc.actLabel)}</button>`:'')
   ].join('');
   const chipTxt=c=>`${c.ok?'✓':'!'} ${c.t}`;
   const small = C.filter(c=>['sim','pos','ac','park'].includes(c.k)).filter(c=>!(started && /nm from|Moving|Parked|At [A-Z]{4}/.test(chipTxt(c)))).map(c=>`<span class="su-chip ${c.ok?'ok':'no'}" title="${esc(c.d||'')}">${c.ok?'✓':'!'} ${esc(c.t)}</span>`).join('');
@@ -8456,7 +8459,7 @@ function flightView(){
   const setup = `<section class="panel stack preflight fsetup" id="preflight">${preflightHTML(job)}</section>`;
   const briefing = isStory ? '' : `<details class="calm-more"><summary>${job.kind==='check'?'About this checkride':'Client briefing'}</summary><div class="calm-more-in">${briefingSection(job)}</div></details>`;
   /* the flight details drawer (a checkride already lists its tasks above, so they are left out here) */
-  const details = `<details class="calm-more flight-more"><summary>More details: weights, fuel, notices, route and aircraft (optional)</summary><div class="calm-more-in">${(()=>{ try{ const h=dispatchHTML(st, st.active); return dispatchUrgent(h)?'':h.replace('<details class="panel dispatch" ','<details class="panel dispatch dsp-in" open ').replace(/<summary[\s\S]*?<\/summary>/,''); }catch(_){ return ''; } })()}${job.manifest?manifestHTML(job):''}${briefingGrid(st, job, p, false, isCheck)}</div></details>`;
+  const details = `<details class="calm-more flight-more"><summary>More details: weights, fuel, notices, route and aircraft (optional)</summary><div class="calm-more-in">${(()=>{ try{ const h=dispatchHTML(st, st.active); return dispatchUrgent(h)?'':h.replace(/<details class="panel dispatch"[^>]*>/,'<section class="panel dispatch dsp-in">').replace(/<summary[\s\S]*?<\/summary>/,'').replace(/<\/details>(?![\s\S]*<\/details>)/,'</section>'); }catch(_){ return ''; } })()}${job.manifest?manifestHTML(job):''}${briefingGrid(st, job, p, false, isCheck)}</div></details>`;
   return `<main class="wrap stack fade">${skipBar}${hero}${pass}${how}${tasks}${setup}${briefing}${guide}${details}</main>`;
 }
 
@@ -8604,7 +8607,7 @@ function playAction(st, m, availSet, n){
       const rid=need.length?(pre||nextCheckride(st,need[0])||need[0]):null; const rn=rid && typeof checkrideRunwayNote==='function' ? checkrideRunwayNote(st, rid) : null;
       if(rn){ const to=[m.from,'TNCM','TJSJ'].find(k=>k && k!==st.loc && AP[k] && !AP[k].water && checkrideAircraft(Object.assign({},st,{loc:k}),rid).length); const d=to?deadheadCost(st,to):null;
         return {btn: to ? `<button class="btn action" data-act="deadhead" data-to="${to}" ${st.cash<d.cost?'disabled':''}>Travel to ${esc(placeName(to))} for the checkride${d.cost?' · '+money(d.cost):''}</button>` : `<button class="btn" data-act="nav" data-v="board">Find a flight to a bigger airport</button>`, note:`Needs your ${need.map(r=>RATINGS[r].n).join(' and ')} first. ${rn}`}; }
-      return {btn: btns || preBtn || `<button class="btn" data-act="nav" data-v="pilot">Open Pilot</button>`, note: need.length ? `Needs your ${need.map(r=>RATINGS[r].n).join(' and ')} first.${(()=>{ const cr=checkrideReady(st,need[0]); return cr.ok ? ' The checkride is ready.' : (cr.miss&&cr.miss.length ? ' Still needed: '+cr.miss.join(', ')+'.'+(cr.miss.some(x=>/ first$/.test(x))?' Book those checkrides on the Pilot page.':'')+(cr.miss.some(x=>/hours|flights/.test(x))?' Ordinary jobs on the Jobs page build hours.':'') : ''); })()}` : `Finish the previous chapter first.`}; }
+      return {btn: btns || preBtn || `<button class="btn" data-act="nav" data-v="pilot">Open Pilot</button>`, note: need.length ? `Needs your ${need.map(r=>RATINGS[r].n).join(' and ')} first.${(()=>{ const cr=checkrideReady(st,need[0]); return cr.ok ? ' The checkride is ready.' : (cr.miss&&cr.miss.length ? ' Still needed: '+cr.miss.map(x=>x.replace(/ first$/,'')).join(', ')+'.'+(n=>n?` Book ${n>1?'those checkrides':'that checkride'} on the Pilot page.`:'')(cr.miss.filter(x=>/ first$/.test(x)).length)+(cr.miss.some(x=>/hours|flights/.test(x))?' Ordinary jobs on the Jobs page build hours.':'') : ''); })()}` : `Finish the previous chapter first.`}; }
     return {btn:'', note:''}; })();
   /* the chapter needs an aircraft you're licensed for but haven't ticked: one click adds it */
   if(s.k==='aircraft'){ const opts=m.ac.filter(k=>AC[k] && canFly(st,k)).slice(0,3); if(opts.length) r.btn=opts.map(k=>`<button class="btn sm" data-act="own-ac" data-v="${k}">I own the ${esc(AC[k].n)}</button>`).join('')+r.btn; }
@@ -8710,7 +8713,7 @@ function moneyView(){
   let nwChart = `<p class="small muted">No history yet.</p>`;
   if(hist.length>=2){ const vals=hist.flatMap(h=>[h.net,h.cash]); const mn=Math.min(0,...vals), mx=Math.max(1,...vals); const x=i=>P+i*(W-2*P)/(hist.length-1), y=v=>Hh-P-(v-mn)/(mx-mn)*(Hh-2*P);
     const line=k=>hist.map((h,i)=>`${x(i).toFixed(1)},${y(h[k]).toFixed(1)}`).join(' ');
-    nwChart = `<svg viewBox="0 0 ${W} ${Hh}" class="chart" role="img" aria-label="Net worth and cash over time"><line x1="${P}" x2="${W-P}" y1="${y(0)}" y2="${y(0)}" class="cg"/><text x="2" y="${y(mx)+4}" class="ct">${money(mx).replace('$','$')}</text><text x="2" y="${y(mn)+4}" class="ct">${money(mn)}</text><polyline points="${line('cash')}" class="cl2"/><polyline points="${line('net')}" class="cl"/><circle cx="${x(hist.length-1)}" cy="${y(hist[hist.length-1].net)}" r="4" class="cd gB"/></svg><div class="row small muted" style="gap:14px"><span><i class="lk sea"></i> Net worth</span><span><i class="lk sky"></i> Cash</span></div>`; }
+    nwChart = `<svg viewBox="0 0 ${W} ${Hh}" class="chart" role="img" aria-label="Net worth and cash over time"><line x1="${P}" x2="${W-P}" y1="${y(0)}" y2="${y(0)}" class="cg"/><text x="2" y="${y(mx)-7}" class="ct">${money(mx).replace('$','$')}</text><text x="2" y="${y(mn)+4}" class="ct">${money(mn)}</text><polyline points="${line('cash')}" class="cl2"/><polyline points="${line('net')}" class="cl"/><circle cx="${x(hist.length-1)}" cy="${y(hist[hist.length-1].net)}" r="4" class="cd gB"/></svg><div class="row small muted" style="gap:14px"><span><i class="lk sea"></i> Net worth</span><span><i class="lk sky"></i> Cash</span></div>`; }
   const days=[]; for(let d=st.day-13; d<=st.day; d++){ if(d<1){ days.push({d,inc:0,exp:0,pad:1}); continue; } let inc=0,exp=0; const dd=F.days[d]||{}; for(const c in dd){ if(CAT_GROUP[c]==='in') inc+=dd[c]; else if(CAT_GROUP[c]==='op') exp+=dd[c]; } days.push({d,inc,exp}); }
   const mxb=Math.max(1,...days.map(x=>Math.max(x.inc,-x.exp))); const bw=(W-2*P)/days.length;
   const bars = `<svg viewBox="0 0 ${W} ${Hh}" class="chart" role="img" aria-label="Daily income and expenses, last 14 days"><line x1="${P}" x2="${W-P}" y1="${Hh/2}" y2="${Hh/2}" class="cg"/>${days.map((x,i)=>{ if(x.pad) return ''; const hi=(x.inc/mxb)*(Hh/2-P/2), he=(-x.exp/mxb)*(Hh/2-P/2); return `<rect x="${P+i*bw+bw*0.15}" y="${Hh/2-hi}" width="${bw*0.7}" height="${Math.max(0,hi)}" class="bi"><title>Day ${x.d}: income ${money(x.inc)}</title></rect><rect x="${P+i*bw+bw*0.15}" y="${Hh/2}" width="${bw*0.7}" height="${Math.max(0,he)}" class="be"><title>Day ${x.d}: expenses ${money(x.exp)}</title></rect><text x="${P+i*bw+bw/2}" y="${Hh-4}" text-anchor="middle" class="ct">${x.d}</text>`; }).join('')}</svg>`;
@@ -8746,7 +8749,7 @@ function moneyView(){
         <section class="panel stack"><h3>Fuel today at ${esc(st.loc)}</h3>${(st.loc==='TNCS'||(AP[st.loc]&&AP[st.loc].water))?`<p class="small muted">No fuel is sold here. These are the going rates in the islands today.</p>`:''}<dl class="kv small"><dt>Avgas</dt><dd class="mono">${perVol(fuelPrice(st,st.loc,'avgas'))}</dd><dt>Jet-A</dt><dd class="mono">${perVol(fuelPrice(st,st.loc,'jeta'))}</dd><dt>Oil index</dt><dd class="mono">${F.oil.toFixed(2)}</dd></dl><p class="tiny muted">You only pay for fuel on your own company's planes.</p></section>
       </aside>
     </div>
-    <section class="panel"><div class="section-title"><h2>Transactions</h2><span class="small muted">Most recent first</span></div><div class="scroll-x" tabindex="0"><table class="tx-table"><thead><tr><th>Day</th><th>Category</th><th>Details</th><th class="num">Amount</th></tr></thead><tbody>${F.ledger.slice(0,S._txAll?60:12).map(e=>`<tr><td class="mono">${e.d} · ${hhmm(e.t)}</td><td>${esc(e.c)}${e.transfer?' <span class="chip">transfer</span>':''}</td><td style="white-space:normal">${esc(e.m)}</td><td class="num" style="color:${e.a<0?'var(--bad)':'var(--good)'}">${money(e.a)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No transactions yet. Fly a job.</td></tr>'}</tbody></table></div>${F.ledger.length>12?`<button class="btn ghost sm" data-act="tx-all" style="margin-top:10px">${S._txAll?'Show the latest 12':`Show the last ${Math.min(60,F.ledger.length)}`}</button>`:''}</section>
+    <section class="panel"><div class="section-title"><h2>Transactions</h2><span class="small muted">Most recent first</span></div><div class="scroll-x" tabindex="0"><table class="tx-table"><thead><tr><th>Day</th><th>Category</th><th>Details</th><th class="num">Amount</th></tr></thead><tbody>${F.ledger.slice(0,S._txAll?60:12).map(e=>`<tr><td class="mono">${dayAt(e.d,e.t)} · ${hhmm(e.t)}</td><td>${esc(e.c)}${e.transfer?' <span class="chip">transfer</span>':''}</td><td style="white-space:normal">${esc(e.m)}</td><td class="num" style="color:${e.a<0?'var(--bad)':'var(--good)'}">${money(e.a)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No transactions yet. Fly a job.</td></tr>'}</tbody></table></div>${F.ledger.length>12?`<button class="btn ghost sm" data-act="tx-all" style="margin-top:10px">${S._txAll?'Show the latest 12':`Show the last ${Math.min(60,F.ledger.length)}`}</button>`:''}</section>
     <details class="calm-more"><summary>Bank, savings and credit</summary><div class="calm-more-in">${bank}</div></details>
   </main>`;
 }
@@ -9021,7 +9024,7 @@ function proFor(id){
 
 /* Before a chapter: the act card (first chapter of an act), the prologue, then the chapter card. */
 function playPrologue(m, done){
-  if(uiP().skipCuts){ done(); return; }
+  if(uiP().skipCuts && !S._cutReplay){ done(); return; }   /* a replay you asked for plays even with cutscenes off */
   const MC=mainChapters(); const act=CRIME_ACTS.find(a=>a.arc===m.arc)||CRIME_ACTS[0]; const ai=CRIME_ACTS.indexOf(act); const shots=[];
   const firstOfAct = MC.filter(x=>x.arc===m.arc)[0]===m && !MC.some(x=>x.arc===m.arc && x!==m && S.st && S.st.story.done[x.id]) && !(S.st && S.st.story.done[m.id]);
   if(firstOfAct) shots.push({card:true, kicker:`Act ${ai+1} of ${CRIME_ACTS.length}`, title:act.arc, sub:`<p>${esc(act.tag)}</p><p class="cut-nerve-line">${esc(act.nerve)}</p>`});
@@ -9033,7 +9036,7 @@ function playPrologue(m, done){
 /* After a chapter: the grade, what happened, your decision if the chapter has one, and what's next. */
 function playAftermath(){
   setTimeout(()=>{ try{ window.scrollTo(0,0); }catch(_){} }, 400);   // the result screen starts at the top afterwards
-  if(uiP().skipCuts) return;
+  if(uiP().skipCuts && !S._cutReplay) return;
   const st=S.st, L=st&&st.last; if(!L||!L.job) return; const job=L.job, m=CRIME.find(x=>x.id===job.story); if(!m) return; const c=crime(st); const MC=mainChapters(); const act=CRIME_ACTS.find(a=>a.arc===m.arc)||CRIME_ACTS[0];
   /* a failed chapter: a phone call, then try again */
   if(L.failed){ const side=m.arc==='Starling'; const f0=(c.flags||{}); const boss=side?'vivienne':(c.on && st.story.done.CR4 && !f0.war && !st.story.done.CRB && !(typeof castGone==='function'&&castGone(st,'castillo')))?'castillo':((typeof castGone==='function'&&castGone(st,'dez'))?'mari':'dez'); cutscene({col:act.col, art:SCENES.ramp(), shots:[{card:true,kicker:m.title,title:'It went wrong',auto:1800},[`Phone call`, boss, boss==='castillo'?`I don't pay for wreckage. Pull yourself together and do it again. Properly this time.`:boss==='vivienne'?`Well. That wasn't the flight we planned. Abe says we go again when you're ready.`:boss==='mari'?`Are you hurt? Okay. Breathe. The airplane can be fixed. We'll try it again.`:`Rookie, what happened out there? Breathe. We'll try it again.`],{card:true,kicker:'Chapter failed',title:'Try again',sub:`<p>${(c.on&&!side)?'Power −5, Heat +8. ':''}Fly the chapter again from the Story page.</p>`}], onEnd:()=>render()}); return; }
@@ -9313,7 +9316,10 @@ function render(){
    Shared helpers live at the top: twSheet() opens a panel over the page. */
 
 /* ---------- small shared helpers ---------- */
-function twW(){ const st=S.st; st.w=st.w||{}; const w=st.w; w.phone=w.phone||{msgs:[],seen:{}}; w.isl=w.isl||{}; w.contacts=w.contacts||{}; w.bribes=w.bribes||{}; w.props=w.props||{}; w.ac=w.ac||{}; return w; }
+function twW(){ const st=S.st; st.w=st.w||{}; const w=st.w; w.phone=w.phone||{msgs:[],seen:{}}; w.isl=w.isl||{}; w.contacts=w.contacts||{}; w.bribes=w.bribes||{}; w.props=w.props||{}; w.ac=w.ac||{};
+  for(const k in w.isl) if(/^St (Kitts|Lucia|Vincent)/.test(k)){ const n=k.replace(/^St /,'St. '); if(w.isl[n]==null) w.isl[n]=w.isl[k]; delete w.isl[k]; }   /* saves from before these names got their dot keep their local standing */
+  if(w.mkt && /^St (Kitts|Lucia|Vincent)/.test(w.mkt.isl||'')) w.mkt.isl=w.mkt.isl.replace(/^St /,'St. ');
+  return w; }
 function wDone(id){ const st=S.st; return !!(st && st.story && st.story.done && st.story.done[id]); }
 function wFlags(){ return (S.st && crime(S.st).flags) || {}; }
 function wRep(k,v){ const st=S.st; if(!st.rep) st.rep={}; st.rep[k]=clamp((st.rep[k]||10)+v,0,100); }
@@ -9445,6 +9451,8 @@ const MKT = [
   {id:'fuel', n:'Fuel strike', isl:true, cats:null, mul:1.25, txt:i=>`Fuel workers are on strike in ${i}. Anyone who flies there anyway gets paid 25% more.`, say:i=>`fuel guys are on strike in ${i}. anyone who flies in anyway gets 25% extra. bring your own gas money`, from:'dez'},
   {id:'cruise', n:'Cruise ship stranded', isl:true, cats:['pax'], mul:1.5, txt:i=>`A cruise ship broke down off ${i}. Six hundred tourists need flights home. Passenger work there pays 50% more.`, from:'mari'},
 ];
+/* you're on a small island, not in it */
+const onIsle=s=>String(s).replace(/\bin (?=(?:Mustique|Saba|Statia|Sint Eustatius|Anegada|Bequia|Canouan|Culebra|Vieques|Tortola|Virgin Gorda|Nevis|Barbuda|Petite Martinique|Union Island)\b)/g,'on ');
 function mktNow(){ const w=twW(); return (w.mkt && w.mkt.until>=S.st.day) ? w.mkt : null; }
 function mktRoll(st){ const w=twW(); if(mktNow()) return; if(w.mktNext && st.day<w.mktNext) return; const r=wSeed(11); if(r()<0.5){ w.mktNext=st.day+2; return; }
   const c=crime(st); const mo=monthOf(st.day); const pool=MKT.filter(m=>(!m.crime||c.on) && !(m.id==='storm' && (mo<5||mo>10)));   /* tropical storms only in hurricane season (June to November) */ const m=pool[Math.floor(r()*pool.length)];
@@ -9452,8 +9460,8 @@ function mktRoll(st){ const w=twW(); if(mktNow()) return; if(w.mktNext && st.day
   const isl=islands[Math.floor(r()*islands.length)]||'Antigua';
   const reg=m.reg ? m.reg[Math.floor(r()*m.reg.length)] : null;   // storms hit any of their regions, not always the first
   const regName={LEE:'the Leeward Islands',WIN:'the Windward Islands',VI:'Puerto Rico and the Virgin Islands'}[reg||'']||'';
-  const disp=m.isl?(x=>{ const q=x.match(/^(.*?)\s*\((.*?)\)(.*)$/); if(!q) return x; if(q[3]) return q[1]+q[3]; if(/^Tortola/.test(q[1])) return 'Tortola'; return q[2]+', '+q[1]; })(String(isl)):regName; w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:m.txt(disp)}; w.mktNext=st.day+9;
-  const dzOut=m.from==='dez' && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12)); const msgTxt=(m.say&&m.from==='dez'&&!dzOut&&w.mkt.isl)?m.say(disp):w.mkt.text; const fl=flagsOf(st); if(dzOut && m.crime && !(fl.mari||fl.mariBooks)) return; phonePush({from:dzOut?'mari':m.from, text:msgTxt, generic:1}); }
+  const disp=m.isl?(x=>{ const q=x.match(/^(.*?)\s*\((.*?)\)(.*)$/); if(!q) return x; if(q[3]) return q[1]+q[3]; if(/^Tortola/.test(q[1])) return 'Tortola'; return q[2]+', '+q[1]; })(String(isl)):regName; w.mkt={id:m.id, isl:m.isl?isl:null, reg, until:st.day+6, text:onIsle(m.txt(disp))}; w.mktNext=st.day+9;
+  const dzOut=m.from==='dez' && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12)); const msgTxt=(m.say&&m.from==='dez'&&!dzOut&&w.mkt.isl)?onIsle(m.say(disp)):w.mkt.text; const fl=flagsOf(st); if(dzOut && m.crime && !(fl.mari||fl.mariBooks)) return; phonePush({from:dzOut?'mari':m.from, text:msgTxt, generic:1}); }
 function mktHit(job){ const e=mktNow(); if(!e) return null; const m=MKT.find(x=>x.id===e.id); const ap=AP[job.to]; if(!ap||!m) return null;
   const where = e.isl ? ap.isl===e.isl : ap.r===e.reg; if(!where) return null; if(m.cats && !m.cats.includes(job.cat) && !(m.cats.includes('vip')&&job.vip)) return null; return m; }
 DAY_HOOKS.push(mktRoll);
@@ -9486,7 +9494,7 @@ function bribeCustoms(st, job, res){ const c=crime(st); const o=st.last&&st.last
     if(c.on && !res.crash && (job.network||job.kind==='story') && bribeActive(job.to) && c.heat>=customsFloor(c)+(typeof nightEdge==='function'?nightEdge(job):0)){
       const b=twW().bribes[job.to]; b.used=(b.used||0)+1;
       if(Math.random()<0.1*b.used){ delete twW().bribes[job.to]; crBump(c,'heat',15); islBump(islOf(job.to),-15); if(o) o.notes.push(`Your man in customs at ${job.to} got caught taking money. He gave them your name. Heat +15.`);
-        phonePush({from:'reyes', text:`A customs officer in ${placeName(job.to)} just told us a very interesting story about you.`}); return true; }
+        phonePush({from:'reyes', text:onIsle(`A customs officer in ${placeName(job.to)} just told us a very interesting story about you.`)}); return true; }
       if(job.network){ crBump(c,'heat',12); crBump(c,'power',1); }
       if(o) o.notes.push(`Customs came out to the plane at ${job.to}. Your man looked at the paperwork, then at you, and waved you through.`); return true; }
     return false; }
@@ -9610,7 +9618,7 @@ function moneyWorldHTML(){ const st=S.st, w=twW(), c=crime(st), L=loanNow();
 
 /* Hangar: aircraft logbooks */
 function acHistHTML(){ const w=twW(); const ids=Object.keys(w.ac).filter(k=>AC[k]); if(!ids.length) return '';
-  return `<details class="panel w-achist"><summary class="section-title" style="cursor:pointer"><h2>Aircraft logbooks</h2><span class="small muted">${ids.length} aircraft · name them, see their records</span></summary><table class="w-tab"><thead><tr><th>Aircraft</th><th>Name</th><th>Flights</th><th>Hours</th><th>Softest</th><th>Hard landings</th></tr></thead><tbody>${ids.sort((a,b)=>w.ac[b].f-w.ac[a].f).map(k=>{ const h=w.ac[k]; return `<tr><td>${esc(AC[k].n)}</td><td><input class="w-nick" data-id="${k}" value="${esc(h.nick||'')}" maxlength="24" placeholder="Give her a name" aria-label="Name for ${esc(AC[k].n)}"></td><td class="mono" data-l="Flights">${h.f}</td><td class="mono" data-l="Hours">${(h.m/60).toFixed(1)}</td><td class="mono" data-l="Softest">${h.best!=null?Math.round(h.best)+' fpm':'–'}</td><td class="mono" data-l="Hard landings">${h.hard}</td></tr>`; }).join('')}</tbody></table></details>`; }
+  return `<details class="panel w-achist"><summary class="section-title" style="cursor:pointer"><h2>Aircraft logbooks</h2><span class="small muted">${ids.length} aircraft · name them, see their records</span></summary><table class="w-tab"><thead><tr><th>Aircraft</th><th>Name</th><th>Flights</th><th>Hours</th><th>Softest</th><th>Hard landings</th></tr></thead><tbody>${ids.sort((a,b)=>w.ac[b].f-w.ac[a].f).map(k=>{ const h=w.ac[k]; return `<tr><td>${esc(AC[k].n)}</td><td><input class="w-nick" data-id="${k}" value="${esc(h.nick||'')}" maxlength="24" placeholder="Give her a name" aria-label="Name for ${esc(AC[k].n)}"></td><td class="mono" data-l="Flights">${h.f}</td><td class="mono" data-l="Hours">${(Math.floor(h.m/6)/10).toFixed(1)}</td><td class="mono" data-l="Softest">${h.best!=null?Math.round(h.best)+' fpm':'–'}</td><td class="mono" data-l="Hard landings">${h.hard}</td></tr>`; }).join('')}</tbody></table></details>`; }
 function foHTML(){ const t=foTrait(); if(!t) return ''; return `<section class="panel"><p class="label">Your first officer</p><h3>${esc(t.n)}</h3><p class="small muted">${esc(t.d)}</p></section>`; }
 
 AFTER_RENDER.push(function worldPanels(){ if(!S.st) return; const main=document.querySelector('main'); if(!main || main.querySelector('.w-added')) return;
@@ -9807,7 +9815,7 @@ const STORY_FUEL_LIE = new Set(['CR6','CR8','CR10','CRM','CR11','CRB']);
 GEN_JOB_STEPS.push(function contrabandWeight(st, L){ if(!L) return; for(const j of L){ if(j.network && !j.contraband && AC[j.ac]){ j.contraband=Math.round(Math.min(1400, AC[j.ac].useful*0.22)/10)*10; try{ const p=plan(j); const room=Math.round((AC[j.ac].useful-p.total-30)/10)*10; j.contraband=Math.max(0,Math.min(j.contraband,room)); if(!j.contraband) delete j.contraband; }catch(_){} } if(j.network && j.night==null) j.night = j.dep>=1170 || j.dep<330; } return L; });
 /* contraband weight and the short-fuel trick on story flights (storyJob in jobs.js calls this) */
 function storyJobExtras(st, j){
-  if(crime(st).on && AC[j.ac]){ j.contraband=Math.round(Math.min(2000, AC[j.ac].useful*0.25)/10)*10; try{ const p=plan(j); const room=Math.round((AC[j.ac].useful-p.total-30)/10)*10; j.contraband=Math.max(0,Math.min(j.contraband,room)); if(!j.contraband) delete j.contraband; }catch(_){} }
+  if(crime(st).on && AC[j.ac] && CRIME_IDS.has(j.story)){ j.contraband=Math.round(Math.min(2000, AC[j.ac].useful*0.25)/10)*10; try{ const p=plan(j); const room=Math.round((AC[j.ac].useful-p.total-30)/10)*10; j.contraband=Math.max(0,Math.min(j.contraband,room)); if(!j.contraband) delete j.contraband; }catch(_){} }
   if(STORY_FUEL_LIE.has(j.story) && fevHash(String(st.pilot&&st.pilot.name)+j.story)<0.5) j.fuelLie=true;
 }
 /* the fuel truck shorts you on some story flights (loadIntoSim in 061-core.js calls this first) */
@@ -9887,9 +9895,9 @@ function liveScoreRows(a){ const C=a.cab||{}, comfort=C.comfort, t=C.tally||{}, 
   const rows=[
     ['Smooth flying', comfort==null||comfort>=75, comfort==null?'Waiting for takeoff':`Passenger comfort ${Math.round(comfort)}%${comfort<75?' (under 75 costs 5 points)':''}`],
     ['No warnings', !warn, warn?`${warn} warning${warn>1?'s':''} so far (stall, overspeed, flaps or gear)`:'None so far'],
-    ['Time vs plan', elapsed<=est*1.25, elapsed?`${elapsed} of ~${est} min${elapsed>est*1.25?' (running long)':''}`:`~${est} min planned`]];
+    ['Time vs plan', elapsed<=est*1.25, elapsed?`${durTxt(elapsed)} of ~${durTxt(est)}${elapsed>est*1.25?' (running long)':''}`:`~${durTxt(est)} planned`]];
   if(!hasPax) rows.shift();
-  rows.push(['Landing', null, 'Under 200 fpm in the touchdown zone, on the centerline, for full marks']);
+  rows.push(['Landing', null, 'Under '+({expert:80,casual:130}[diff()]||110)+' fpm in the touchdown zone, on the centerline, for full marks']);
   return rows; }
 function liveScoreHTML(a){ return `<section class="panel live-score"><div class="section-title"><h2>Scoring as you fly</h2></div><ul class="ls-list">${liveScoreRows(a).map(r=>`<li class="${r[1]===true?'ok':r[1]===false?'bad':''}"><b>${esc(r[0])}</b><span>${esc(r[2])}</span></li>`).join('')}</ul></section>`; }
 AFTER_RENDER.push(function liveScoreCard(){ if(S.view!=='flight' || !S.st) return; const a=S.st.active, main=document.querySelector('main'); if(!a || !a.started || !main || main.querySelector('.live-score')) return; const anchor=main.querySelector('.guide-card, .pass, section'); if(anchor) anchor.insertAdjacentHTML('afterend', liveScoreHTML(a)); });
@@ -10749,7 +10757,7 @@ logView=function(){ const st=S.st; if(!st.log.length) return `<main class="wrap"
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><select data-act="log-kind" aria-label="Which flights">${opt('all','All flights')}${opt('clean','Legit work')}${(crime(S.st).on || (S.st.log||[]).some(l=>l.net))?opt('net','Network runs'):''}${opt('story','Story chapters')}</select><select data-act="log-ac" aria-label="Aircraft"><option value="">Every aircraft</option>${acs.map(k=>`<option value="${k}" ${F.ac===k?'selected':''}>${esc(AC[k].n)}</option>`).join('')}</select></div>
     <div class="ro-strip"><div><small>Flights</small><b class="mono">${L.length}</b></div><div><small>Time</small><b class="mono">${fmtH(mins)}</b></div><div><small>Earned</small><b class="mono">${money(earned)}</b></div><div><small>A grades</small><b class="mono">${L.length?Math.round(gA/L.length*100):0}%</b></div></div>
     ${L.length?`<div class="scroll-x" tabindex="0"><table><thead><tr><th>Day</th><th>Route</th><th>Aircraft</th><th>Flight</th><th class="num">Block</th><th>Landing</th><th>Grade</th><th class="num">Net pay</th><th>Notes</th></tr></thead>
-    <tbody>${L.slice(0,S.logN||200).map(l=>`<tr><td class="mono">${l.day} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?planeName(l.ac):l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}${l.watched?' <span class="chip" title="Flown by the game in Watch mode">Watched</span>':''}${l.load?` <span class="chip" title="What you carried">${esc(l.load)}</span>`:''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td><td>${l.note?`<span class="small">${esc(l.note.slice(0,40))}${l.note.length>40?'…':''}</span> `:''}<button class="btn sm ghost" data-act="log-note" data-i="${st.log.indexOf(l)}" aria-label="${l.note?'Edit':'Add a'} note">✎</button></td></tr>`).join('')}</tbody></table>${L.length>(S.logN||200)?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="log-more">Show ${Math.min(200,L.length-(S.logN||200))} more of ${L.length-(S.logN||200)}</button></div>`:''}</div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
+    <tbody>${L.slice(0,S.logN||200).map(l=>`<tr><td class="mono">${dayAt(l.day,l.dep)} · ${hhmm(l.dep)}</td><td class="mono">${esc(l.from)} → ${esc(l.to)}</td><td>${esc(AC[l.ac]?planeName(l.ac):l.ac)}</td><td>${esc(l.title)}${l.net?' <span class="chip warn">Network</span>':''}${l.watched?' <span class="chip" title="Flown by the game in Watch mode">Watched</span>':''}${l.load?` <span class="chip" title="What you carried">${esc(l.load)}</span>`:''}</td><td class="num">${durTxt(l.min)}</td><td>${esc((LANDING[l.landing]?.n||'').split(' (')[0])}</td><td><b>${l.grade}</b>${l.verified?' <span class="chip sea" title="Recorded by MSFS">MSFS</span>':''}</td><td class="num">${money(l.pay)}</td><td>${l.note?`<span class="small">${esc(l.note.slice(0,40))}${l.note.length>40?'…':''}</span> `:''}<button class="btn sm ghost" data-act="log-note" data-i="${st.log.indexOf(l)}" aria-label="${l.note?'Edit':'Add a'} note">✎</button></td></tr>`).join('')}</tbody></table>${L.length>(S.logN||200)?`<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="log-more">Show ${Math.min(200,L.length-(S.logN||200))} more of ${L.length-(S.logN||200)}</button></div>`:''}</div>`:'<p class="muted">No flights match.</p>'}</section></main>`; };
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="log-more"]')) return; S.logN=(S.logN||200)+200; S.keepScroll=true; render(); });
 document.addEventListener('change', e=>{ const a=e.target.dataset&&e.target.dataset.act; if(a!=='log-kind'&&a!=='log-ac') return; S.logN=200; S.logF=Object.assign({kind:'all',ac:''},S.logF||{}); S.logF[a==='log-kind'?'kind':'ac']=e.target.value; render(); });
 AFTER_RESULT.push(function logStoryTag(st, job){ if(job.kind==='story' && st.log[0]) st.log[0].story=1; });
@@ -11038,7 +11046,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="r6-gofl
 
 /* ---- 8. notes on logbook flights ---- */
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="log-note"]'); if(!b||!S.st) return; const l=S.st.log[+b.dataset.i]; if(!l) return;
-  twSheet(`${l.from} → ${l.to}, day ${l.day}`, `<label class="field"><span>Your note</span><textarea id="r6-note" rows="4" maxlength="300">${esc(l.note||'')}</textarea></label><button class="btn primary" style="margin-top:10px" data-act="log-note-ok" data-i="${b.dataset.i}">Save note</button>`); setTimeout(()=>{ const t=document.getElementById('r6-note'); if(t) t.focus(); },50); });
+  twSheet(`${l.from} → ${l.to}, day ${dayAt(l.day,l.dep)}`, `<label class="field"><span>Your note</span><textarea id="r6-note" rows="4" maxlength="300">${esc(l.note||'')}</textarea></label><button class="btn primary" style="margin-top:10px" data-act="log-note-ok" data-i="${b.dataset.i}">Save note</button>`); setTimeout(()=>{ const t=document.getElementById('r6-note'); if(t) t.focus(); },50); });
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="log-note-ok"]'); if(!b||!S.st) return; const l=S.st.log[+b.dataset.i]; const v=((document.getElementById('r6-note')||{}).value||'').trim(); if(l){ if(v) l.note=v.slice(0,300); else delete l.note; } twSheetClose(); save(); render(); });
 
 /* ---- 9. a ringtone per person ---- */
@@ -12534,7 +12542,7 @@ AFTER_RENDER.push(function waybill(){ const st=S.st, a=st&&st.active; if(S.view!
   ls.insertAdjacentHTML('beforeend', `<div class="waybill${net?' wb-net':''}" aria-label="Waybill"><div class="wb-top"><span>${net?'NO PAPERWORK':'AIR WAYBILL'}</span><span class="mono">${net?'— — —':'CW '+no}</span></div>
     <div class="wb-row"><span>From</span><b class="mono">${esc(j.from)}</b><span>To</span><b class="mono">${esc(to)}</b></div>
     <div class="wb-row"><span>Contents</span><b>${contents.map(esc).join(' + ')}</b></div>
-    <div class="wb-row"><span>Weight</span><b class="mono">${(()=>{ try{ return Math.max(0,plan(j).payload-170); }catch(_){ return Math.round(j.cargo||0); } })().toLocaleString()} lb</b><span>Souls</span><b class="mono">${(j.pax||0)+1}</b></div>
+    <div class="wb-row"><span>Weight</span><b class="mono">${(()=>{ try{ return Math.max(0,plan(j).payload-170)+(net?(j.contraband||0):0); }catch(_){ return Math.round(j.cargo||0); } })().toLocaleString()} lb</b><span>Souls</span><b class="mono">${(j.pax||0)+1}</b></div>
     <div class="wb-sign"><span>${net?'Nobody signs for this.':'Signed for by the pilot in command'}</span><i>${net?'':esc((st.pilot&&st.pilot.name)||'')}</i></div></div>`); });
 
 /* in the air: the load makes itself known */
@@ -12566,13 +12574,13 @@ AFTER_RESULT.push(function loadResult(st, job, f, res){ if(!job.load) return; le
   if(o.k==='premium'){ const n=job.pax||1, emp=onPayroll(st), cost=emp?0:o.cost*n; if(cost){ txn(st,-cost,'Catering','Champagne service'); if(out) out.pay=(out.pay||0)-cost; } const smooth=f && f.smooth!==false && land!=='hard' && land!=='firm'; if(smooth){ const tip=Math.round(o.cost*n*(emp?0.9:1.9)/5)*5; txn(st,tip,'Tips & bonuses','Champagne service tips'); if(out) out.pay=(out.pay||0)+tip; say(emp?`A smooth ride with champagne brought ${money(tip)} in tips.`:`Champagne service cost ${money(cost)}. A smooth ride brought back ${money(tip)} in tips.`); } else say(emp?`After that landing, nobody was in a tipping mood.`:`Champagne service cost ${money(cost)}. After that landing, nobody was in a tipping mood.`); }
   if(o.heat){ const c=crime(st); crBump(c,'heat',o.heat); say(o.heat>0?`The extra package: Heat +${o.heat}.`:`A light load: Heat ${o.heat}.`); }
   /* the person at the other end texts you */
-  const to=job.local?job.from:job.to, place=placeName(to); const T={
+  const to=job.local?job.from:job.to, place=placeName(to); const T0={
     fresh:(()=>{ const e=job.est||((typeof plan==='function')?(plan(job).est||0):0); return e && res.block && res.block>e+10; })()?`Fish came in warm. I'll still serve it, but I won't tell anyone it's from you. – the chef in ${place}`:`Fish was perfect. Tonight's special is on you. Same time next week? – the chef in ${place}`,
     fragile:land==='hard'?`Two screens cracked. My insurance man says hello. – the shipper`:land==='firm'?`One glass panel cracked. I've seen worse. – the shipper`:`Not a scratch. You're the first pilot who didn't break something. – the shipper`,
     mail:`The post office in ${place} says thank you. A little girl got her birthday card on her birthday.`,
     premium:(f && f.smooth!==false && land!=='hard' && land!=='firm')?`Thank you for the champagne flight! Best part of our trip. Five stars, if pilots get stars.`:`Thanks for the champagne. Most of it even stayed in the glasses.`,
     extra:`The extra bag arrived. Someone noticed you didn't ask. That's good. – no name`,
-    heavy:`Parts arrived. The generator's running again in ${place}. Lights are on because of you.` }[o.k];
+    heavy:`Parts arrived. The generator's running again in ${place}. Lights are on because of you.` }[o.k]; const T=T0&&onIsle(T0);
   const lt=(f&&f.landedAt)||job.to; if(T && (job.local || lt===job.to)) setTimeout(()=>{ try{ phonePush({from:'contact', fromName:o.k==='extra'?'Unknown number':o.k==='mail'?'Post office':o.k==='premium'?'Your passengers':o.k==='fresh'?'The chef':'The shipper', text:T}); }catch(_){} }, 6000);
   save(); });
 
@@ -12893,7 +12901,7 @@ html.ckp body.flying .cb-sub{display:none}
   .cb-row{flex-wrap:wrap;height:auto;padding:0 12px;gap:0}
   .cb-brand{height:44px}.cb-brand b{font-size:13px}
   .cb-hud{height:44px}
-  .cb-tabs{order:3;flex-basis:100%;margin:0 -12px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .cb-tabs{order:3;flex-basis:calc(100% + 24px);margin:0 -12px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
   .cb-tab{flex:1;justify-content:center;height:42px;padding:0 10px;font-size:12px}
   .cb-ro{padding:0 10px}
   .cb-sub{height:auto;min-height:34px;padding:6px 12px;flex-wrap:wrap;gap:8px 12px}
@@ -13030,8 +13038,8 @@ html.ckp .ch-tip{font-family:var(--f-body)!important}html.ckp .ch-tip span{font-
 @media (max-width:980px){ html.ckp .su-grid{grid-template-columns:1fr 1fr!important} html.ckp .su-tile{border-bottom:1px solid var(--line)!important} html.ckp .fl-how{grid-template-columns:1fr} html.ckp .fl-step{border-right:0!important;border-bottom:1px solid var(--line)!important;margin:0}}
 
 /* story choices are equal: neither option looks like the "right" one */
-html.ckp .choice-btns .btn{background:transparent!important;border-color:var(--line-2)!important;color:var(--ink)!important;min-height:48px;font-size:14px}
-html.ckp .choice-btns .btn:hover{border-color:var(--amb)!important;color:var(--amb)!important;background:var(--amb-soft)!important}
+html.ckp .choice-btns .btn,html.ckp main .choice-btns .btn.primary[data-act]{background:transparent!important;border-color:var(--line-2)!important;color:var(--ink)!important;min-height:48px;font-size:14px}
+html.ckp .choice-btns .btn:hover,html.ckp main .choice-btns .btn.primary[data-act]:hover{border-color:var(--amb)!important;color:var(--amb)!important;background:var(--amb-soft)!important}
 html.ckp .panel.choice{border-left:2px solid var(--amb)!important}
 /* in flight */
 html.ckp .if-head{background:var(--surface)!important;border:1px solid var(--line)!important;border-top:2px solid var(--amb)!important}
@@ -13585,9 +13593,9 @@ function tourShow(i){
     Object.assign(ring.style,{left:(r.left-6)+'px',top:(r.top-6)+'px',width:(r.width+12)+'px',height:(r.height+12)+'px'}); document.body.appendChild(ring);
     const total=TOUR_STEPS.length; const tip=document.createElement('div'); tip.className='tour-tip';
     tip.innerHTML=`<p class="label">Quick tour · ${i+1} of ${total}</p><h3>${step.t}</h3><p>${step.b}</p><div class="row between"><button class="btn sm ghost" data-tour="skip">Skip tour</button><button class="btn sm primary" data-tour="next">${i+1>=total?'Done':'Next'}</button></div>`;
-    document.body.appendChild(tip); const below = r.bottom+tip.offsetHeight+24 < innerHeight; const tw=Math.min(380, innerWidth-24);
-    tip.style.width=tw+'px'; tip.style.left=Math.max(12,Math.min(innerWidth-tw-12, r.left))+'px';
-    tip.style.top=(below? r.bottom+16 : Math.max(12, r.top-tip.offsetHeight-16))+'px';
+    const tw=Math.min(380, innerWidth-24); tip.style.width=tw+'px'; document.body.appendChild(tip); const th=tip.offsetHeight, below = r.bottom+th+24 < innerHeight;   /* measured at its final width */
+    tip.style.left=Math.max(12,Math.min(innerWidth-tw-12, r.left))+'px';
+    tip.style.top=Math.max(12, Math.min(innerHeight-th-12, below? r.bottom+16 : r.top-th-16))+'px';   /* always fully on screen */
     tip.dataset.i=i; tip.querySelector('[data-tour="next"]').focus({preventScroll:true}); }, 250);
 }
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-tour]'); if(!b) return; e.preventDefault(); e.stopPropagation();
@@ -13673,7 +13681,7 @@ document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="landed-
 (function(){ const base=playAftermath; playAftermath=function(){ if(S.view==='flight' && afterKeyNow()){ S.view='story'; } return base.apply(this,arguments); }; })();
 document.head.insertAdjacentHTML('beforeend', `<style>main .landed{border:1px solid #e8735a!important;margin-bottom:18px!important}main .landed.done{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px!important;border-color:rgba(255,255,255,.1)!important}</style>`);
 /* with "Skip all cutscenes" on, Continue opens the result screen where the choice is made, instead of a scene */
-(function(){ const base=playAftermath; playAftermath=function(){ if(uiP().skipCuts){ S.view='flight'; S.showResult=true; S.keepScroll=false; render(); try{ scrollTo(0,0); }catch(_){} return; } return base.apply(this,arguments); }; })();
+(function(){ const base=playAftermath; playAftermath=function(){ if(uiP().skipCuts && !S._cutReplay){ S.view='flight'; S.showResult=true; S.keepScroll=false; render(); try{ scrollTo(0,0); }catch(_){} return; } return base.apply(this,arguments); }; })();
 /* a story chapter whose departure time has already passed today flies tomorrow: the clock never runs backwards */
 AFTER_RENDER.push(function storyClock(){ const st=S.st, a=st&&st.active; if(!a || a.started || a._clockOk || !a.job || a.job.kind!=='story' || a.job.dep==null) return; a._clockOk=1;
   if(a.job.dep >= st.clock-20){ save(); return; } const keep=a; try{ rest(st); }catch(_){} st.active=keep; st.clock=Math.max(st.clock, a.job.dep-30); save();
@@ -13952,7 +13960,7 @@ try{ if(typeof briefDyn==='function'){
   if(typeof outDyn==='function') outDyn('VJ1','good',(f,t)=>{ const st=S.st; return (st && castGone(st,'mari')) ? t.replace('Vivienne is already texting Mari about "borrowing" you again.','Vivienne is already asking when she can "borrow" you again.') : t; });
 }catch(_){}
 /* "on Florida (Miami)" and "on Mayagüez, Puerto Rico" read badly: places that aren't small islands are "in" the town */
-if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=islSay(isl); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,(/Island|\bCay\b/.test(town)?'on ':'in ')+town):p); }
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function placeWords(st, L){ if(!L) return L; for(const j of L){ for(const k of [j.from, j.to]){ const a=AP[k]; const isl=a&&a.isl; if(!isl || !/[(,]/.test(isl)) continue; const town=islSay(isl); const esc=isl.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); const rx=new RegExp('\\bon '+esc,'g'); if(Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(rx,(/Island|\bCay\b|^(Abaco|Great Exuma|Eleuthera|Bimini)$/.test(town)?'on ':'in ')+town):p); }
     if(j.dep!=null && (j.dep%1440)<480 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/since this morning/g,'since last night'):p);
     if((j.dep||0)>=720 && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/the morning mail/g,'the mail').replace(/at breakfast/g,'this morning'):p);
     if(((j.dep||0)>=1080 || (j.dep||0)+(j.est||0)>=1050) && Array.isArray(j.paras)) j.paras=j.paras.map(p=>typeof p==='string'?p.replace(/The skipper wants them aboard by sunset\./,'The skipper wants them aboard tonight.').replace(/ and be back on the ground before dark\./,' and keep the turns gentle: it\'s dark out there.').replace(/this afternoon/g,'tonight'):p);
@@ -14127,7 +14135,7 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function farAwayJobs(s
 /* city names take "in", and the long-haul airports read as their city ("in JFK" -> "in New York") */
 const PLACE_CITY=['Atlanta','Paris','Amsterdam','Madrid','Belize City','Panama City','New York','Chicago','London','Teterboro','Miami','Fort Lauderdale','West Palm Beach','Key West','Cancún','Liberia','San Juan','Santo Domingo','Kingston','Montego Bay','Punta Cana','Puerto Plata','La Romana','Castries','Vieux Fort','Nassau','Freeport'];
 const PLACE_ALIAS={"JFK":'New York',"O'Hare":'Chicago',"Gatwick":'London'};
-function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\bTortola \(Beef Island\)/g,'Tortola').replace(/\bCeiba \(Roosevelt Roads\), Puerto Rico\b/g,'Ceiba').replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St Lucia) \((?![A-Z0-9]{4}\))([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
+function placeTidyText(t){ if(typeof t!=='string') return t; t=t.replace(/\bTortola \(Beef Island\)/g,'Tortola').replace(/\bCeiba \(Roosevelt Roads\), Puerto Rico\b/g,'Ceiba').replace(/\b(New York|Chicago|London) \((JFK|O'Hare|Gatwick)\)/g,'$1').replace(/\b(?:Florida|New Jersey|Mexico|Costa Rica|Bahamas|Turks & Caicos|Dominican Republic|Jamaica|Puerto Rico|St. Lucia) \((?![A-Z0-9]{4}\))([^)]+)\)/g,'$1'); t=t.replace(/(^|[^(])\bBeef Island\b(?!\))/g,'$1Tortola').replace(/\bin Tortola\b/g,'on Tortola');
   t=t.replace(/\b(on|in) (JFK|O'Hare|Gatwick)\b/g,(m,p,a)=>'in '+PLACE_ALIAS[a]);
   for(const c of PLACE_CITY) t=t.replace(new RegExp('\\bon '+c.replace(/[.']/g,'\\$&')+'\\b','g'),'in '+c);
   t=t.replace(/([A-ZÀ-Þ][\wÀ-ÿ'’.–-]*(?: [A-ZÀ-Þ][\wÀ-ÿ'’.–-]*)*) (Intl|International|Airport) in ([A-ZÀ-Þ][\wÀ-ÿ'’-]*(?: [A-ZÀ-Þ][\wÀ-ÿ'’-]*)*)/g,(m,x,k,y)=>x.indexOf(y)===0?x+' '+k:m);
@@ -14405,11 +14413,11 @@ if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function coastOnly(st,
   if(pre){ const n=c.fleet.length+1; const letters=(c.name.replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,2); const seq=String.fromCharCode(64+((n-1)%26)+1);
     return pre==='HP-' ? `HP-${1400+n*7}${letters}` : (pre==='G-'||pre==='F-') ? `${pre}${letters}${seq}${String.fromCharCode(65+((n*7)%26))}` : `${pre}${letters}${seq}`; } }catch(_){} return base.apply(this, arguments); }; })();
 /* "In the Exumas", not "In Exumas"; you're "on" a cay that's an island (Norman's Cay, Chub Cay, Great Harbour Cay) and
-   "in" a country (St Vincent & the Grenadines) */
+   "in" a country (St. Vincent & the Grenadines) */
 (function(){ const bs=islSay, bp=islPrep; islSay=function(isl){ const n=bs.apply(this, arguments); return n==='Exumas' ? 'the Exumas' : n; };
-  islPrep=function(isl){ const n=islSay(isl); if(n==='the Exumas' || n==='St Vincent & the Grenadines') return 'In'; if(/^(Norman's Cay|Chub Cay|Great Harbour Cay)$/.test(n)) return 'On'; return bp.apply(this, arguments); }; })();
+  islPrep=function(isl){ const n=islSay(isl); if(n==='the Exumas' || n==='St. Vincent & the Grenadines') return 'In'; if(/^(Norman's Cay|Chub Cay|Great Harbour Cay)$/.test(n)) return 'On'; return bp.apply(this, arguments); }; })();
 /* a water landing spot is named for itself: "You're now at Lac Bay", not "at Bonaire"; "Starts at Big Major Cay", not
-   "at Exumas, Bahamas"; the Tobago Cays, not "St Vincent & the Grenadines" */
+   "at Exumas, Bahamas"; the Tobago Cays, not "St. Vincent & the Grenadines" */
 (function(){ if(typeof placeName!=='function') return; const base=placeName; placeName=function(code){ const a=AP[code]; if(a && a.water && a.n){ const n=String(a.n).replace(/\s*\(water\)\s*$/i,''); return ({WJVD:'White Bay, Jost Van Dyke', WLAC:'Lac Bay, Bonaire'})[code] || n; } return base.apply(this, arguments); }; })();
 /* type ratings for the King Air 350 and the DC-3: in real life any aircraft over 12,500 lb needs one, not only jets */
 (function(){
@@ -14878,13 +14886,13 @@ html.day #tw-drag{background:#f3e9d3!important;color:#5a6663!important;border-bo
 /* Daylight pass: many panels were painted dark by hand (gradients, fixed colours) and the text on them is hard-coded light.
    In day mode, re-light anything dark in the page and darken any pale text, borders and accents that end up on paper.
    Scenes, portraits, the license card, buttons and anything marked .keep-dark are left alone. */
-(function(){ const SKIP='svg,img,canvas,video,.avatar,.portrait,.sv-av,.sc-avw,.pt,[style*="url("],.hd-scene,.art-scene,.sc-art,.scene,.lic,.lic-card,.license-card,.pc-card,.keep-dark,.cut,.btn.primary,.btn.action,.cb-nb,.cb-phone b,kbd,i[style*="width"],span[style*="width"]';   /* bar fills (Heat, health, progress) keep their colour */
+(function(){ const SKIP='.season,svg,img,canvas,video,.avatar,.portrait,.sv-av,.sc-avw,.pt,[style*="url("],.hd-scene,.art-scene,.sc-art,.scene,.lic,.lic-card,.license-card,.pc-card,.keep-dark,.cut,.btn.primary,.btn.action,.cb-nb,.cb-phone b,kbd,.lk,.lg,i[style*="width"],span[style*="width"]';   /* bar fills (Heat, health, progress) keep their colour */
   const rgb=s=>{ const m=String(s).match(/rgba?\(([^)]+)\)/); if(!m) return null; const p=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; };
   const lum=c=>(0.2126*c.r+0.7152*c.g+0.0722*c.b)/255;
   const darkGrad=s=>{ if(!/gradient/.test(s)) return false; const cs=String(s).match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}\b/gi)||[]; return cs.some(x=>{ let c=rgb(x); if(!c && x[0]==='#'){ const h=x.length===4?x.slice(1).split('').map(d=>d+d).join(''):x.slice(1,7); c={r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16),a:1}; } return c && c.a>0.4 && lum(c)<0.35; }); };
-  function relight(root){ if(!document.documentElement.classList.contains('day') || !root) return; const all=[...root.querySelectorAll('*')].filter(e=>!e.closest(SKIP));
+  function relight(root, self){ if(!document.documentElement.classList.contains('day') || !root) return; const all=(self?[root]:[]).concat([...root.querySelectorAll('*')]).filter(e=>!e.closest(SKIP));
     for(const e of all){ const cs=getComputedStyle(e); const bg=rgb(cs.backgroundColor);
-      if(bg && bg.a>0.45 && lum(bg)<0.38) e.style.setProperty('background-color', bg.a>0.9?'var(--surface)':'rgba(251,246,234,.85)','important');
+      const dot=!e.childNodes.length && e.offsetWidth>0 && e.offsetWidth<=20 && e.offsetHeight<=20;   /* a small marker (the phase dot) reads fine dark on light; painted like a panel it vanished */ if(bg && bg.a>0.45 && lum(bg)<0.38 && !dot) e.style.setProperty('background-color', bg.a>0.9?'var(--surface)':'rgba(251,246,234,.85)','important');
       if(darkGrad(cs.backgroundImage)) e.style.setProperty('background-image','none','important');
       ['Top','Right','Bottom','Left'].forEach(sd=>{ const w=parseFloat(cs['border'+sd+'Width']); if(!w) return; const bc=rgb(cs['border'+sd+'Color']); if(bc && bc.a>0.3 && (lum(bc)>0.8 || lum(bc)<0.3)) e.style.setProperty('border-'+sd.toLowerCase()+'-color','var(--line)','important'); }); }
     const rl=c=>{ const f=v=>{ v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); };
@@ -14893,7 +14901,11 @@ html.day #tw-drag{background:#f3e9d3!important;color:#5a6663!important;border-bo
     for(const e of all){ if(!e.childNodes.length || ![...e.childNodes].some(n=>n.nodeType===3 && n.textContent.trim())) continue; const cs=getComputedStyle(e); const c=rgb(cs.color); if(!c || c.a<0.2) continue; const bg=bgOf(e); if(lum(bg)<0.5) continue; const al=c.a*parseFloat(cs.opacity||1); const ce={r:c.r*al+bg.r*(1-al),g:c.g*al+bg.g*(1-al),b:c.b*al+bg.b*(1-al)}; if(ratio(ce,bg)>=4.6) continue; if(parseFloat(cs.opacity)<1) e.style.setProperty('opacity','1','important');
       const sat=Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b); let pick='var(--ink)'; if(sat>60){ for(const k of [60,45,30]){ const d=x=>Math.round(x*k/100+16*(100-k)/100); const cc={r:d(c.r),g:d(c.g),b:d(c.b)}; if(ratio(cc,bg)>=4.6){ pick=`rgb(${cc.r},${cc.g},${cc.b})`; break; } } }
       e.style.setProperty('color', pick, 'important'); } }
-  let t=0; AFTER_RENDER.push(function daylight(){ clearTimeout(t); const go=()=>{ relight(document.querySelector('main')); relight(document.querySelector('.cbar')); }; go(); t=setTimeout(go,350); });
+  let t=0; AFTER_RENDER.push(function daylight(){ clearTimeout(t); const go=()=>{ relight(document.querySelector('main')); relight(document.querySelector('.cbar')); }; go(); mo.takeRecords(); t=setTimeout(()=>{ go(); mo.takeRecords(); },350); });
+  /* parts the live sim updates swap in between full draws (flight display, setup chips, cabin lines) get the same pass before they are painted */
+  const mo=new MutationObserver(L=>{ if(!document.documentElement.classList.contains('day')) return; const up=new Set(); for(const m of L){ const h=m.target; if(h.nodeType===1 && m.addedNodes.length && h.closest('main,.cbar')) for(const n of m.addedNodes) if(n.nodeType===1) up.add(n); else if(n.nodeType===3) up.add(h); }
+    const tops=[...up].filter(e=>e.isConnected && ![...up].some(o=>o!==e && o.contains(e))); for(const e of tops) relight(e,true); });
+  mo.observe(document.body,{childList:true,subtree:true});
   window.relightDay=relight; })();
 
 /* ===================== 0.99.220: every page opens like the Story page: a big title over a drawn scene ===================== */
@@ -15049,6 +15061,61 @@ main .chip.warn{white-space:normal;max-width:100%}main select{max-width:100%}
 html.day.ckp .wk.done{background:#dfeedd!important;border-color:#a9cfae!important}html.day.ckp .ach:not(.on){opacity:.88}
 </style>`);
 
+/* popups that stay dark in the daytime theme (search, people cards, alerts, the quick tour, achievements) were getting its dark
+   text: dark on dark. They keep the night colours, with their paper buttons and fields still in dark ink. */
+document.head.insertAdjacentHTML('beforeend', `<style id="day-dark-popups">
+html.day :is(.cmd-box,.pc-wrap .pc,.takeover,.tour-tip,.achpop){--ink:#e9f1f0;--muted:#a3c1c6;--dim:#a3c1c6;--line:rgba(255,255,255,.16);--line-2:rgba(255,255,255,.24);color:#e9f1f0}
+html.day :is(.cmd-box,.pc-wrap .pc,.tour-tip,.achpop) :is(h1,h2,h3,p,b,strong,dt,dd,small,kbd):not(.label):not(.pc-status):not(#q){color:#e9f1f0}
+html.day :is(.cmd-box,.pc-wrap .pc,.tour-tip,.achpop) .label:not(#q#q){color:#7fd0c4!important}
+html.day .takeover h1:not(#q){color:#fff}
+html.day .cmd-box :is(span,.cmd-foot){color:#a3c1c6}html.day .achpop span:not(#q){color:#f0c05a}
+html.day :is(.pc-wrap .pc,.tour-tip,.cmd-box) .btn:not(.primary):not(.action):not(#q#q),html.day .cmd-box input:not(#q#q){color:#1d2b30!important}
+.upd-bar:not(#q){background:#17683a!important}.upd-bar :is(b,span):not(#q){color:#fff!important}
+.lic-card .lic-top span:not(#q){color:#4d473b!important}.lic-card .label:not(#q#q#q){color:#0c5f55!important}
+</style>`);
+/* job rows in a half-width window (601-1000 px): an old rule put the title in the 60 px time column ("Genera…"). Time, title, pay. */
+document.head.insertAdjacentHTML('beforeend', `<style id="jobs-mid">
+@media (min-width:1001px) and (max-width:1160px){ html.ckp .jl-head:not(#q),html.ckp .jr-main:not(#q){grid-template-columns:70px 112px minmax(0,1fr) 112px 60px 76px!important;gap:10px!important}html.ckp .jr-main .jr-ac:not(#q){white-space:normal} }
+@media (min-width:601px) and (max-width:1000px){ html.ckp .jr-main .jr-dep{grid-column:1;grid-row:1}html.ckp .jr-main .jr-t{grid-column:2;grid-row:1}html.ckp .jr-main .jr-p{grid-column:3;grid-row:1} }
+.ach-pop .medal:not(#q){display:flex;flex-direction:column;align-items:flex-start;width:auto;height:auto;max-width:260px;border-radius:0;color:inherit;font-family:inherit;text-align:left}
+.ach-pop .medal b{font-weight:700}
+html.ckp .achpop span:not(#q){color:#f0c05a}.bigmode .big-hint:not(#q){color:#8fb0ad}
+</style>`);
+
+/* Rosa's bakery is on Culebra: a run to Culebra carried her pastries from Culebra to Culebra. That way round it's her ingredients. */
+if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function rosaHome(st, L){ if(!L) return L; for(const j of L){ if(j.arch!=='rosa' || j.to!=='TJCP' || j.rosaIn) continue; j.rosaIn=1; j.title="Flour and guava for Rosa's bakery";
+  j.paras=[`Rosa Delgado's bakery on Culebra supplies half the resort breakfasts in the Virgin Islands, and this week's flour, butter and guava paste missed the ferry. The boxes are waiting for you on the ramp at ${placeName(j.from)}.`, `Rosa's rule is simple: ingredients arrive dry, level and on time, and pilots who manage all three get a box of pastelillos to take home.`].concat((j.paras||[]).slice(2)); } return L; });
+document.head.insertAdjacentHTML('beforeend', `<style id="round7">
+html.day .season{background:linear-gradient(120deg,color-mix(in srgb,var(--c) 72%,#000),color-mix(in srgb,var(--c) 50%,#000))!important}html.day .season b,html.day .season span{color:#fff!important;opacity:1!important}
+.btn.primary .muted:not(#q),.btn.action .muted:not(#q){color:inherit!important}
+html.day .own-ap small{color:#5f6863}
+.jcard .loaded-tag:not(#q){position:static;display:block;width:max-content;align-self:flex-start;margin:10px 0 0 16px}
+html.day main.r8-night{background:linear-gradient(180deg,rgba(14,20,36,.07),transparent 420px)}
+.loaded-tag:not(#q){background:#15774a}
+.ph-tabs button i:not(#q){color:#fff!important;background:#b23420!important}
+html:not(.day) .fo-chip.missed b{color:#ff9c86}
+@media (max-width:760px){.jrow .jr-dep small{display:block;line-height:1.1}}
+@media (max-width:360px){.setup2 .setup-diff .diff:not(#q){grid-template-columns:1fr!important}.fhud-cells:not(#q){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html.day.ckp:root:root{--muted:#54605d!important}
+html.day .if-map[data-chart] .napl{fill:#c3d6d8}html.day .if-map[data-chart] .nap{fill:#a9c0c4}html.day .if-map[data-chart] .if-rt{stroke:#dfe9ea}
+html.day .cb-nb:not(#q){color:#fff!important}
+html.day .su-chip.no:not(#q){color:#7d3a22!important}html.day .fsetup .label:not(#q#q){color:#0b6358!important}
+.lg.locked{opacity:.6}
+html:not(.day) main .mission-band .mb-job{color:#a39d90}html[data-mission="night"]:not(.day) main .mission-band b:not(#q),html:not(.day) main .mission-band b:not(#q){color:color-mix(in srgb,var(--mission,#e0a43a) 62%,#fff)}
+main .waybill .wb-row span:not(#q){color:#575043}
+@media (min-width:1001px){html.ckp main.stack:has(> .license):has(> .pg-head):has(> .subtabs)>.pg-head{grid-row:1}html.ckp main.stack:has(> .license):has(> .pg-head):has(> .subtabs)>.subtabs{grid-row:2}html.ckp main.stack:has(> .license):has(> .pg-head):has(> .subtabs)>:is(.license,.ladder){grid-row:3}}
+/* the big display and the radio callout keep their own dark or coloured background, so their text can't follow the theme */
+.bigmode .bt b:not(#q){color:#e9f4f2}.bigmode .bt.warn b:not(#q){color:#ff9d80}
+html:not(.day) main .callout:not(#q){background:linear-gradient(135deg,#a8482a,#8c2a20)}html:not(.day) main .callout .who:not(#q){background:rgba(0,0,0,.28);color:#fff}
+html:not(.day) main .sh-act-h:not(#q),html:not(.day) main .sh-act h4:not(#q),html:not(.day) main .sh-act li.n:not(#q){color:color-mix(in srgb,var(--c) 65%,#fff)}
+html main .rung.ready{grid-template-columns:44px minmax(0,1fr)}@media (max-width:560px){html main .rung.ready{grid-template-columns:40px minmax(0,1fr)}}
+html:root body main .panel.dispatch.dsp-in:not(#q){border:0!important;background:none!important;padding:0!important}
+html:not(.day) main .ls-disp b:not(#q){color:#ee9a86}
+main .waybill .wb-sign:not(#q),main .waybill .wb-sign span:not(#q){color:#575043}
+html:not(.day) main .chip.warn:not(#q),html:not(.day) main .chip.new:not(#q),html:not(.day) main .chip.sea:not(#q){color:#f6a58c!important}
+html.day main .feed .who:not(#q){color:#a33a22}
+</style>`);
+
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
 boot();
@@ -15070,7 +15137,7 @@ try{ const base=specialOk; specialOk=function(st, m){ const r=(m&&m.req)||{}; co
 if(typeof GEN_JOB_STEPS!=='undefined') GEN_JOB_STEPS.push(function demoEnd(st, L){ return (demoOver(st)||demoSideCap(st)) ? [] : L; });
 /* the multiplayer Market is part of the full game */
 try{ for(const g of NAV5){ if(g.tabs) g.tabs=g.tabs.filter(t=>t[0]!=='market'); } }catch(_){}
-function demoPanel(){ const link = DEMO.buyUrl ? `<a class="btn action" href="${DEMO.buyUrl}" target="_blank" rel="noopener">Get the full game</a>` : `<span class="chip">The full story is coming soon</span>`;
+function demoPanel(){ const link = DEMO.buyUrl ? `<a class="btn action" href="${DEMO.buyUrl}" target="_blank" rel="noopener">Get the full game</a>` : '';
   return `<section class="panel demo-end" style="border:2px solid var(--accent,#0b746f)"><p class="label">End of the free demo</p><h2>${S.st&&S.st.story.done.CR4?'Castillo is waiting for an answer.':'You\'ve flown all 25 demo flights.'}</h2>
   <p>The full story is coming soon: sixteen more chapters, the rest of the Starling story and five endings. Keep this career: it carries over into the full game.</p><div class="row" style="margin-top:10px">${link}<button class="btn" data-act="export-file">Export career file</button></div></section>`; }
 AFTER_RENDER.push(function demoBanner(){ const st=S.st; if(!st || !demoOver(st) || S.showResult || !['board','story'].includes(S.view)) return; const m=document.querySelector('main'); if(!m || m.querySelector('.demo-end')) return; m.insertAdjacentHTML('afterbegin', demoPanel()); });
