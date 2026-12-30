@@ -2889,7 +2889,7 @@ STORY.push(
  {id:'VJ1',arc:`Starling`,side:true,lend:true,fee:450,title:`The Starling`,chars:['vivienne','abe'],req:{after:'CW1'},from:'TNCM',to:'TAPA',ac:['SF50'],pax:1,cargo:40,cargoLabel:`sample cases`,time:'day',dep:660,wx:'trades',
   brief:[`A white Cirrus Vision Jet with a copper stripe has been parked outside the FBO all week, and everyone on the ramp has an opinion about it. This morning its owner walks into the Coral Wing hangar. Vivienne Okafor-Lang founded Saltwater sunscreen, so her face is on half the bottles in the island's pharmacies.`,`"My insurance company wants an instructor with me until I've flown 25 more hours in the jet," she explains. "My instructor wants a second pilot doing the flying while he teaches. Mari says you're the one who doesn't show off."`,`Her instructor, Captain Theo "Abe" Abernathy, folds his crossword and shakes your hand. "It's a training flight, so I'm pilot in command. You're on the controls, and she watches how it should be done. Antigua and back for lunch. Don't touch anything orange."`],
   teach:[`The Vision Jet's single engine takes a few seconds to spool up. Add power early and smoothly, and don't wait until you're slow on final to fix it.`,`There are no speed brakes. Start your descent early, about 3 nm per 1,000 ft, and plan to be slow and stable by 5 nm out.`,`The red handle on the ceiling deploys the whole-airframe parachute (CAPS). Abe means it.`],
-  out:{good:`Abe fills in "1 across" while you taxi in, which you'll later learn is the highest compliment he gives. Vivienne is already texting Mari about "borrowing" you again.`,ok:`A tidy first jet flight. Abe makes two notes on his kneeboard and shows you neither.`,bad:`Abe takes the controls for the last 500 ft without a word. Over lunch he explains the landing to you on a napkin, very kindly.`},rep:{vivienne:8,abe:6}},
+  out:{good:`Abe fills in "1 across" while you taxi in, which you'll later learn is the highest compliment he gives. Vivienne is already texting Mari about "borrowing" you again.`,ok:`A tidy first flight in the Starling. Abe makes two notes on his kneeboard and shows you neither.`,bad:`Abe takes the controls for the last 500 ft without a word. Over lunch he explains the landing to you on a napkin, very kindly.`},rep:{vivienne:8,abe:6}},
 );
 
 /* Aircraft lent by the owner: no rating needed, but you need it in your MSFS hangar and a long-enough runway. */
@@ -3768,7 +3768,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.244';
+const TW_VERSION = '0.99.245';
 
 /* ---------- live map ---------- */
 
@@ -4848,7 +4848,7 @@ function unlockHint(st, m){ const miss=unlockHintBase(st, m); for(const x of ((m
   // the Logbook's dates: Eddie's first entry was 1978 and he vanished in 1981; the game is set in 2026
   const fixText = (id, from, to) => { const m=S_(id); if(!m) return; const walk=o=>{ for(const k in o){ if(typeof o[k]==='string') o[k]=o[k].split(from).join(to); else if(o[k] && typeof o[k]==='object') walk(o[k]); } }; walk(m); };
   fixText('LB1', 'Forty-four years apart and the same number', 'Forty-eight years apart and the same number');
-  fixText('LB3', 'The last letter has a postmark: Codrington, Barbuda, 1982.', 'The last letter in the bundle is dated Codrington, Barbuda, 1982, and was never mailed.');
+  fixText('LB3', 'The last letter has a postmark: Codrington, Barbuda, 1982.', 'The last envelope isn\'t like the others. It was mailed to Coral Wing from Codrington, Barbuda, in 1982, marked "Please forward", and nobody ever did.');
   fixText('LB4', 'Flown. 44 years late. G.W.', 'Flown. 45 years late. G.W.');
   fixText('LB5', '1940–2019', '1932–2019');
   fixText('LB5', 'is putting up a plaque at the airfield', 'is rebuilding after Odalys, and putting up a plaque at the airfield');
@@ -6358,7 +6358,6 @@ function titleHTML(){ const st=S.st; const a=st&&st.active; let cont=''; if(st){
     ${st && typeof ownsFull==='function' && !ownsFull() ? `<button data-ts="buy"><b>Get the full story</b><span>${esc(priceNow().now)} once: chapters 6 to 20 and every ending</span></button>`:''}
     ${(st||slotsAll().length)?`<button data-ts="careers"><b>Careers</b><span>${slotsAll().length?`${slotsAll().length+ (st?1:0)} saved · switch between them`:'Keep up to seven careers'}</span></button>`:''}
     ${st?'<button data-ts="settings"><b>Settings</b><span>Sound, units, cutscenes</span></button>':''}
-    <button data-ts-credits="1"><b>Credits</b><span>Who made this</span></button>
     ${window.twNative?'<button data-ts="quit"><b>Quit</b></button>':''}</nav>
   <button class="ts-new" data-ts-new="1">What's new in ${WHATS_NEW[0][0]}</button><p class="ts-foot">${(typeof BETA!=='undefined'&&BETA.on)?'<b class="ts-beta">Free beta</b> ':''}${(typeof DEMO!=='undefined')?'<b class="ts-beta">Free demo</b> ':''}v${typeof TW_VERSION!=='undefined'?TW_VERSION:''} · Found a bug? Hangar → Saves &amp; help → Report a problem<br>A story career for Microsoft Flight Simulator 2024 and 2020 · Not affiliated with Microsoft or Asobo</p></div>`; }
 function showTitle(){ if(document.querySelector('.title-screen')) return; const el=document.createElement('div'); el.className='title-screen'; el.innerHTML=titleHTML(); document.body.appendChild(el); requestAnimationFrame(()=>el.classList.add('on'));
@@ -8052,7 +8051,7 @@ function hangarSaveTab(st){
       <div class="row"><button class="btn sm primary" data-act="export-file">Export career file</button><button class="btn sm" data-act="import-file">Import career file</button><button class="btn sm" data-act="copy-save">Copy</button><button class="btn sm" data-act="import-save">Restore from the text above</button>
       ${S.confirm==='reset' ? `<span class="small">Erase this career and start over?</span><button class="btn sm danger" data-act="reset-yes">Erase it</button><button class="btn sm" data-act="confirm-no">Cancel</button>` : `<button class="btn sm danger" data-act="reset">Start a new career</button>`}</div>
     </section>
-    <section class="panel stack" style="max-width:760px"><h3>Report a problem</h3><p class="small muted">Something broke or felt wrong? Describe it, then open a GitHub issue: the report is filled in or copied for you to paste. It includes the version, recent errors (${errLog().length}) and your sim status, but not your whole save.</p><textarea id="bug-note" placeholder="What happened? What did you expect?" style="min-height:90px"></textarea><div class="row"><button class="btn sm primary" data-act="bug-issue">Open a GitHub issue</button><button class="btn sm" data-act="bug-save">Save report</button><button class="btn sm" data-act="bug-copy">Copy report</button><span class="tiny muted">Version ${TW_VERSION}</span></div></section>
+    <section class="panel stack" style="max-width:760px"><h3>Report a problem</h3><p class="small muted">Something broke or felt wrong? Describe it, then open a GitHub issue: the report is filled in or copied for you to paste. It includes the version, recent errors (${errLog().length}) and your sim status, but not your whole save.</p><textarea id="bug-note" placeholder="What happened? What did you expect?" style="min-height:90px"></textarea><div class="row"><button class="btn sm primary" data-act="bug-issue">Open a GitHub issue</button><button class="btn sm" data-act="bug-save">Save report</button><button class="btn sm" data-act="bug-copy">Copy report</button><span class="tiny muted">Version ${TW_VERSION}</span></div></section><p class="tiny muted" style="max-width:760px">Fonts: Barlow, Barlow Condensed, Courier Prime and Caveat (SIL Open Font License). Sim connection: node-simconnect (LGPL-3.0). Every character and company in the story is made up.</p>
     ${backupsHTML()}`;
 }
 
@@ -10627,11 +10626,6 @@ AFTER_RENDER.push(function moreStats(){ if(S.view!=='profile'||!S.st) return; co
 
 /* 28. the title screen says how long you've been away */
 
-/* 29. a short credits screen from the title menu */
-document.addEventListener('click', e=>{ if(!e.target.closest('[data-ts-credits]')) return; e.stopPropagation(); const el=document.createElement('div'); el.className='tw-sheet-bg'; el.style.zIndex=13000;
-  el.innerHTML=`<div class="tw-sheet" role="dialog" aria-modal="true" aria-label="Credits"><header><h2>Credits</h2><button class="btn sm ghost" data-act="w-close">Close</button></header><div class="tw-sheet-body"><p><b>Calm Hands</b><br>Designed and produced by Ryan.</p><p class="small muted">Story, code and art made with Claude (Anthropic).</p><p class="small muted">Fonts: Barlow, Barlow Condensed, Courier Prime and Caveat, under the SIL Open Font License. Sim connection: node-simconnect (LGPL-3.0), unmodified; no Microsoft SDK files are included. Weather: U.S. National Hurricane Center. Flight planning links: SimBrief, SkyVector.</p><p class="small muted">Calm Hands is an independent add-on, not made, endorsed or supported by Microsoft or Asobo Studio. Microsoft Flight Simulator is a trademark of the Microsoft group of companies. Not affiliated with any airline, airport or person. Every character and company in this story is made up.</p></div></div>`;
-  document.body.appendChild(el); }, true);
-
 /* 30. Settings: reduce motion, and a switch to show every system right away for players who want it all */
 AFTER_RENDER.push(function polishSettings(){ if(S.view!=='hangar'||S.hangarTab!=='settings'||!S.st) return; const box=document.querySelector('.ui3-set'); if(!box||box.querySelector('[data-act="ui-all"]')) return; const u=uiP();
   box.insertAdjacentHTML('beforeend', `<label class="row" style="gap:8px;margin-top:6px"><input type="checkbox" data-act="ui-all" ${u.allSystems?'checked':''}> Show every system from the start (skip the gradual introductions)</label>`); });
@@ -10641,7 +10635,6 @@ document.addEventListener('change', e=>{ const i=e.target.closest('[data-act="ui
 .nick{display:block;color:var(--amb);font-family:var(--f-body);font-size:12px;font-weight:500}.jr-ac .nick{display:inline}
 
 .mkt-line{margin:0!important;padding:10px 14px;border:1px solid var(--line);border-left:2px solid var(--amb);background:var(--surface)}.mkt-line .btn{margin-left:8px}
-.ts-credits{margin-right:6px}
 .w-stats{margin-bottom:14px}
 `; document.head.appendChild(s); })();
 
@@ -10930,8 +10923,8 @@ AFTER_RENDER.push(function compactBoard(){ if(S.view!=='board') return; const m=
 document.addEventListener('click', e=>{ if(!e.target.closest('[data-act="b2-compact"]')||!S.st) return; S.st.ui=S.st.ui||{}; S.st.ui.compact=!boardCompact(); save(); render(); });
 
 /* ---- 15. milestone cards ---- */
-const MILESTONES=[ ['h10',st=>st.minutes>=600,'10 hours here','Ten hours in the islands. The trade winds are starting to feel familiar.'], ['h50',st=>st.minutes>=3000,'50 hours here','Fifty hours in the islands. The ramp crews wave you through now.'], ['h100',st=>st.minutes>=6000,'100 hours here','A hundred hours in the islands. Most pilots never get here.'], ['h250',st=>st.minutes>=15000,'250 hours here','Two hundred and fifty hours in the islands, as many as your whole logbook had when you arrived. The trade winds feel like home.'],
-  ['jet',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='jet','Your first jet','Faster than anything you\'ve flown. Your hands only shook a little.'], ['liner',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='airliner','Your first airliner','Seventy tons of airplane, and it goes where you point it. Nobody back home will believe it.'], ['jumbo',(st,j)=>j.ac==='B748','The 747','Four engines. The Queen of the Skies, and you\'re flying her.'] ];
+const MILESTONES=[ ['h10',st=>st.minutes>=600,'10 hours here','Ten hours in the islands. The trade winds are starting to feel familiar.'], ['h50',st=>st.minutes>=3000,'50 hours here','Fifty hours in the islands. The ramp crews wave you through now.'], ['h100',st=>st.minutes>=6000,'100 hours here','A hundred hours in the islands. Most pilots never get here.'], ['h250',st=>st.minutes>=15000,'250 hours here','Two hundred and fifty hours in the islands. The trade winds feel like home.'],
+  ['jet',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='jet','Your first jet','Faster than anything you\'ve flown. Your hands only shook a little.'], ['liner',(st,j)=>AC[j.ac]&&AC[j.ac].cls==='airliner','Your first airliner','Seventy tons of airplane, and it goes where you point it. You read the number twice.'], ['jumbo',(st,j)=>j.ac==='B748','The 747','Four engines. The Queen of the Skies, and you\'re flying her.'] ];
 AFTER_RESULT.push(function milestones(st, job, f, res){ if(res.crash) return; const R=r5(); const hit=MILESTONES.find(m=>!R.ms[m[0]] && m[1](st,job)); MILESTONES.forEach(m=>{ if(!R.ms[m[0]] && m[1](st,job)) R.ms[m[0]]=st.day; }); if(!hit) return; const txt=(hit[0]==='h250' && st.backstory==='bush') ? 'Two hundred and fifty hours in the islands. After the Rupununi, the trade winds feel like home.' : hit[3];
   addJournal(st,`Milestone: ${hit[2]}`,txt,[],'milestone'); setTimeout(()=>{ try{ if(!document.querySelector('.cut')) cutscene({col:'#c8962a', shots:[{card:true,kicker:'Milestone',title:hit[2],sub:`<p>${esc(txt)}</p>`,auto:3200}], onEnd:()=>{} }); }catch(_){} }, 2500); });
 
@@ -11084,7 +11077,9 @@ GEN_JOB_STEPS.push(function dealsAndCarnival(st, L){ if(!L) return L; if(carniva
 (function(){ const o=forecastHTML; forecastHTML=function(st){ let h=o(st); if(carnivalOn(st.day)) h=h.replace('</p>',' <b>Carnival season on St. Martin:</b> passenger jobs there pay 30% more.</p>'); return h; }; })();
 
 /* ---- 17. Castillo's mood (Story, People tab) ---- */
-function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return ({witness:['In prison','You put him there. He has never sent you a single word.'], kingpin:['Retired','He handed you the network in Miami. Now he sends rum at Christmas.'], home:['Done with you','One message, the day you quit: "A waste."']})[c.ending]||['Gone','After Miami, he stopped calling.'];
+const MOOD_AFTER={
+};
+function castilloMood(st){ const c=crime(st), f=c.flags||{}; if(!st.story.done.CR4) return null; if(st.story.done.CR17) return MOOD_AFTER.CR17?MOOD_AFTER.CR17(c):null;
   if(f.war) return ['At war','He knows. You know he knows.']; if(st.story.done.CRB) return f.patient ? ['Smug','He sold you out at Cancún and thinks you never noticed.'] : ['Cold','After Cancún, he only calls about business.']; if(f.defied) return ['Smiling too much','Since Caribe Cargo he\'s been very warm. That\'s the dangerous kind.']; if(f.warned) return ['Grateful','You warned him about Reyes. He hasn\'t forgotten.'];
   if(f.ticoRan||f.ticoHidden) return ['Suspicious','Somebody let Tico get away. He keeps asking who.']; if(f.boy && !st.story.done.CR8) return ['Annoyed','You called an ambulance against his orders. He hasn\'t let it go.'];
   if((c.heat||0)>=70) return ['Nervous','Your Heat is making him nervous. He\'s sending other pilots.']; if(f.skim) return ['Watching you','He counts your cash twice now.']; if((c.power||0)>=40) return ['Impressed','You\'re becoming important to him.']; return ['Pleased','You fly, you don\'t ask questions. He likes that.']; }
@@ -11157,7 +11152,7 @@ document.addEventListener('click', e=>{ if(e.target.closest('[data-act="r7-credi
 
 /* ---- 10. your birthday ---- */
 function bdayDay(st){ return 20 + (hashStr('bday'+(st.cid||st.created||(st.pilot&&st.pilot.name)||''))%60); }
-DAY_HOOKS.push(function birthday(st){ const R=r7(); const b=bdayDay(st); if((st.day-b)%365!==0 || st.day<b || R.bday===st.day) return; R.bday=st.day; const f=flagsOf(st);
+DAY_HOOKS.push(function birthday(st){ const R=r7(); const b=bdayDay(st); if((st.day-b)%365!==0 || st.day<b || R.bday===st.day || ['witness','ghost'].includes(crime(st).ending)) return;   /* a new name, or no name at all: nobody has your birthday anymore */ R.bday=st.day; const f=flagsOf(st);
   const dzOut=castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12); const who=!castGone(st,'mari')?'mari':!dzOut?'dez':'contact'; txn(st,300,'Gifts & windfalls','Birthday money');
   try{ phonePush({from:who, fromName: who==='contact'?'The hangar crew':undefined, text: who==='contact'?`Happy birthday, boss. The crew chipped in. $300 in your account, and there's cake in the break room.`: who==='mari'?(dzOut?`Happy birthday! There's a cake in the hangar office, and $300 in your account from all of us.`:`Happy birthday! There's a cake in the hangar office. Dez already ate a corner. $300 in your account from all of us.`):`happy birthday rookie. mari would have bought a cake. i bought fuel. $300 in your account`}); if(!dzOut && who==='mari') setTimeout(()=>{ try{ phonePush({from:'dez', text:`it was a small corner`}); }catch(_){} }, 1500); }catch(_){}
   addJournal(st,'Your birthday',(who==='mari'&&!dzOut)?'Cake in the hangar office, slightly eaten.':who==='dez'?'No cake. Dez bought fuel instead.':'Cake in the hangar office.',[who],'milestone'); });
@@ -11200,7 +11195,7 @@ const CALLS={ mari:[ [['mari','"Coral Wing, this is Mari. Oh, it\'s you. Everyth
     [['dez','"you ever think about just... flying tourists? like, forever?"'],['dez','"me neither. forget i said it."']],
     [['dez','"Castillo asked about you. i said youre fine. you are fine, right?"'],['dez','"cool. cool cool cool."']] ] };
 function canCall(st,k){ const f=flagsOf(st); if(['witness','ghost'].includes(crime(st).ending)) return false; if(k==='mari') return !(st.story.done.CR13 && !(f.mari||f.mariBooks)); if(k==='dez') return !f.dezJail && !(st.story.done.CR11 && !st.story.done.CR12); return false; }
-function phoneCall(k){ const st=S.st; if(!st||!CALLS[k]) return; const R=r7(); R.calls=R.calls||{}; if(R.calls[k]===st.day){ toast(`${PH_WHO[k]} isn't picking up again today.`); return; } R.calls[k]=st.day; const FF=flagsOf(st); const dd=st.story.done||{}; const L=(k==='mari' && (FF.mari||FF.mariBooks||crime(st).ending)) ? CALLS.mari.filter((_,i)=>i!==1) : (k==='dez' && !(dd.CR4 && !dd.CRB)) ? CALLS.dez.filter((_,i)=>i!==2) : CALLS[k]; const n=(R['cn'+k]=(R['cn'+k]||0)+1); const c=L[(n-1)%L.length]; if(st.rep) st.rep[k]=Math.min(100,(st.rep[k]||0)+1); save();
+function phoneCall(k){ const st=S.st; if(!st||!CALLS[k]) return; const R=r7(); R.calls=R.calls||{}; if(R.calls[k]===st.day){ toast(`${PH_WHO[k]} isn't picking up again today.`); return; } R.calls[k]=st.day; const FF=flagsOf(st); const dd=st.story.done||{}; const L=(k==='mari' && (FF.mari||FF.mariBooks||crime(st).ending)) ? CALLS.mari.filter((_,i)=>i!==1) : (k==='mari' && !dd.CR4) ? CALLS.mari.filter((_,i)=>i!==1) : (k==='dez' && !(dd.CR4 && !dd.CRB)) ? CALLS.dez.filter((_,i)=>i!==2) : CALLS[k]; const n=(R['cn'+k]=(R['cn'+k]||0)+1); const c=L[(n-1)%L.length]; if(st.rep) st.rep[k]=Math.min(100,(st.rep[k]||0)+1); save();
   cutscene({col:k==='mari'?'#3d8a7a':'#a8743d', shots:c.map(([w,t])=>[`Phone call`, w, t]), onEnd:()=>{} }); }
 (function(){ const o=phoneHTML; phoneHTML=function(tab){ const h=o(tab); if(tab!=='msgs'||!S.st) return h; const b=['mari','dez'].filter(k=>canCall(S.st,k)).map(k=>`<button class="btn sm ghost" data-act="r7-call" data-k="${k}">Call ${PH_WHO[k]}</button>`).join(''); return b ? h.replace(/(<div class="ph-tabs"[\s\S]*?<\/div>)/, `$1<div class="row" style="gap:6px;margin:8px 0">${b}</div>`) : h; }; })();
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-act="r7-call"]'); if(!b||!S.st) return; try{ twSheetClose(); }catch(_){} phoneCall(b.dataset.k); });
@@ -12058,16 +12053,19 @@ const VOICE_FILES={have:new Set(), base:null, cur:null};
 
 /* ---------- 5. failure is a scene, with a way back ---------- */
 /* (a) the raid: the first time Heat reaches 90, Reyes's people come to the hangar. Three ways out, each brings Heat back under 80. */
+/* before chapter 9 you haven't met Reyes, so the agent at your door is somebody else */
+function raidShe(){ return S.st&&S.st.story.done.CR9?'she':'he'; }
 const RAID_OPTS=[
   {id:'lawyer', t:'Call Castillo\'s lawyer', d:'He arrives in eleven minutes, in a better suit than anyone in the room. It costs you.', cash:-12000, heat:-26, power:2, after:`The lawyer talks for forty minutes and says nothing. The agents leave with a box of old logbooks. Castillo sends you the bill.`},
   {id:'clean', t:'Lie low and fly clean', d:'No network runs for a while. Legit work only, and smile for the cameras.', heat:-20, power:-6, cool:7, after:`You fly mail, tourists and fish for a week. Every flight is on time and every manifest is perfect. The cars outside the hangar thin out.`},
-  {id:'give', get t(){ return S.st&&S.st.story.done.CR9?'Give Reyes something small':'Give the agent something small'; }, d:'A name she half knows already. It buys you room, and someone will notice.', heat:-30, con:-2, power:-3, flag:'gaveName', after:`You give her a dock worker in Philipsburg. She writes it down slowly, like she's deciding whether to believe you. She leaves. The next day the dock worker doesn't come to work.`}
+  {id:'give', get t(){ return S.st&&S.st.story.done.CR9?'Give Reyes something small':'Give the agent something small'; }, get d(){ return `A name ${raidShe()} half knows already. It buys you room, and someone will notice.`; }, heat:-30, con:-2, power:-3, flag:'gaveName', get after(){ const s=raidShe(), S1=s==='she'?'She':'He'; return `You give ${s==='she'?'her':'him'} a dock worker in Philipsburg. ${S1} writes it down slowly, like ${s}'s deciding whether to believe you. ${S1} leaves. The next day the dock worker doesn't come to work.`; }}
 ];
 DAY_HOOKS.push(function raidCheck(st){ const c=crime(st); if(!c.on||c.heat<90||(c.ending&&c.ending!=='kingpin')) return; const w=twW(); if(w.raidDay&&(st.day-w.raidDay)<20) return; w.raidDay=st.day; w.raidPending=1; save();
   setTimeout(()=>{ try{ cutscene({col:'#c0392b', art:(SCENES.hangar?SCENES.hangar():''), shots:[{card:true,kicker:'Heat '+c.heat,title:'The raid',sub:'<p>6:10 in the morning.</p>',auto:2200},
     ['Hangar three · 6:10 AM',null,'Six cars, no sirens. They come in through both doors at once.'],
-    [st.story.done.CR9?['Hangar three','reyes','Morning. We have a warrant for the hangar and the aircraft. You can make coffee, or you can make this hard.']:['Hangar three',null,'A tired-looking agent in a windbreaker holds up a warrant. "For the hangar and the aircraft. You can make coffee, or you can make this hard."']][0],
-    ['Hangar three',null,'They go through everything: the drums, the logbooks, the seat cushions. You have about an hour to decide what kind of pilot you are.']],
+    [st.story.done.CR9?['Hangar three','reyes','Morning. The prosecutor in Philipsburg signed this an hour ago. The hangar and the aircraft. You can make coffee, or you can make this hard.']:['Hangar three',null,'A man in a DEA windbreaker stands next to the local police and holds up a warrant. "For the hangar and the aircraft. You can make coffee, or you can make this hard."']][0],
+    ...(st.story.done.CR9&&(c.flags||{}).informant&&!c.ending?[['Hangar three',null,'She waits until the others are inside. "I had to," she says quietly. "If I skipped your hangar, everyone would know why."']]:[]),
+    ['Hangar three',null,'They go through everything: the lockers, the logbooks, the seat cushions.'+(st.story.done.CR5&&!st.story.done.CR13?' Somebody knocks on the old fuel drums at the back. "Stale avgas," you say, and he believes you.':'')+' You have about an hour to decide what kind of pilot you are.']],
     onEnd:()=>raidChoice() }); }catch(_){ raidChoice(); } }, 1200); });
 function raidOpts(){ const st=S.st; const f=crime(st).flags||{}; const hostile=st.story.done.CRB || f.war || castGone(st,'castillo'); return RAID_OPTS.map(o=> o.id==='lawyer' && hostile ? Object.assign({},o,{t:'Call a lawyer from San Juan', d:'She bills by the minute and is worth every one of them.', power:0, after:`The lawyer talks for forty minutes and says nothing. The agents leave with a box of old logbooks. Her bill arrives before you're home.`}) : o); }
 function raidChoice(){ twSheet('The raid', `<p>${S.st&&S.st.story.done.CR9?'Reyes is':'The lead agent is'} waiting for you by the coffee machine. Heat has to come down or the story stops here.</p><div class="stack" style="gap:10px;margin-top:12px">${raidOpts().map(o=>`<button class="btn ${o.id==='clean'?'primary':''}" style="text-align:left;justify-content:flex-start;padding:12px 14px" data-act="raid-pick" data-v="${o.id}"><b>${esc(o.t)}</b><br><span class="small muted">${esc(o.d)}${o.cash?` ${money(-o.cash)}.`:''}</span></button>`).join('')}</div>`); }
@@ -12684,7 +12682,7 @@ html[data-mission="storm"] main .mission-band .mb-dot{animation:mbflash 4s infin
 
 /* ---------- 1. The Island Gazette ---------- */
 const GAZETTE={
-  CW1:f=>['Coral Wing Air behind on fuel bills, sources say','The family airline has flown the Juliana mail run for twelve years.'],
+  CW1:f=>['Coral Wing Air behind on fuel bills, sources say','The family airline has flown the Juliana mail run since the 1970s.'],
   CR2:f=>f.skim?['Nevis yacht broker reports a "small accounting error"','He declined to say how small.']:['Nevis yacht broker buys his second boat this month','"Business is good," he told the Gazette.'],
   CR3:f=>['Customs: random ramp checks at Juliana to continue','"Mostly fish," an officer said.'],
   CR4:f=>['Mustique philanthropist Hartwell hosts reef gala','Guests included a Mr. M. Castillo of San Juan.'], };
@@ -13999,6 +13997,8 @@ const MET_AFTER={reyes:'CR9', castillo:'CR4', medina:'CRM', hartwell:'CR5', tico
 (function(){ const base=phonePush; phonePush=function(m){ try{ const st=S.st; const ch=m&&MET_AFTER[m.from]; if(st && ch && !st.story.done[ch]) m=Object.assign({}, m, {from:'unknown', fromName:'Unknown number'}); }catch(_){} return base.call(this, m); }; })();
 /* Starling: "no telling Dez" only makes sense while Dez is around */
 if(typeof briefDyn==='function') briefDyn('VJ3', (f,B)=>{ const st=S.st; const away=st && (castGone(st,'dez') || (st.story.done.CR11 && !st.story.done.CR12)); return away ? B.map(t=>t.replace('"No photos, no tweets, no telling Dez," Vivienne says. "Especially no telling Dez."','"No photos, no tweets, no telling anyone," Vivienne says. "Especially not the ramp."')) : B; });
+/* Starling II: by then you may already have flown a CJ4 for months */
+if(typeof briefDyn==='function') briefDyn('VJ8', (f,B)=>{ const st=S.st; const flown=st && (st.log||[]).some(l=>l.ac==='CJ4'); return flown ? B.map(t=>t.replace('Abe has done the CJ4 type training with you on the ground all week.','You already know the CJ4, so Abe has spent the week quizzing you on everything you thought you knew.')) : B; });
 /* achievements: drop two that belong to stories no longer in the game (they could never be earned), and give duplicates their own names */
 (function(){ for(let i=ACH.length-1;i>=0;i--) if(['coral','hartwell'].includes(ACH[i].id)) ACH.splice(i,1);
   const ren={cx_heavy:'Line Captain', mystery5:'Need to Know'}; ACH.forEach(a=>{ if(ren[a.id]) a.n=ren[a.id]; }); })();
