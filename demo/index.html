@@ -3768,7 +3768,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.242';
+const TW_VERSION = '0.99.243';
 
 /* ---------- live map ---------- */
 
@@ -5728,7 +5728,7 @@ function fxSub(o){ if(o.ending) return `Ending: ${({kingpin:'Kingpin',witness:'W
 function splitOut(text){ /* sentences, grouped into screens of about two lines, never splitting inside a quotation */
   const t=String(text||''); const parts=[]; let cur='', inQ=false;
   for(let k=0;k<t.length;k++){ const ch=t[k]; cur+=ch; if(ch==='"') inQ=!inQ; else if(ch==='“') inQ=true; else if(ch==='”') inQ=false;
-    const endQ=(ch==='"'&&!inQ)||ch==='”'; if(!inQ && (/[.!?]/.test(ch) || (endQ && /[.!?,]/.test(t[k-1]||''))) && /\s/.test(t[k+1]||'') && /[A-Z"“]/.test((t.slice(k+1).trimStart()[0])||'')){ parts.push(cur.trim()); cur=''; } }
+    const endQ=(ch==='"'&&!inQ)||ch==='”'; if(ch==='.' && /(^|[\s(])(St|Mr|Mrs|Ms|Dr|Lt|Capt|vs)\.$/.test(cur)) continue; if(!inQ && (/[.!?]/.test(ch) || (endQ && /[.!?,]/.test(t[k-1]||''))) && /\s/.test(t[k+1]||'') && /[A-Z"“]/.test((t.slice(k+1).trimStart()[0])||'')){ parts.push(cur.trim()); cur=''; } }
   if(cur.trim()) parts.push(cur.trim());
   return parts.reduce((acc,x)=>{ const last=acc[acc.length-1]; if(last && (last+' '+x).length<170) acc[acc.length-1]=last+' '+x; else acc.push(x); return acc; }, []); }
 /* the result screen gets a button to watch it again */
@@ -9044,6 +9044,7 @@ function playAftermath(){
   const here=AP[job.to]?(typeof placeName==='function'?placeName(job.to):AP[job.to].n):''; const hereAfter=here; const shots=[];
   shots.push({card:true, kicker:`${m.title} · ${here}`, title:`Grade ${L.res.grade}`, sub:`<p>${esc((()=>{ const p=L.out.pay; return p>0?`You earned ${money(p)}`:''; })())}</p>`, auto:1800});
   splitOut(L.out.story).forEach(t=>shots.push([here, null, t]));
+  if(typeof afterLandingShots==='function') afterLandingShots(m).forEach(s=>shots.push(s));   /* zz-story3.js: people who are waiting on the ramp */
   const nextCard=()=>{ const nx=MC.find(x=>!st.story.done[x.id]); const cc=crime(st); const out=[];
     if(cc.ending){ epilogue(st).forEach(t=>out.push(['Years later', null, t])); out.push({card:true, kicker:'The end', title:{kingpin:'Kingpin',witness:'Witness',ghost:'Ghost',walk:'Walk Away',home:'Coming Home'}[cc.ending]||'The end', sub:`<p>Thank you for playing the main story. ${(typeof crime==='function'&&crime(S.st).ending==='witness')?'Years later your licenses came back, on probation. ':(typeof crime==='function'&&crime(S.st).ending==='ghost')?'Under your new name, you still fly. ':''}${(typeof afterStoryLine==='function')?afterStoryLine(S.st):'Side jobs and the Starling story are still out there.'}</p>`}); return out; }
     if(m.id==='CR4' && st.jetPaid) out.push([`Text message`, 'castillo', (st.jetPaidIR?`Your instrument and jet training is taken care of. `:`Your jet training is taken care of. `)+`I paid the school directly, so don't go looking for it in your account. We'll talk.`]);
@@ -9052,7 +9053,7 @@ function playAftermath(){
   if(m.choice && c.choice[m.id]==null && !L.res.crash){
     const opts=m.choice.opts.map(o=>({t:o.t, why: ((m.id==='CR17' && o.ending && typeof ENDING_REQ!=='undefined') ? ENDING_REQ[o.ending](c) : null) || ((typeof choiceShort==='function' && choiceShort(S.st,o)>0) ? `Needs ${money(-o.cash)}` : null)}));
     shots.push({choice:true, q:m.choice.q, opts, pick:i=>{ const btn=document.createElement('button'); btn.dataset.act='crime-choose'; btn.dataset.i=i; btn.style.display='none'; document.body.appendChild(btn); btn.click(); btn.remove();
-      const o=m.choice.opts[i]; const after=splitOut(o.out).map(t=>[hereAfter, null, t]); const fx=fxSub(o); const rs=(typeof reactShot==='function')?reactShot(m,i,null):null; if(rs) after.push(rs); if(fx) after.push({card:true, kicker:'Your choice', title:o.t, sub:`<p class="small">${esc(fx)}</p>`, auto:1600}); return after.concat(nextCard()).map(s=>(s && !Array.isArray(s) && s.card && s.auto && !(typeof cutAuto==='function' && cutAuto())) ? Object.assign({}, s, {auto:0}) : s); }});   /* the outcome and "Your choice" wait for a click too: they used to flash past straight into Chapter complete */
+      const o=m.choice.opts[i]; const own=(typeof choiceScene==='function')?choiceScene(m,o):null; const after=own||splitOut(o.out).map(t=>[hereAfter, null, t]); const fx=fxSub(o); const rs=(typeof reactShot==='function')?reactShot(m,i,null):null; if(rs) after.push(rs); if(fx) after.push({card:true, kicker:'Your choice', title:o.t, sub:`<p class="small">${esc(fx)}</p>`, auto:1600}); return after.concat((typeof beforeNextShots==='function')?beforeNextShots(m):[], nextCard()).map(s=>(s && !Array.isArray(s) && s.card && s.auto && !(typeof cutAuto==='function' && cutAuto())) ? Object.assign({}, s, {auto:0}) : s); }});   /* the outcome and "Your choice" wait for a click too: they used to flash past straight into Chapter complete */
   } else nextCard().forEach(s=>shots.push(s));
   cutscene({shots, col:act.col, art:(()=>{ const arr=Math.min(1439,(job.dep||600)+(job.est||60)); return (arr>=420 && arr<=1110) ? dayRampArt(job.ac, arr) : paintedArt([], 'cockpit', job.to, arr, job.ac); })(), onEnd:()=>{ S.keepScroll=false; render(); }});
 }
@@ -12258,7 +12259,7 @@ document.head.insertAdjacentHTML('beforeend', `<style id="offer-you">
    Each crime chapter now adds a cash cut on top, as dirty money you have to launder (25% with Dez, less later). */
 const STORY_CUTS={};
 AFTER_RESULT.push(function storyCut(st, job, f, res){ if(job.kind!=='story' || res.crash) return; const amt=STORY_CUTS[job.story]; if(!amt) return; const c=crime(st); c.cuts=c.cuts||{}; if(c.cuts[job.story]) return;
-  c.cuts[job.story]=amt; c.dirty=(c.dirty||0)+amt; const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`Castillo's cut: ${money(amt)} in cash. It's dirty: launder it on the Money page before you spend it.`); save(); });
+  c.cuts[job.story]=amt; c.dirty=(c.dirty||0)+amt; const o=st.last&&st.last.out; if(o&&o.notes) o.notes.unshift(`${job.story===mainChapters()[18].id||job.story===mainChapters()[19].id?'Your cut':'Castillo\'s cut'}: ${money(amt)} in cash. It's dirty: launder it on the Money page before you spend it.`); save(); });
 
 /* a chapter only counts where the story happens: land somewhere else and it stays open (no cut), with a free ride back */
 AFTER_RESULT.unshift(function storyWrongField(st, job, f, res){ if(job.kind!=='story' || res.crash || !f) return; const at=f.landedAt||job.to; if(at===job.to || job.local) return;
@@ -14089,9 +14090,9 @@ AFTER_RENDER.push(function metricLast(){ try{ if(!uiP().metric || typeof toMetri
   if(k==='tico'){ if(f.ticoRan) return 'Flies crop dusters in Belize now.'; if(f.ticoHidden) return 'Flies freight out of Cayman Brac under another name.'; return s; }
   if(k==='hartwell' && d.CR14) return f.hartwellSafe?'Dives the reefs off Mustique again.':'His foundation closed. Nobody has seen him since.';
   if(k==='medina') return f.medinaBurned?'In a Florida prison. Says it was you.':f.medinaAlly?(e==='kingpin'?'Kept his half for a year. Then he wanted yours.':'Took the Caribbean after you left. Kept it a year.'):f.medinaDeal?'Never asked for his fifty thousand back.':e==='kingpin'?'Works for you now. Neither of you says it out loud.':'Moved to Panama.';
-  if(k==='castillo' && e==='walk') return 'Arrested two years later, for something else.';
+  if(k==='castillo' && e==='walk') return 'Eleven years, for the only load he ever signed for.';
   if(k==='reyes' && ['walk','ghost'].includes(e)) return 'Closed her file on you. Keeps a copy at home.';
-  if(k==='reyes' && e==='home') return (f.informant||f.reyesTalked) ? 'Deputy director now. Lists you as a source, nothing more.' : 'Still has your photo on a whiteboard, with a question mark.';
+  if(k==='reyes' && e==='home') return (f.informant||f.reyesTalked) ? 'Deputy director now. Lists you as a source, nothing more.' : 'Wrote the report, and left your name out of it.';
   return s; }; })();
 /* the manifest names the people the brief names: Mrs. Baptiste is in seat 1A on her own charter, and the honeymooners are
    the honeymooners, not two strangers */
@@ -15122,6 +15123,56 @@ html.day main .feed .who:not(#q){color:#a33a22}
 .avatar.art-av{background-position:center 12%}`; document.head.appendChild(s); })();
 /* 0.99.242: cutscene title cards sit on black, so their words stay light in the daytime theme too */
 document.head.insertAdjacentHTML('beforeend', `<style id="cutcard-day">html:root .cut .cut-title h1{color:#f7eedb!important}html:root .cut .cut-title .cut-sub,html:root .cut .cut-title .cut-sub p{color:#d6d0c4!important}</style>`);
+
+/* zz-story3.js (0.99.243): the story review. Later chapters' text sits in objects keyed by chapter id, so
+   tools/make-demo.js cuts it from the free demo. Keep comments here free of spoilers: the demo ships them. */
+const _S3 = {
+  f:()=>{ try{ return S.st?flagsOf(S.st):{}; }catch(_){ return {}; } },
+  gone:w=>{ try{ return castGone(S.st,w); }catch(_){ return false; } },
+  pick:id=>{ try{ return crime(S.st).choice[id]; }catch(_){ return null; } },
+  /* replace a chapter's question, whether it is plain text or already changes with earlier choices */
+  q:(id,fn)=>{ const m=CRIME.find(x=>x.id===id); if(!m||!m.choice) return; const d=Object.getOwnPropertyDescriptor(m.choice,'q'); const get=d&&d.get?()=>d.get.call(m.choice):()=>d.value; Object.defineProperty(m.choice,'q',{configurable:true,enumerable:true,get:()=>fn(get(),_S3.f())}); },
+  out:(id,i,fn)=>{ const m=CRIME.find(x=>x.id===id); const o=m&&m.choice&&m.choice.opts[i]; if(!o) return; const d=Object.getOwnPropertyDescriptor(o,'out'); const get=d&&d.get?()=>d.get.call(o):()=>d.value; Object.defineProperty(o,'out',{configurable:true,enumerable:true,get:()=>fn(get(),_S3.f())}); },
+  /* prologue lines, after every other rule has run */
+  pro:{}
+};
+(function(){ const base=proFor; proFor=function(id){ const L=base.apply(this,arguments); const fn=_S3.pro[id]; if(!fn||!L) return L; try{ return fn(L.slice(), _S3.f())||L; }catch(_){ return L; } }; })();
+
+/* chapter 4 */
+_S3.q('CR4', ()=>`Castillo puts two things on the table. An envelope: "Ten thousand. A welcome." And a bank letter with Coral Wing's name on it. "Captain Vega is four months behind on her loan. This morning I bought it. She doesn't know yet. Fly for me, and nobody ever comes for her father's airplane."`);
+_S3.out('CR4', 0, ()=>`"Good," he says. "I like people who know what they want." He folds the bank letter back into his jacket, next to his heart. By the time you reach the plane, there's a new number in your phone with no name on it.`);
+_S3.out('CR4', 1, ()=>`Castillo laughs, genuinely. "One box and one bag, and already you want a cut." He writes 5% on a napkin and slides it back. The bank letter stays on his side of the table. You've just become part of the business.`);
+_S3.out('CR4', 2, ()=>`The envelope goes back into his jacket without a flicker. The bank letter doesn't. "The money was a gift. This isn't," Castillo says. "You can say no to me. Can she?" You think about the photo on Mari's wall. You don't say no.`);
+(function(){ const m=CRIME.find(x=>x.id==='CR4'); if(!m) return; const d=Object.getOwnPropertyDescriptor(m,'recap'); const get=d&&d.get?()=>d.get.call(m):()=>d&&d.value; Object.defineProperty(m,'recap',{configurable:true,enumerable:true,get:()=>String(get()||'').replace(/"friend", offered you/, `"friend", bought the loan on Coral Wing and offered you`)}); })();
+try{ const w=CHOICE_WHY.CR4; w[2]='You said no to the money, but not to him. He owns the loan on Mari\'s airplane.'; }catch(_){}
+try{ REACT.CR4[2]=['castillo',`Loyal to her. Good. I can use loyal.`]; }catch(_){}
+
+/* ---------- 2 to 7. later chapters ---------- */
+const S3_TEXT = {
+};
+for(const k in S3_TEXT){ try{ S3_TEXT[k](); }catch(e){ console.error('story3 '+k, e); } }
+
+const S3_LANDING = {
+};
+function afterLandingShots(m){ const fn=S3_LANDING[m.id]; try{ return fn&&S.st&&crime(S.st).choice[m.id]==null ? fn(_S3.f())||[] : []; }catch(_){ return []; } }
+
+/* the end of chapter 5 keeps its cliffhanger: it plays after the phone call, before "Chapter complete" */
+function beforeNextShots(m){ try{ const c5=mainChapters()[4]; if(!c5||m!==c5||typeof CLIFF_SHOTS==='undefined'||(S.st.ui&&S.st.ui.cliffSeen)) return []; S.st.ui=S.st.ui||{}; S.st.ui.cliffSeen=1; save(); return CLIFF_SHOTS.map(x=>x.slice()); }catch(_){ return []; } }
+
+/* ---------- 8. five endings ---------- */
+const S3_END = { };
+function choiceScene(m, o){ const E=S3_END[m.id]; const fn=E&&o&&o.ending&&E[o.ending]; if(!fn) return null; try{ return fn(_S3.f()); }catch(_){ return null; } }
+
+/* the years later, where the new endings changed them */
+const S3_LATER = { };
+(function(){ const base=epilogue; epilogue=function(st){ const L=base.apply(this,arguments)||[]; const fn=S3_LATER.CR17; try{ return fn?fn(L,st):L; }catch(_){ return L; } }; })();
+
+(function(){ const base=cutscene; cutscene=function(opt){ try{ const st=S.st; const fire=mainChapters()[18]; if(st&&fire&&st.story.done[fire.id]&&opt&&Array.isArray(opt.shots)&&opt.shots.some(s=>s&&s.card&&/raid/i.test(s.title||''))) opt.shots=opt.shots.map(s=>Array.isArray(s)?s.map(x=>typeof x==='string'?x.replace(/Hangar three/g,'Hangar one').replace(/hangar three/g,'hangar one'):x):s); }catch(_){} return base.apply(this,arguments); }; })();
+
+/* story moments run in the order of the flight (climb, cruise, descent, final). Several chapters had a descent line queued ahead
+   of a cruise decision, which held the decision back until the last few miles */
+(function(){ const PH={climb:1,cruise:2,descent:3,final:4}; for(const id in BEATS){ const L=BEATS[id]; if(!Array.isArray(L)) continue; let last=1; const at=b=>{ let x=b; if(typeof b==='function'){ try{ x=b({}); }catch(_){ x=null; } } const k=Array.isArray(x)?x[0]:x&&x.at; return PH[k]||0; };
+  const K=L.map((b,i)=>{ const p=at(b)||last; last=p; return {b,i,p}; }).sort((x,y)=>x.p-y.p||x.i-y.i); L.splice(0,L.length,...K.map(x=>x.b)); } })();
 
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
