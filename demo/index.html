@@ -3768,7 +3768,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.245';
+const TW_VERSION = '0.99.246';
 
 /* ---------- live map ---------- */
 
@@ -5612,9 +5612,9 @@ function fixText(root){ if(!root||!S.st) return; const role=storyRole(S.st); con
 /* ================= 6. the story is the home screen ================= */
 const PEOPLE = ['dez','mari','castillo','hartwell','tico','reyes','medina'];
 function personStatus(st, k){ const f=flagsOf(st), c=crime(st), d=st.story.done;
-  return ({ dez: f.dezFree?'Out on bail, and loyal to you.':f.dezJail?'Serving eight years. Never said your name.':d.CR11?'Arrested at Juliana. Waiting on a bail hearing.':'Coral Wing mechanic. Your fixer.',
+  return ({ dez: f.dezFree?(d.CR15?'A free man. The case fell apart. Loyal to you.':'Out on bail, and loyal to you.'):f.dezJail?'Serving eight years. Never said your name.':d.CR11?'Arrested at Juliana. Waiting on a bail hearing.':'Coral Wing mechanic. Your fixer.',
     mari: f.mari?'Your partner.':f.mariBooks?'Runs your books. Not the flying.':d.CR13?'Gone. Left on the morning ferry.':d.CR3?'Owner of Coral Wing. Suspects something.':'Owner of Coral Wing Air. Your boss.',
-    castillo: c.ending==='kingpin'?'Retired to Panama. Sends rum every Christmas.':c.ending==='witness'?'In federal prison.':c.ending==='ghost'?'Still looking for you.':c.ending==='home'?'Sent one message the day you quit: "A waste."':d.CRB?'Sold you out. Your enemy now.':f.defied?'You told him no. He remembers.':d.CR4?'Your boss.':'A polite man in a linen suit.',
+    castillo: c.ending==='kingpin'?'Retired to Panama. Sends rum every Christmas.':c.ending==='witness'?'In federal prison.':c.ending==='ghost'?'Still looking for you.':c.ending==='home'?'Out by Friday. Sent you one message: "A waste."':d.CRB?'Sold you out. Your enemy now.':f.defied?'You told him no. He remembers.':d.CR4?'Your boss.':'A polite man in a linen suit.',
     hartwell: d.CR14?(f.ledgers?'Gave you the ledgers. You gave them to Reyes.':'Gave you the ledgers that hold Castillo.'):'Billionaire on Mustique. His charity owns the jet.',
     tico: f.ticoRan?'Ran. Alive, somewhere.':f.ticoHidden?'Hiding on Cayman Brac under another name.':d.CR11?'Never seen again.':'Your loader. Wants to be a pilot.',
     reyes: c.ending==='witness'?'Got her promotion. Calls on your birthday.':c.ending==='kingpin'?((f.informant||f.ledgers)?'Never forgave you.':'Still chasing planes. Now they\'re yours.'):f.informant?'Your handler. You wear her wire.':d.CR9?'Watching you. Patiently.':'Left a card on your desk: "See you soon, pilot."',
@@ -5658,7 +5658,7 @@ const PRO = {
       [`The ramp`,null,`He's carrying a box wrapped in brown tape.`],
       [`The ramp`,'dez',`Favor for a friend. Goes behind the seats. Doesn't need to go on the manifest.`],
       [`The ramp`,null,`A box that isn't on the manifest. Strange. But he's been here twelve years and you've been here three weeks, so you load it and say nothing.`]],
- CR2:[[`Anguilla · on the ramp`,null,`You're standing by the plane when Dez calls.`],
+ CR2:[[`Anguilla · on the ramp`,null,`Dez took the ferry home and left you with the Cessna. You're standing by the plane when he calls.`],
       [`Phone call`,'dez',`Same friend. One bag. Anguilla to Nevis, five hundred in your pocket. And rookie? Don't open it.`],
       [`Wallblake ramp`,null,`The bag is heavy. The padlock is new. The zipper is already split an inch.`]],
  CR3:[[`Nevis · 1:50 PM`,null,`Two coolers sit by the plane. The man loading them is sweating harder than the heat explains.`],
@@ -7200,7 +7200,7 @@ function easeCheckride(job, f, res){
 }
 /* The Setup (CRB): if someone warned you mid-flight, you walk away with the load. */
 function setupWarnedOutcome(st, job){
-  if(job.story==='CRB' && flagsOf(st).tipped){ job.out={good:`You park at the passenger terminal instead of the cargo ramp and walk out with a crowd of tourists. From the taxi you watch three trucks full of Medina's men circle an empty cargo ramp. Castillo sold you to them, and it didn't work.`,ok:`You park at the passenger terminal and walk out with the tourists. Three trucks of Medina's men wait on an empty cargo ramp. Castillo sold you out, and it didn't work.`,bad:`A rough landing, but you park at the passenger terminal and slip out with the tourists. Medina's men wait on an empty cargo ramp. Castillo sold you out.`}; }
+  if(job.story==='CRB' && flagsOf(st).tipped){ job.out={good:`You park at the passenger terminal instead of the cargo ramp and walk out with a crowd of tourists. From the taxi you watch three trucks full of Medina's men circle an empty cargo ramp. Castillo sold you to them, and it didn't work. Before dawn your crew trucks the pallets out through the catering gate and leaves them in an empty lot. Nobody ever claims them.`,ok:`You park at the passenger terminal and walk out with the tourists. Three trucks of Medina's men wait on an empty cargo ramp. Castillo sold you out, and it didn't work. By dawn your crew has left the pallets in an empty lot that nobody will ever claim.`,bad:`A rough landing, but you park at the passenger terminal and slip out with the tourists. Medina's men wait on an empty cargo ramp. Castillo sold you out. By dawn your crew has left the pallets in an empty lot that nobody will ever claim.`}; }
 }
 /* A practice flight changes nothing in the career. */
 function practiceResult(st, job, f, res){
@@ -9371,8 +9371,8 @@ const PHONE_POOL = [
   {id:'t2', from:'tico', need:['CR10'], not:['CR11'], text:`told my mom i work with planes now. she cried. good crying`},
   {id:'d3', from:'dez', need:['CR10'], not:['CR11'], text:`rookie. that jet. those men. you sure about all this?`,
     opts:[{t:`I'm sure`, reply:`ok. ok. just checking`, rep:{dez:-1}}, {t:`No`, reply:`me neither. lets get a beer sometime and not talk about it`, rep:{dez:3}}]},
-  {id:'me1', from:'medina', need:['CRM'], not:['CR11'], crime:true, text:`You fly well for someone who works for a snake. My door is always open.`,
-    opts:[{t:`Not interested`, reply:`Everybody is interested eventually.`, rep:{medina:-2, castillo:1}}, {t:`What's the offer?`, reply:`When you're ready, you'll know.`, rep:{medina:3}, heat:2, flag:'medinaCurious'}]},
+  {id:'me1', from:'medina', need:['CRM'], not:['CR11'], crime:true, gate:f=>!f.medinaDeal, text:`You fly well for someone who works for a snake. My door is always open.`,
+    opts:[{t:`Not interested`, reply:`Everybody is interested eventually.`, rep:{medina:-2, castillo:1}}, {t:`Is the offer still open?`, reply:`For you? Always.`, rep:{medina:3}, heat:2, flag:'medinaCurious'}]},
   {id:'m3', from:'mari', need:['CR11'], not:['CR12'], text:`They took Dez. I don't understand any of this. Please call me.`,
     opts:[{t:`I'm coming over`, reply:`Thank you.`, rep:{mari:4}}, {t:`I can't talk right now`, reply:`...`, rep:{mari:-3}}]},
   {id:'r2', from:'reyes', need:['CR12'], not:['CR14'], crime:true, gate:f=>!!f.dezJail, text:`Dez still isn't talking. Loyalty like that should go both ways.`},
@@ -9381,7 +9381,9 @@ const PHONE_POOL = [
     opts:[{t:`We'll talk`, reply:`We will.`}, {t:`It's mine`, reply:`Enjoy it while it is.`, rep:{castillo:-4}, heat:2}]},
   {id:'t3', from:'tico', need:['CR11'], not:['CR13'], text:`im ok boss. new number. dont look for me. thank u`, gate:f=>f.ticoRan},
   {id:'d4', from:'dez', need:['CR12'], not:['CR13'], text:`out. lawyer says i owe u. i say we're even. beer friday`, gate:f=>f.dezFree},
-  {id:'m4', from:'mari', need:['CR16'], gate:f=>f.mariBooks, text:`Someone at Tocumen posted a photo of the 747 with you in the left seat. I've looked at it all morning. Couldn't decide if I was proud or terrified. Both, I think.`},
+  {id:'d5', from:'dez', need:['CR14'], not:['CR16'], text:`court called. the prosecutor lost the cooler. LOST it. no cooler no case. im a free man rookie. dont ask me who has it`, gate:f=>f.dezFree,
+    opts:[{t:`Who has it?`, reply:`i said dont ask`, rep:{dez:2}}, {t:`Best news all year`, reply:`dinner. mine. no fish`, rep:{dez:3}}]},
+  {id:'m4', from:'mari', need:['CR16'], not:['CR17'], gate:f=>f.mariBooks, text:`Someone at Tocumen posted a photo of the 747 with you in the left seat. I've looked at it all morning. Couldn't decide if I was proud or terrified. Both, I think.`},
   {id:'b1', from:'bank', need:[], text:`Island Credit Union: your account is now active. Savings pay 4.5% APY. Reply STOP to opt out.`},
 ];
 
@@ -10185,7 +10187,7 @@ if(typeof ENDING_TITLE!=='undefined'){ ENDING_TITLE.walk='Walk Away'; ENDING_TIT
 /* more "years later" lines; epilogue() (073-core.js) calls this */
 function epilogueExtra(st, L){ const c=crime(st), f=flagsOf(st), w=st.w||{};
   if(c.ending==='walk') L.push(`Castillo was arrested two years later for something else entirely. Your name never came up.`, `You still fly. Mostly sunsets over Saba, for honeymooners who think you're just a pilot.`);
-  if(c.ending==='home') L.push((f.mari||f.mariBooks)?`Coral Wing Air still has its two old Cessnas, and a third on order. Mari says it's your fault.`:`Coral Wing Air still has its two old Cessnas, and a third on order. Nobody calls it your airline. You like that.`, `Castillo sent one message, the day you quit: "A waste." You had it framed.`);
+  if(c.ending==='home') L.push((f.mari||f.mariBooks)?`Coral Wing Air still has its two old Cessnas, and a third on order. Mari says it's your fault.`:`Coral Wing Air still has its two old Cessnas, and a third on order. Nobody calls it your airline. You like that.`, `Castillo was out by Friday, just like everyone said. He sent one message: "A waste." You had it framed.`);
   // Halcón
   const hw=(w.halcon&&w.halcon.w)||0, hl=(w.halcon&&w.halcon.l)||0; if(hw+hl>0) L.push(f.medinaBurned ? `Halcón flies freight out of Panama now. Legal freight, he swears.` : hw>hl ? `Halcón flies for an air ambulance company in Colombia now. He still says he let you win.` : `Halcón got Medina's best routes. He sends you a photo of every new airplane.`);
   // the islands and your businesses
@@ -10229,7 +10231,7 @@ const HALCON_MSGS = [
   {id:'hal1', from:'unknown', fromName:'Halcón', need:['CRM'], not:['CR12'], crime:true, text:`Saw you at Kingston. Still flying like an old man. Next time, we race.`},
   {id:'hal2', from:'unknown', fromName:'Halcón', need:['CRT'], not:['CR17'], crime:true, gate:f=>!f.medinaBurned && halcon().w>halcon().l, text:`Medina fired me. Because of you, amigo. I'm going home to Colombia. Maybe I fly air ambulance. Honest work. Don't laugh.`},
   {id:'hal3', from:'unknown', fromName:'Halcón', need:['CRT'], not:['CR17'], crime:true, gate:f=>!f.medinaBurned && halcon().w<=halcon().l, get text(){ const f=(typeof flagsOf==='function'&&S.st)?flagsOf(S.st):{}; return f.medinaAlly ? `Medina says we work together now. Fine. I'm still faster.` : `Medina gave me your routes. No hard feelings. Actually, a few.`; }},
-  {id:'hal4', from:'unknown', fromName:'Halcón', need:['CRT'], crime:true, gate:f=>!!f.medinaBurned, text:`The DEA took every Medina route in one night. I'm out of work, amigo. I'll fly freight out of Panama. Legal freight. Next time we race, it's for fun.`},
+  {id:'hal4', from:'unknown', fromName:'Halcón', need:['CRT'], not:['CR17'], crime:true, gate:f=>!!f.medinaBurned, text:`The DEA took every Medina route in one night. I'm out of work, amigo. I'll fly freight out of Panama. Legal freight. Next time we race, it's for fun.`},
 ];
 HALCON_MSGS.forEach(m=>PHONE_POOL.push(m));
 
@@ -10282,8 +10284,8 @@ PHONE_POOL.push({id:'ng1', from:'reyes', need:['CR11'], crime:true, gate:()=>!!(
   add('CR2',{t:`Call Dez before you hand it over`, flag:'askedDez', power:2, out:`Dez picks up on the first ring. "Don't count it, don't open it, don't call me on this phone." The broker watches you hang up and smiles like he's learned something about you.`});
   add('CR4',{t:`Turn the envelope down, politely`, flag:'politeNo', power:2, heat:2, out:`Castillo slides the envelope back into his jacket without a flicker. "A careful pilot. Careful pilots live longer." He pays for lunch anyway. You get the feeling you've been measured.`});
   add('CR6',{t:`Drive them to the clinic yourself`, flag:'clinic', power:2, heat:8, out:`You leave the plane with the door open, borrow the fuel man's pickup and drive them yourself. The nurse at the clinic doesn't ask how they got here. She does write down the name on your flight bag.`});
-  add('CR9',{t:`Lie to her, then warn Castillo`, flag:'warned', power:10, heat:12, out:`You tell Reyes you'll think about it. Ten minutes later you're calling Castillo from the pay phone at the marina. He's quiet for a long time. "Thank you," he says, which is somehow worse.`});
-  add('CR11',{t:`Fly him somewhere else and tell no one`, flag:'ticoHidden', power:-10, heat:12, out:`You tell the driver you need fuel and start the engines again before he can argue, with Tico still in the back. Twenty minutes later you land on Cayman Brac. Tico walks into the dark with two hundred dollars from your wallet. When Castillo calls, you tell him Tico jumped out at the fuel stop and ran.`});
+  add('CR9',{t:`Lie to her, then warn Castillo`, flag:'warned', power:10, heat:12, out:`You ask Reyes for one night to think. She gives you one. Ten minutes later you're calling Castillo from the pay phone at the marina. He's quiet for a long time. "Thank you," he says, which is somehow worse.`});
+  add('CR11',{t:`Fly him somewhere else and tell no one`, flag:'ticoHidden', power:-10, heat:12, out:`You tell the driver you need fuel and start the engines again before he can argue, with Tico still in the back. Half an hour later you land on Cayman Brac. Tico walks into the dark with two hundred dollars from your wallet. You're back on Grand Cayman by midnight, and when Castillo calls, you tell him Tico jumped out at the fuel stop and ran.`});
   add('CR13',{t:`Ask her to run the books, not the flying`, flag:'mariBooks', power:4, out:`Mari thinks about it for a whole leg. "Somebody has to make this look legitimate," she says. "And somebody has to keep you out of the paperwork."`});
   add('CR15',{t:`Split it 50/50 and take three of his pilots`, flag:'castilloPilots', power:6, heat:4, out:`Castillo raises an eyebrow, then laughs. "Half. And you train three of my boys to fly like you." It sounds generous. It also means three of his people on your ramp.`});
 
@@ -10817,7 +10819,7 @@ AFTER_RENDER.push(function nextAch(){ const st=S.st; if(!st || S.view!=='profile
 /* ---- 19. the epilogue says where everyone ended up ---- */
 (function(){ const o=epilogueExtra; epilogueExtra=function(st, L){ const r=o(st,L); const out=Array.isArray(r)?r:L; const f=flagsOf(st), end=crime(st).ending; const has=n=>out.some(x=>x.includes(n));
   if(!has('Reyes')) out.push(end==='walk'||end==='ghost' ? `Reyes closed her file on you without a word. She keeps a copy at home.` : (end==='home' && (f.informant||f.reyesTalked)) ? `Reyes made deputy director. Your name is in her files as a source, and nowhere else.` : `Reyes made deputy director. She still has your photo on a whiteboard, with a question mark.`);
-  if(!has('Vivienne') && st.story.done.VJ1) out.push(end==='witness' ? `Vivienne still flies the ${st.story.done.VJ8?'Starling II':'Starling'}. She kept the right seat for you until your license came back.` : st.story.done.VJ8 ? `Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.` : `Vivienne still calls whenever the Vision Jet needs a pilot.`);
+  if(!has('Vivienne') && st.story.done.VJ1) out.push(end==='witness' ? `Vivienne still flies the ${st.story.done.VJ8?'Starling II':'Starling'}. Reyes got you a license in your new name. Vivienne pretends she's never met you, and leaves the right seat open anyway.` : st.story.done.VJ8 ? `Vivienne flies the Starling II herself now. She calls when she needs a second pilot, and sometimes when she doesn't.` : `Vivienne still calls whenever the Vision Jet needs a pilot.`);
   if(!has('Dez')&&!f.dezJail) out.push(`Dez never left the hangar. The coffee is still terrible, and he still won't let anyone else touch the machine.`);
   if(!has('Medina')) out.push(end==='kingpin' ? `Medina works for you now. Neither of you says it out loud.` : end==='witness' ? `Medina moved to Panama. He'd love to know what name you go by now.` : `Medina moved to Panama. He sends a bottle of rum every Christmas, with no card.`);
   if(!has('Castillo')) out.push(end==='kingpin' ? `Castillo is a name people use to scare new pilots now. Nobody has seen him in years.` : `Castillo is in a federal prison in Florida. He still gets letters from people who owe him.`);
@@ -11972,7 +11974,7 @@ const AIR_MOMENTS = [
   {k:'night', net:true, night:true, who:'self', text:`No moon, no lights, just the instruments and the hum of the airplane.|This is the part they pay you for.`},
   // legit flights
   {k:'mari1', net:false, not:['CR13'], home:true, who:'mari', text:`Smooth departure. I watched from the office. Don't let it go to your head.`},
-  {k:'mari2', net:false, need:['CR3'], not:['CR13'], who:'mari', text:`Invoices are paid this month. First time in a year. Whatever you're doing, keep doing it.|You don't answer that one.`},
+  {k:'mari2', net:false, need:['CR5'], not:['CR13'], who:'mari', text:`Invoices are paid this month. First time in a year. Whatever you're doing, keep doing it.|You don't answer that one.`},
   {k:'pax1', net:false, pax:true, small:true, who:'self', text:`The passenger by the window is filming the coastline. You give the wing a gentle dip so he gets the shot.`},
   {k:'pax2', net:false, pax:true, min:3, who:'self', text:`Someone in the back starts clapping when the turbulence stops. A couple of others join in.`},
   {k:'pax3', net:false, pax:true, kid:true, who:'self', text:`A kid in row two has his face pressed to the window the whole way. You remember that feeling.`},
@@ -12106,7 +12108,7 @@ function track(){}
   {t:'"Random check. They do it to everyone."', out:`"Okay," she says, and folds the form in half, then in half again. She doesn't believe you, and she doesn't push. That's worse.`, flag:'lieMari', power:2},
   {t:'Tell her part of it: Dez asked you to carry things', out:`Mari closes her eyes. "Then stop," she says quietly. "Before it stops being a favor." She goes back upstairs without the form.`, flag:'toldMari', heat:-2},
   {t:'Say nothing and walk past her', out:`You walk past her to the locker room. Behind you, she doesn't move for a long time. Neither of you mentions it again.`, flag:'silentMari', power:1}
-]}; const r=STORY.find(x=>x.id==='CR13'); if(r && r.choice && !r.choice._echo){ const base=r.choice.q; r.choice._echo=1; Object.defineProperty(r.choice,'q',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; const pre=f.lieMari?`"You looked me in the eye at the bottom of those stairs and said it was a random check." `:f.toldMari?`"I told you to stop. You told me the truth once, and I believed it would be enough." `:f.silentMari?`"You walked past me that day. You've been walking past me ever since." `:''; return pre+base; }}); } })();
+]}; const r=STORY.find(x=>x.id==='CR13'); if(r && r.choice && !r.choice._echo){ const base=r.choice.q; r.choice._echo=1; Object.defineProperty(r.choice,'q',{configurable:true, get(){ const f=(S.st&&typeof flagsOf==='function')?flagsOf(S.st):{}; const pre=f.lieMari?`"You looked me in the eye at the bottom of those stairs and said it was a random check." Mari lets that sit. `:f.toldMari?`"I told you to stop. You told me the truth once, and I believed it would be enough." She shakes her head. `:f.silentMari?`"You walked past me that day. You've been walking past me ever since." She finally turns to face you. `:''; return pre+base; }}); } })();
 /* chapter 5 cliffhanger: inserted into the chapter-end scene, before the "Chapter complete" card */
 (function(){ const o=cutscene; cutscene=function(opts){ try{ const sh=opts&&opts.shots; const m=STORY.find(x=>x.id==='CR5'); if(sh && m && S.st && !(S.st.ui&&S.st.ui.cliffSeen) && typeof CLIFF_SHOTS!=='undefined'){ const i=sh.findIndex(s=>s&&s.card&&s.kicker==='Chapter complete'&&s.title===m.title); if(i>=0){ sh.splice(i,0,...CLIFF_SHOTS.map(x=>x.slice())); S.st.ui.cliffSeen=1; save(); } } }catch(_){} return o.apply(this,arguments); }; })();
 /* chapter 5 plants the clue: somebody else was in that hangar */
@@ -12179,7 +12181,7 @@ proDyn('CR10', (f,P)=>{ P.unshift(['St. Croix · hotel terrace · that evening',
 addChoice('CR7', { q:`Unloading at San Juan, you find Arnaud's laptop bag under the rear seat. He forgot it in the rush. Castillo's people will come looking for it.`, opts:[
   {t:'Give it to Castillo', out:`Castillo's driver takes it without a word. That night your envelope has an extra thousand in it, and a note: "Thank you for being tidy." Two days later, Arnaud is found floating in San Juan harbor. Castillo calls: "Loose ends. Not yours."`, cash:1000, power:3, flag:'gaveBag'},
   {t:'Copy the laptop, then hand it over', out:`It takes eleven minutes in a locked hangar bathroom. The bag goes to Castillo. The copy flies home with you and goes into a fuel drum nobody ever opens. Two days later, Arnaud is found floating in San Juan harbor.`, heat:3, flag:'arnaudCopy'},
-  {t:'Throw it in the sea', out:`You drop it off the end of the fishing pier at 2 AM. Whatever Arnaud was afraid of, now nobody will ever know. Two days later, Arnaud is found floating in San Juan harbor, and you stop sleeping well.`, con:-1, flag:'bagSea'}
+  {t:'Throw it in the sea', out:`You drop it off the end of the fishing pier at 2 AM. When Castillo's driver asks, you say Arnaud took everything with him. Whatever he was afraid of, now nobody will ever know. Two days later, Arnaud is found floating in San Juan harbor, and you stop sleeping well.`, con:-1, flag:'bagSea'}
 ]});
 addChoice('CR10', { q:`Castillo slides an envelope across the table, the biggest one yet. "Don't spend it all on airplanes."`, opts:[
   {t:'Pay off Coral Wing\'s bank loan, anonymously', out:`It takes one phone call and a bank in Nevis that doesn't ask questions. Somewhere, Mari is reading a letter that says her debt is gone.`, cash:-20000, flag:'paidMari'},
@@ -14235,7 +14237,7 @@ GEN_JOB_STEPS.push(function shipSails(st, L){ if(!Array.isArray(L)) return L; fo
 /* "keep the cabin happy" needs a cabin: no comfort objective on cargo-only work, network runs or flights with Mari */
 GEN_JOB_STEPS.push(function comfortNeedsPax(st, L){ if(!Array.isArray(L)) return L; for(const j of L){ if(j && j.bonus && j.bonus.k==='comfort' && (!(j.pax>0) || j.network || j.lesson || j.arch==='checkout')) j.bonus={k:'butter', amt:j.bonus.amt, text:`Grease it: touch down under 150 fpm`, auto:'fpm'}; } return L; });
 /* the story's sense of time follows your calendar: "two years ago" only if it really was */
-function agoWords(st){ const d=(st&&st.day)||1; return d<50?'A few weeks ago':d<120?'A few months ago':d<300?'Last year':d<600?'A year ago':'Two years ago'; }
+function agoWords(st){ const d=(st&&st.day)||1; return d<50?'Not so long ago':d<120?'A few months ago':d<300?'Last year':d<600?'A year ago':'Two years ago'; }
 function forWords(st){ const d=(st&&st.day)||1; return d<50?'For weeks':d<120?'For months':d<365?'For most of a year':'For a year'; }
 try{ proDyn('CR16', (f,P)=>P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?y.replace(/^Two years ago you were scared/, agoWords(S.st)+' you were scared'):y):x)); }catch(_){}
 try{ briefDyn('CR13', (f,B)=>B.map(t=>typeof t==='string'?t.replace(/^For a year you've been stacking/, forWords(S.st)+" you've been stacking"):t)); }catch(_){}
@@ -14256,7 +14258,7 @@ function afterAftermath(job, res, fn){ const key=job.id+':'+(job.accepted||'')+'
   const tick=()=>{ n++; try{ const st=S.st; const c=st&&crime(st); const seen=(S._aftPlayed&&S._aftPlayed[job.id]) || (c&&c.afterSeen&&c.afterSeen[key]); const busy=document.querySelector('.cut') || (st&&choicePending(st)); if(seen && !busy){ if(++clear>=1){ fn(); return; } } else clear=0; }catch(_){ fn(); return; } setTimeout(tick, n<900?400:3000); };
   setTimeout(tick, 400); }
 /* the Miami landing said "every flight for two years" even when the story took a few weeks */
-try{ ['good','ok','bad'].forEach(k=>outDyn('CR17', k, (f,t)=>{ const d=(S.st&&S.st.day)||1; const w=d<50?'these last few weeks':d<120?'these last few months':d<365?'this past year':d<600?'for a year and more':'for two years'; return t.replace('Every flight for two years has been heading','Every flight '+w+' has been heading'); })); }catch(_){}
+try{ ['good','ok','bad'].forEach(k=>outDyn('CR17', k, (f,t)=>{ const d=(S.st&&S.st.day)||1; const w=d<50?'since that taped-up box':d<120?'these last few months':d<365?'this past year':d<600?'for a year and more':'for two years'; return t.replace('Every flight for two years has been heading','Every flight '+w+' has been heading'); })); }catch(_){}
 /* Mari's drums held "a year of your cut" even a few weeks in */
 (function(){ const fix=P=>P.map(x=>Array.isArray(x)?x.map((y,i)=>i===2&&typeof y==='string'?y.replace('a year of your cut', (()=>{ const d=(S.st&&S.st.day)||1; return d<50?'weeks of your cut':d<120?'months of your cut':'a year of your cut'; })()):y):x);
   try{ proDyn('CR13', (f,P)=>fix(P)); }catch(_){}
@@ -14766,7 +14768,7 @@ try{ const o=RAID_OPTS.find(x=>x.id==='lawyer'); if(o){ const T=o.t, D=o.d, A=o.
   /* the broken promise to Hartwell gets a consequence too */
   chain('CR15', f=>!f.hartwellSafe ? `Nobody has heard from Lionel Hartwell since Santo Domingo. His charity's phone just rings.` : null); })();
 /* Dez's arrest: if Tico got away, Castillo needed someone to pay for it */
-proDyn('CR12', (f,P)=>{ if(!(f.ticoRan||f.ticoHidden)) return P; const i=P.findIndex(s=>/arrested at Juliana/.test(s[2]||'')); P.splice(i<0?P.length:i+1, 0, ['The news',null,`Castillo needed someone to pay for Tico getting away. Before dawn, an anonymous caller told customs at Juliana exactly which of Dez's coolers to open.`]); return P; });
+proDyn('CR12', (f,P)=>{ if(!(f.ticoRan||f.ticoHidden)){ const i=P.findIndex(s=>/arrested at Juliana/.test(s[2]||'')); P.splice(i<0?P.length:i+1, 0, ['The news',null,`You gave him Tico, and it wasn't enough. Before dawn, an anonymous caller told customs at Juliana exactly which of Dez's coolers to open. Castillo wants you to know he can reach anyone.`]); return P; } const i=P.findIndex(s=>/arrested at Juliana/.test(s[2]||'')); P.splice(i<0?P.length:i+1, 0, ['The news',null,`Castillo needed someone to pay for Tico getting away. Before dawn, an anonymous caller told customs at Juliana exactly which of Dez's coolers to open.`]); return P; });
 /* Hartwell's seat out: you keep the promise before the Panama run */
 proDyn('CR15', (f,P)=>{ if(!f.hartwellSafe) return P; P.splice(0, 0, ['Santo Domingo · 4:30 PM',null,`You keep your promise. While Castillo's people are busy with the paint job, Hartwell is on a charter you booked under Caribe Cargo's name, headed somewhere with no extradition and decent tea.`], ['The stairs','hartwell',`I won't forget this. Do try to be on the right side of it when it ends.`]); return P; });
 (function(){ if(typeof ECHO_LINES==='undefined') return; const old=ECHO_LINES.CR10;
@@ -15150,6 +15152,10 @@ try{ REACT.CR4[2]=['castillo',`Loyal to her. Good. I can use loyal.`]; }catch(_)
 /* ---------- 2 to 7. later chapters ---------- */
 const S3_TEXT = {
 };
+/* Reyes thanks her own informant differently from a stranger with a tip */
+S3_TEXT.CR16=()=>{ const r=(REACT.CR16||[]).find(x=>x&&x[0]==='reyes'); if(!r) return; const t=r[1]; Object.defineProperty(r,1,{configurable:true,enumerable:true,get:()=>_S3.f().informant?`Eighty tons. My boss asked me twice if it was a typo. Now go back to being boring.`:t}); };
+/* what Tico left behind reaches Juliana a few chapters later, not the next morning */
+S3_TEXT.CR14=()=>{ const o=ECHO_LINES.CR13; ECHO_LINES.CR13=f=>{ const a=o?o(f):null, b=f.ticoHidden?`A postcard from Cayman Brac arrives at the hangar. No name. Just a child's drawing of an airplane.`:f.ticoRan?`Tico's cousin came to clean out his locker. Inside the door, someone had scratched "thank u".`:null; return [a,b].filter(Boolean).join(' ')||null; }; };
 for(const k in S3_TEXT){ try{ S3_TEXT[k](); }catch(e){ console.error('story3 '+k, e); } }
 
 const S3_LANDING = {
