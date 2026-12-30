@@ -3768,7 +3768,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.240';
+const TW_VERSION = '0.99.241';
 
 /* ---------- live map ---------- */
 
@@ -5340,6 +5340,7 @@ RATINGS.SEA.tasks = [`Water landing in Simpson Bay Lagoon: landing attitude, a s
 
 /* ---- new characters ---- */
 CAST.castillo = {n:`Mateo Castillo`, role:`"Shipping and logistics"`, col:'#7a1f2b', bio:`Soft-spoken, perfectly dressed, never in a hurry. Owns a great many things through a great many other people.`};
+CAST.arnaud = {n:`Philippe Arnaud`, role:`Castillo's lawyer`, col:'#6b5a3a', bio:`Does Castillo's paperwork from an office on Tortola. Careful, polite, and frightened.`};
 CAST.reyes = {n:`Agent Elena Reyes`, role:`DEA, Caribbean Division`, col:'#3b4a5a', bio:`Fifteen years chasing planes she could never catch. Tired, stubborn, and the one cop on the islands nobody has bought.`};
 if(typeof PORTRAIT!=='undefined'){
   PORTRAIT.castillo = {skin:'#c8936a', hair:'#1a1410', style:'slick', top:'suit', topC:'#24242a', acc:['stubble']};
@@ -15115,6 +15116,10 @@ main .waybill .wb-sign:not(#q),main .waybill .wb-sign span:not(#q){color:#575043
 html:not(.day) main .chip.warn:not(#q),html:not(.day) main .chip.new:not(#q),html:not(.day) main .chip.sea:not(#q){color:#f6a58c!important}
 html.day main .feed .who:not(#q){color:#a33a22}
 </style>`);
+/* 0.99.241: the painted portraits have real detail now, so cutscenes and the story card show them bigger */
+(function(){ const s=document.createElement('style'); s.textContent=`
+@media (min-width:760px) and (min-height:620px){ .cut .cut-who .avatar.art-av{width:176px!important;height:176px!important;border-radius:6px;background-position:center} }
+.avatar.art-av{background-position:center 12%}`; document.head.appendChild(s); })();
 
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
