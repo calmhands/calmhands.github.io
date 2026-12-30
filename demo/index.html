@@ -3768,7 +3768,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.243';
+const TW_VERSION = '0.99.244';
 
 /* ---------- live map ---------- */
 
@@ -11747,7 +11747,7 @@ function creatorWelcome(){ try{ twSheet('Welcome aboard', `<p>Thanks for playing
    0.97: story seams and a calmer, easier, warmer UI
    ===================================================================== */
 /* story: if you took Reyes's deal, you know exactly who the leak is */
-(function(){ const o=ECHO_LINES.CR11; ECHO_LINES.CR11=f=> f.informant ? `Castillo is sure it's Tico. You know better: the DEA phone is in your flight bag, charged, and Reyes called it on Tuesday. Tico is about to pay for something you did.` : (o?o(f):null); })();
+(function(){ const o=ECHO_LINES.CR11; ECHO_LINES.CR11=f=> f.informant ? `Castillo is sure it's Tico. You know better: the DEA phone is in your flight bag, charged, and on Tuesday you stood at a pay phone in Marigot. Tico is about to pay for something you did.` : (o?o(f):null); })();
 
 /* jobs board: one memo holds the deadline, the checkride and the weather, and it sits above the list */
 AFTER_RENDER.push(function boardMemo(){ if(S.view!=='board') return; const m=document.querySelector('main'); if(!m || m.dataset.memo) return; m.dataset.memo=1;
