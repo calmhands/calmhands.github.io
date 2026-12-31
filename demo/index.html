@@ -1797,7 +1797,7 @@ const HEADLINES = [
 function newDayBrief(st){
   const storm = maybeStorm(st); const fest = festivalOn(st);
   const msgs = []; const pool = Object.keys(MSGS).filter(k=>{
-    const met=id=>!!(st.story.done[id]||(st.specialDone||{})[id]); if(k==='celeste') return met('SB1'); if(k==='calloway') return met('CL1'); if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return met('RS1'); if(typeof castGone==='function' && castGone(st,k)) return false; return true; });
+    const met=id=>!!(st.story.done[id]||(st.specialDone||{})[id]); if(k==='celeste') return met('SB1'); if(k==='calloway') return met('CL1'); if(k==='amara') return !!st.story.done.HW2; if(k==='hartwell') return !!st.story.done.HW1; if(k==='rosa') return met('RS1'); if(typeof castGone==='function' && castGone(st,k)) return false; if(k==='dez' && st.story.done.CR11 && !st.story.done.CR12) return false; if(typeof newLife==='function' && newLife(st)) return false; return true; });
   const picks = [...pool].sort(()=>Math.random()-0.5).slice(0, 2);
   const dezGone=typeof castGone==='function'&&castGone(st,'dez'); for(const k of picks){ let L=MSGS[k].filter(t=>!(dezGone && /\bDez\b/.test(t))); if(st.story.done.CR6) L=L.map(t=>t.replace(/^Rookie, the/,'The')); msgs.push({ from:k, text: pick(L.length?L:MSGS[k]) }); }
   let headline = pick(HEADLINES);
@@ -2004,11 +2004,11 @@ const TWISTS = [
   {id:'rebook', w:5, fx:(st,c)=>{ const dests=Object.keys(AP).filter(k=>k!==c.landed && !AP[k].water && allowedRegions(st).includes(AP[k].r) && apOk(st,k,c.job.ac) && distNm(AP[c.landed],AP[k])<AC[c.job.ac].range*0.6 && distNm(AP[c.landed],AP[k])>15); if(!dests.length) return null; const to=pick(dests);
       addFollowup(st, { from:c.landed, to, ac:c.job.ac, pax:c.job.pax||1, cargo:c.job.cargo||0, title:(n=>`${n} ${/&| and /.test(n)?'want':'wants'} you again`)((c.job.client||'Your client').split(/[,(]/)[0].trim()), client:c.job.client||`Your client`, mult:1.3,
         paras:[`Your last client loved the flight so much they cancelled the airline ticket for their next leg. Their assistant called dispatch: "Same pilot. Same airplane. Tomorrow, or today if possible."`,`Next stop: ${placeName(to)}. Repeat clients are how charter pilots stay in business.`] });
-      return {title:`A repeat booking`, text:`Your client calls ${(st.story&&st.story.done&&st.story.done.CR15&&(!crime(st).ending||crime(st).ending==='kingpin'))?'the Caribe Cargo office':'Coral Wing'} before you've even shut down: they want you for their next leg to ${placeName(to)}. It's on the job board.`}; }, ok:c=>c.good && c.job.pax && !c.job.local},
+      return {title:`A repeat booking`, text:`Your client calls ${(st.story&&st.story.done&&st.story.done.CR15&&(!crime(st).ending||crime(st).ending==='kingpin'))?'the Caribe Cargo office':newLife(st)?'the office':'Coral Wing'} before you've even shut down: they want you for their next leg to ${placeName(to)}. It's on the job board.`}; }, ok:c=>c.good && c.job.pax && !c.job.local},
   {id:'iguana', w:2, fx:(st,c)=>{ addSouvenir(st,'iguana'); return {title:`A stowaway`, text:`Something moves in the cargo hold. It's a green iguana, about three feet long, who rode the whole way from ${placeName(c.job.from)} without a ticket. Dez names him Iggy. He now lives in the hangar rafters and eats Dez's mangoes.`}; }, ok:c=>!st_has(c.st,'iguana') && !castGone(c.st,'dez') && !(c.st.story.done.CR11 && !c.st.story.done.CR12)},
   {id:'drawing', w:3, fx:(st,c)=>{ addSouvenir(st,'drawing'); return {title:`Art from the back row`, text:`The youngest passenger hands you a crayon drawing on the way out: your airplane, a very large sun, and a stick figure labeled "THE PILOT (COOL)". It goes on the hangar wall.`}; }, ok:c=>c.job.pax>=2 && !st_has(c.st,'drawing')},
   {id:'island', w:1, fx:(st,c)=>{ addSouvenir(st,'key'); st.rep.hartwell=clamp((st.rep.hartwell||10)+3,0,100); return {title:`"I own a small island"`, text:`As you unload, your passenger mentions casually that they own a small island nearby ("very small, really just a sandbar with a palm tree") and hands you a brass key. "The gate's on the north side. Use it whenever you like."`}; }, ok:c=>c.good && c.job.vip && !st_has(c.st,'key')},
-  {id:'magazine', w:3, fx:(st,c)=>{ st.reputation=clamp(st.reputation+6,0,100); return {title:`You're in a magazine`, text:`${(c.job.pax||1)>1?'One of your passengers':'Your passenger'} was a travel writer. Three weeks later, a glossy magazine runs a story called "The Best Way to See the Caribbean Is From the Left Seat," and it mentions you by name. Phones ring at ${(st.story&&st.story.done&&st.story.done.CR15&&(!crime(st).ending||crime(st).ending==='kingpin'))?'Caribe Cargo':'Coral Wing'} all week. (+6 reputation)`}; }, ok:c=>c.good && c.job.pax},
+  {id:'magazine', w:3, fx:(st,c)=>{ st.reputation=clamp(st.reputation+6,0,100); return {title:`You're in a magazine`, text:`${(c.job.pax||1)>1?'One of your passengers':'Your passenger'} was a travel writer. Three weeks later, a glossy magazine runs a story called "The Best Way to See the Caribbean Is From the Left Seat," and it mentions you by name. Phones ring at ${(st.story&&st.story.done&&st.story.done.CR15&&(!crime(st).ending||crime(st).ending==='kingpin'))?'Caribe Cargo':newLife(st)?'the office':'Coral Wing'} all week. (+6 reputation)`}; }, ok:c=>!newLife(c.st) && c.good && c.job.pax},
   {id:'captain', w:3, fx:(st,c)=>{ addSouvenir(st,'cap'); return {title:`A retired captain's advice`, text:`The quiet older passenger turns out to be a retired 747 captain with 31,000 hours. On the ramp he gives you a two-minute debrief: "${pick([`Flare a touch later and hold it off. Let it settle.`,`Your radio calls are good. Slow them down 10 percent and they'll be great.`,`You're looking at the runway numbers on short final. Look at the far end instead.`,`Trim, trim, trim. You were holding pressure the whole approach.`])}" Then he gives you his old cap.`}; }, ok:c=>c.job.pax && !st_has(c.st,'cap')},
   {id:'party', w:2, fx:(st,c)=>{ return {title:`Surprise!`, text:`When you taxi in, the whole Coral Wing crew is on the ramp with a banner, a cake and a cooler. Dez counted: that was your ${st.flights}th flight with the company. Mari makes a speech that's eleven words long. It's perfect.`}; }, ok:c=>c.st.flights>=10 && c.st.flights%10===0 && c.landed==='TNCM' && !castGone(c.st,'mari') && !castGone(c.st,'dez') && !(c.st.story.done.CR11 && !c.st.story.done.CR12)},
   {id:'orchids', w:2, fx:(st,c)=>{ const amt=600; txn(st,amt,'Gifts & windfalls','Plot twist'); return {title:`What was in the crates?`, text:`Customs pulls one box labelled "machine parts" out of your cargo hold for a closer look. Inside: two hundred rare orchids, sent along with the rest of the load, all properly permitted, it turns out. The grower is so relieved they made it alive that she tips you ${money(amt)} and names a new hybrid after your airplane.`, cash:amt}; }, ok:c=>c.job.cargo>50 && !c.job.network && !c.job.local && c.job.arch!=='ferry' && !c.job.drop && AP[c.job.from] && AP[c.landed] && AP[c.job.from].c!==AP[c.landed].c},
@@ -3768,7 +3768,7 @@ ALT_OUT.BO5 = st => st.story.flags.BO4==='a' ? {good:`De Vries closes his notebo
 (function(){ const h=STORY.find(m=>m.id==='HW1'); if(h && h.req) h.req.after='BO3'; })();
 
 /* ===================== LIVE MAP, FLIGHT REPLAY, AIRCRAFT FROM SIM, REPORTS, VOICES, REAL-WORLD EVENTS ===================== */
-const TW_VERSION = '0.99.246';
+const TW_VERSION = '0.99.247';
 
 /* ---------- live map ---------- */
 
@@ -5390,7 +5390,7 @@ const CRIME = [
   out:{good:`Castillo watched you fly the whole way. "Smooth," he says. "Calm hands. That's rare." At the Antigua FBO he buys you a coffee. "Dez works for me. Now and then, so does Coral Wing. I'd like you to work for me too. Not as a favor. As a career." He lets that sit. "I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`,ok:`"Good enough," Castillo says. "We'll make it better." At the Antigua FBO he buys you a coffee. "Dez works for me. I'd like you to work for me too. Not as a favor. As a career. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`,bad:`Castillo straightens his cuffs after the landing. "We'll work on that." Then, at the FBO, he buys you a coffee anyway. "Dez works for me. I'd like you to work for me too. I have a Vision Jet in San Juan with no pilot. Get your jet rating, and I'll pay for every hour of it."`},rep:{castillo:8},
   choice:{q:`Castillo slides an envelope across the table. "Ten thousand. A welcome. Fly for me, and one day you won't need me at all."`,opts:[
     {t:`Take the envelope`,out:`"Good," he says. "I like people who know what they want." By the time you reach the plane, there's a new number in your phone with no name on it.`,cash:10000,power:6,heat:5},
-    {t:`Ask for a cut instead`,out:`Castillo laughs, genuinely. "One box and one bag, and already you want a cut." Then he writes 5% on a napkin and slides it back. You've just become part of the business.`,power:10,heat:5}]}},
+    {t:`Ask for a cut instead`,out:`Castillo laughs, genuinely. "One box, one bag and some fish, and already you want a cut." Then he writes 5% on a napkin and slides it back. You've just become part of the business.`,power:10,heat:5}]}},
 
 ];
 const CRIME_IDS = new Set(CRIME.map(m=>m.id));
@@ -10331,7 +10331,7 @@ function reactShot(m, i, fx){ const r=(REACT[m.id]||[])[i]; if(!r || !CAST[r[0]]
 /* recap lines ("Previously on") for the third options */
 (function(){ if(typeof CHOICE_RECAP==='undefined') return; const put=(id,t)=>{ CHOICE_RECAP[id]=CHOICE_RECAP[id]||[]; CHOICE_RECAP[id][2]=t; };
   put('CR2',`You called Dez before handing it over.`); put('CR4',`You turned Castillo's envelope down.`); put('CR6',`You drove the boy and his family to the clinic yourself.`);
-  put('CR9',`You lied to Reyes and warned Castillo.`); put('CR11',`You hid Tico on Cayman Brac and lied to Castillo.`); put('CR13',`Mari runs the books now, not the flying.`);
+  put('CR9',`You lied to Reyes and warned Castillo.`); put('CR11',`You hid Tico on Cayman Brac and lied to Castillo.`); put('CR13',`You put Mari in charge of the books, not the flying.`);
   put('CR15',`You split it 50/50 and took on three of Castillo's pilots.`); })();
 
 /* ===================== after the story: challenges, and a harder New Game+ ===================== */
@@ -14836,7 +14836,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>html.no-flight .cb-tab[dat
 function whoTie(st, k){ const d=(st&&st.story&&st.story.done)||{}; const T={
   mari: `Your boss. She owns Coral Wing and is barely keeping it in the air.`,
   dez: d.CR4 ? `Coral Wing's mechanic, and the man who brought you to Castillo.` : `Coral Wing's mechanic. The extra boxes come through him.`,
-  tico: `Coral Wing's loader. Twenty-two and desperate to be a pilot.`,
+  tico: `Loads Castillo's cargo. Twenty-two and desperate to be a pilot.`,
   castillo: d.CR4 ? `Who you fly for now. He paid for your jet rating, and he expects you to fly what he says.` : `The man behind Dez's boxes. He moves cargo through small airlines like Coral Wing.`,
   hartwell: `A rich recluse on Mustique. On paper, his foundation owns Castillo's jet.`,
   reyes: `DEA agent chasing the planes that carry Castillo's cargo.`,
@@ -15143,7 +15143,7 @@ const _S3 = {
 /* chapter 4 */
 _S3.q('CR4', ()=>`Castillo puts two things on the table. An envelope: "Ten thousand. A welcome." And a bank letter with Coral Wing's name on it. "Captain Vega is four months behind on her loan. This morning I bought it. She doesn't know yet. Fly for me, and nobody ever comes for her father's airplane."`);
 _S3.out('CR4', 0, ()=>`"Good," he says. "I like people who know what they want." He folds the bank letter back into his jacket, next to his heart. By the time you reach the plane, there's a new number in your phone with no name on it.`);
-_S3.out('CR4', 1, ()=>`Castillo laughs, genuinely. "One box and one bag, and already you want a cut." He writes 5% on a napkin and slides it back. The bank letter stays on his side of the table. You've just become part of the business.`);
+_S3.out('CR4', 1, ()=>`Castillo laughs, genuinely. "One box, one bag and some fish, and already you want a cut." He writes 5% on a napkin and slides it back. The bank letter stays on his side of the table. You've just become part of the business.`);
 _S3.out('CR4', 2, ()=>`The envelope goes back into his jacket without a flicker. The bank letter doesn't. "The money was a gift. This isn't," Castillo says. "You can say no to me. Can she?" You think about the photo on Mari's wall. You don't say no.`);
 (function(){ const m=CRIME.find(x=>x.id==='CR4'); if(!m) return; const d=Object.getOwnPropertyDescriptor(m,'recap'); const get=d&&d.get?()=>d.get.call(m):()=>d&&d.value; Object.defineProperty(m,'recap',{configurable:true,enumerable:true,get:()=>String(get()||'').replace(/"friend", offered you/, `"friend", bought the loan on Coral Wing and offered you`)}); })();
 try{ const w=CHOICE_WHY.CR4; w[2]='You said no to the money, but not to him. He owns the loan on Mari\'s airplane.'; }catch(_){}
@@ -15153,10 +15153,16 @@ try{ REACT.CR4[2]=['castillo',`Loyal to her. Good. I can use loyal.`]; }catch(_)
 const S3_TEXT = {
 };
 /* Reyes thanks her own informant differently from a stranger with a tip */
-S3_TEXT.CR16=()=>{ const r=(REACT.CR16||[]).find(x=>x&&x[0]==='reyes'); if(!r) return; const t=r[1]; Object.defineProperty(r,1,{configurable:true,enumerable:true,get:()=>_S3.f().informant?`Eighty tons. My boss asked me twice if it was a typo. Now go back to being boring.`:t}); };
+const S3_MORE_CR16={
+};
+/* what happens to the sealed case at St. Croix depends on whether they found it */
+const S3_MORE_CR9b={
+};
 /* what Tico left behind reaches Juliana a few chapters later, not the next morning */
-S3_TEXT.CR14=()=>{ const o=ECHO_LINES.CR13; ECHO_LINES.CR13=f=>{ const a=o?o(f):null, b=f.ticoHidden?`A postcard from Cayman Brac arrives at the hangar. No name. Just a child's drawing of an airplane.`:f.ticoRan?`Tico's cousin came to clean out his locker. Inside the door, someone had scratched "thank u".`:null; return [a,b].filter(Boolean).join(' ')||null; }; };
+const S3_MORE_CR14={
+};
 for(const k in S3_TEXT){ try{ S3_TEXT[k](); }catch(e){ console.error('story3 '+k, e); } }
+for(const M of [S3_MORE_CR9b,S3_MORE_CR14,S3_MORE_CR16]) for(const k in M){ try{ M[k](); }catch(e){ console.error('story3 more '+k, e); } }
 
 const S3_LANDING = {
 };
@@ -15179,6 +15185,32 @@ const S3_LATER = { };
    of a cruise decision, which held the decision back until the last few miles */
 (function(){ const PH={climb:1,cruise:2,descent:3,final:4}; for(const id in BEATS){ const L=BEATS[id]; if(!Array.isArray(L)) continue; let last=1; const at=b=>{ let x=b; if(typeof b==='function'){ try{ x=b({}); }catch(_){ x=null; } } const k=Array.isArray(x)?x[0]:x&&x.at; return PH[k]||0; };
   const K=L.map((b,i)=>{ const p=at(b)||last; last=p; return {b,i,p}; }).sort((x,y)=>x.p-y.p||x.i-y.i); L.splice(0,L.length,...K.map(x=>x.b)); } })();
+
+/* =====================================================================
+   A new life. Two endings give the pilot another name on another island (or no name at all). The free play that follows used to
+   carry on with the old one: Coral Wing's office sent weekly reports, regulars asked for you by name, and people who believe
+   you're gone still had work for you. Found by tests/storylogic.js.
+   ===================================================================== */
+(function(){
+  const gone=st=>!!(st && crime(st).ending==='ghost');
+  /* work from people who knew you before stays off the board */
+  GEN_JOB_STEPS.push(function newLifeJobs(st, L){ if(!L || !newLife(st)) return L; return L.filter(j=> j.kind==='story' || !(j.celeb && ((st.celebs||{})[j.celeb]||0)>0) && !j.regular && j.arch!=='rosa' && !j.contact && !(j.arch==='starling' && gone(st))); });
+  /* regular clients start from zero: nobody "flies with you again" */
+  const reg=GEN_JOB_STEPS.findIndex(f=>f.name==='regulars'); if(reg>=0){ const base=GEN_JOB_STEPS[reg]; GEN_JOB_STEPS[reg]=function regulars(st, L){ return newLife(st) ? L : base(st, L); }; }
+  { const base=starlingTrip; starlingTrip=function(st){ return gone(st) ? null : base.apply(this, arguments); }; }
+  { const base=storyAvailable; storyAvailable=function(st){ const L=base.apply(this, arguments); return gone(st) ? L.filter(m=>m.arc!=='Starling') : L; }; }
+  { const base=specialOk; const FRESH=new Set(['HR1','AB1','AB2','AB3']); specialOk=function(st, m){ return (!newLife(st) || (m && FRESH.has(m.id))) && base.apply(this, arguments); }; }
+  { const base=callsign; callsign=function(){ const s=base.apply(this, arguments); return newLife(S.st) ? s.replace(/^Coral Wing/,'Islander') : s; }; }
+  { const base=canCall; canCall=function(st){ return !newLife(st) && base.apply(this, arguments); }; }
+  { const base=phonePush; phonePush=function(m){ if(m && newLife(S.st)){ if(m.from==='vivienne' && gone(S.st)) return; if(/^(Coral Wing|Caribe Cargo|The hangar crew)/.test(m.fromName||'')) m=Object.assign({}, m, {fromName:'Dispatch'}); } return base.call(this, m); }; }
+  /* the small outfit you fly for now has no history with you */
+  const VIEWS=new Set(['flight','board','money','hangar']);
+  AFTER_RENDER.push(function newLifeWords(){ const st=S.st; if(!newLife(st) || !VIEWS.has(S.view)) return; const m=document.querySelector('main'); if(!m) return; const w=document.createTreeWalker(m, NodeFilter.SHOW_TEXT); const L=[]; while(w.nextNode()) if(/Coral Wing/.test(w.currentNode.nodeValue)) L.push(w.currentNode); L.forEach(n=>{ n.nodeValue=n.nodeValue.replace(/Coral Wing Air/g,'Island Charter').replace(/(^|[.!?:]\s+)Coral Wing/g,'$1The operator').replace(/Coral Wing/g,'the operator'); }); });
+  /* once you're out, the panel about Castillo's trust and Agent Reyes no longer applies */
+  AFTER_RENDER.push(function noPowerPanel(){ const st=S.st, e=st&&crime(st).ending; if(!e || S.view!=='story') return; const p=document.querySelector('main .ph-explain'); if(!p) return; if(e!=='kingpin'){ p.remove(); return; } p.querySelectorAll('p').forEach(x=>{ x.textContent=x.textContent.replace("How much Castillo's people trust you. It grows when you fly his jobs and make hard choices. At 45, and again at 65, his runs pay more, and the Kingpin ending needs 50.",'How firmly the network answers to you. At 45, and again at 65, its runs pay more.'); }); });
+  /* nobody names Agent Reyes before you've met her */
+  AFTER_RENDER.push(function reyesLater(){ const st=S.st; if(!st || S.view!=='story' || st.story.done.CR9) return; document.querySelectorAll('main p, main span').forEach(x=>{ if(!x.children.length && /Reyes may call you in/.test(x.textContent)) x.textContent=x.textContent.replace(/(Agent )?Reyes may call you in/,'the DEA starts asking about you').replace(/^the/,'The'); }); });
+})();
 
 /* ===================== START =====================
    Everything above only defines things. This starts the app. Keep this file last in order.txt. */
